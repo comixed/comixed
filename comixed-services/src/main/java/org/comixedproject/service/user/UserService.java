@@ -28,7 +28,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.user.PublishCurrentUserAction;
-import org.comixedproject.model.net.user.ComicsReadStatistic;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.users.ComiXedRoleRepository;
 import org.comixedproject.repositories.users.ComiXedUserRepository;
@@ -309,17 +308,6 @@ public class UserService {
     } catch (PublishingException error) {
       log.error("Failed to publish updated user", error);
     }
-  }
-
-  /**
-   * Returns the comics read statistics for the given user.
-   *
-   * @param email the user's email
-   * @return the statistics
-   */
-  @Transactional
-  public List<ComicsReadStatistic> loadComicsReadStatistics(final String email) {
-    return this.userRepository.loadComicsReadStatistics(email);
   }
 
   @Transactional

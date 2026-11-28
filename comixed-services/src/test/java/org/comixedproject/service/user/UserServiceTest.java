@@ -27,7 +27,6 @@ import org.apache.commons.lang.math.RandomUtils;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.user.PublishCurrentUserAction;
-import org.comixedproject.model.net.user.ComicsReadStatistic;
 import org.comixedproject.model.user.ComiXedRole;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.users.ComiXedRoleRepository;
@@ -70,7 +69,6 @@ class UserServiceTest {
   @Mock private ComiXedUser userRecord;
   @Mock private ComiXedRole adminRole;
   @Mock private ComiXedRole readerRole;
-  @Mock private List<ComicsReadStatistic> comicsReadStatisticList;
 
   @Captor private ArgumentCaptor<ComiXedUser> userArgumentCaptor;
 
@@ -567,19 +565,6 @@ class UserServiceTest {
 
     Mockito.verify(userRepository, Mockito.times(1)).save(user);
     Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(savedUser);
-  }
-
-  @Test
-  void loadComicsReadStatistics() {
-    Mockito.when(userRepository.loadComicsReadStatistics(Mockito.anyString()))
-        .thenReturn(comicsReadStatisticList);
-
-    final List<ComicsReadStatistic> result = service.loadComicsReadStatistics(TEST_EMAIL);
-
-    assertNotNull(result);
-    assertSame(comicsReadStatisticList, result);
-
-    Mockito.verify(userRepository, Mockito.times(1)).loadComicsReadStatistics(TEST_EMAIL);
   }
 
   @Test
