@@ -52,7 +52,6 @@ class UserControllerTest {
   @Mock private UserService userService;
   @Mock private ComiXedUser user;
   @Mock private Principal principal;
-  @Mock private List<ComicsReadStatistic> comicsReadStatisticsList;
   @Mock private List<ComiXedUser> userList;
   @Mock private CreateAccountRequest createAccountRequest;
 
@@ -208,19 +207,6 @@ class UserControllerTest {
 
     Mockito.verify(userService, Mockito.times(1))
         .updateCurrentUser(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD);
-  }
-
-  @Test
-  void loadComicsReadStatistics() throws ComiXedUserException {
-    Mockito.when(userService.loadComicsReadStatistics(Mockito.anyString()))
-        .thenReturn(comicsReadStatisticsList);
-
-    final List<ComicsReadStatistic> result = controller.loadComicsReadStatistics(principal);
-
-    assertNotNull(result);
-    assertSame(comicsReadStatisticsList, result);
-
-    Mockito.verify(userService, Mockito.times(1)).loadComicsReadStatistics(TEST_EMAIL);
   }
 
   @Test

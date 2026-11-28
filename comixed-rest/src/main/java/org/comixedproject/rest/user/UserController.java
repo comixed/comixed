@@ -134,26 +134,6 @@ public class UserController {
   }
 
   /**
-   * Loads the comics read statistics for a user.
-   *
-   * @param principal the user principal
-   * @return the statistics
-   * @throws ComiXedUserException if an error occurs
-   */
-  @GetMapping(
-      value = "/api/users/statistics/comics/read",
-      produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.comics-read-statistics")
-  @JsonView(View.UserStatsView.class)
-  @PreAuthorize("hasRole('READER')")
-  public List<ComicsReadStatistic> loadComicsReadStatistics(final Principal principal)
-      throws ComiXedUserException {
-    final String email = principal.getName();
-    log.info("Loading comics read statistics: {}", email);
-    return this.userService.loadComicsReadStatistics(email);
-  }
-
-  /**
    * Returns whether any admin accounts exist.
    *
    * @return the response body

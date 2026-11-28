@@ -1,6 +1,6 @@
 /*
  * ComiXed - A digital comic book library management application.
- * Copyright (C) 2023, The ComiXed Project
+ * Copyright (C) 2026, The ComiXed Project
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,28 +16,14 @@
  * along with this program. If not, see <http://www.gnu.org/licenses>
  */
 
-package org.comixedproject.model.net.user;
+package org.comixedproject.repositories;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonView;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import org.comixedproject.views.View;
+import com.github.database.rider.core.api.configuration.DBUnit;
+import com.github.database.rider.core.api.dataset.DataSet;
+import com.github.database.rider.junit5.api.DBRider;
+import org.comixedproject.repositories.rider.YesterdayTimestampReplacer;
 
-/**
- * <code>ComicsReadStatistic</code> represents a single read statistic for a user.
- *
- * @author Darryl L. Pierce
- */
-@AllArgsConstructor
-public class ComicsReadStatistic {
-  @JsonProperty("publisher")
-  @JsonView(View.UserStatsView.class)
-  @Getter
-  private String publisher;
-
-  @JsonProperty("count")
-  @JsonView(View.UserStatsView.class)
-  @Getter
-  private long count;
-}
+@DBRider
+@DataSet("test-dataset.json")
+@DBUnit(replacers = YesterdayTimestampReplacer.class)
+public abstract class AbstractRepositoryTest {}

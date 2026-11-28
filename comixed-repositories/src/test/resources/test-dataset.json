@@ -1,0 +1,56 @@
+{
+  "comics_v4": [
+    {
+      "comic_id": 10000,
+      "filename": "/library/comic-1.cbz",
+      "missing": false,
+      "archive_type": "CBZ",
+      "comic_state": "STABLE",
+      "comic_type": "ISSUE",
+      "publisher": "The Publisher",
+      "series": "The Series",
+      "volume": "2026",
+      "issue_number": "1",
+      "loading_file_contents": false,
+      "updating_metadata": false,
+      "batch_updating_metadata": false,
+      "batch_scraping": false,
+      "organizing": false,
+      "purging": false,
+      "editing_metadata": false,
+      "added_date": "[YESTERDAY_TIMESTAMP]",
+      "last_modified_date": "[DAY,NOW]"
+    }
+  ],
+  "comixed_roles_v4": [
+    {
+      "comixed_role_id": 1,
+      "name": "ADMIN"
+    },
+    {
+      "comixed_role_id": 2,
+      "name": "READER"
+    }
+  ],
+  "comixed_users_v4": [
+    {
+      "comixed_user_id": 1000,
+      "email": "reader@comixedproject.org",
+      "password_hash": "12345",
+      "created_on": "[DAY,NOW]",
+      "last_logged_on": "[DAY,NOW]"
+    }
+  ],
+  "comixed_user_roles_v4": [
+    {
+      "comixed_user_id": 1000,
+      "comixed_role_id": 2
+    }
+  ],
+  "read_comics_v4": [
+    {
+      "comixed_user_id": 1000,
+      "comic_id": 10000
+    }
+  ]
+}
