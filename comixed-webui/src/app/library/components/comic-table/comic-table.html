@@ -2,6 +2,7 @@
   [value]="tableEntries()"
   [lazy]="true"
   (onLazyLoad)="loadComics.emit($event)"
+  (onSort)="sortComics.emit($event)"
   dataKey="comicId"
   [paginator]="true"
   stripedRows
@@ -20,16 +21,46 @@
         />
       </th>
       <th>{{ "comic-table.label.thumbnail" | translate }}</th>
-      <th>{{ "comic-table.label.archive-type" | translate }}</th>
-      <th>{{ "comic-table.label.comic-state" | translate }}</th>
-      <th>{{ "comic-table.label.publisher" | translate }}</th>
-      <th>{{ "comic-table.label.series" | translate }}</th>
-      <th>{{ "comic-table.label.volume" | translate }}</th>
-      <th>{{ "comic-table.label.issue-number" | translate }}</th>
-      <th>{{ "comic-table.label.page-count" | translate }}</th>
-      <th>{{ "comic-table.label.cover-date" | translate }}</th>
-      <th>{{ "comic-table.label.store-date" | translate }}</th>
-      <th>{{ "comic-table.label.added-date" | translate }}</th>
+      <th pSortableColumn="archive-type">
+        {{ "comic-table.label.archive-type" | translate }}
+        <p-sortIcon field="archive-type" />
+      </th>
+      <th pSortableColumn="comic-state">
+        {{ "comic-table.label.comic-state" | translate }}
+        <p-sortIcon field="comic-state" />
+      </th>
+      <th pSortableColumn="publisher">
+        {{ "comic-table.label.publisher" | translate }}
+        <p-sortIcon field="publisher" />
+      </th>
+      <th pSortableColumn="series">
+        {{ "comic-table.label.series" | translate }}
+        <p-sortIcon field="series" />
+      </th>
+      <th pSortableColumn="volume">
+        {{ "comic-table.label.volume" | translate }}
+        <p-sortIcon field="volume" />
+      </th>
+      <th pSortableColumn="issue-number">
+        {{ "comic-table.label.issue-number" | translate }}
+        <p-sortIcon field="issue-number" />
+      </th>
+      <th pSortableColumn="page-count">
+        {{ "comic-table.label.page-count" | translate }}
+        <p-sortIcon field="page-count" />
+      </th>
+      <th pSortableColumn="cover-date">
+        {{ "comic-table.label.cover-date" | translate }}
+        <p-sortIcon field="cover-date" />
+      </th>
+      <th pSortableColumn="store-date">
+        {{ "comic-table.label.store-date" | translate }}
+        <p-sortIcon field="store-date" />
+      </th>
+      <th pSortableColumn="added-date">
+        {{ "comic-table.label.added-date" | translate }}
+        <p-sortIcon field="added-date" />
+      </th>
     </tr>
   </ng-template>
 

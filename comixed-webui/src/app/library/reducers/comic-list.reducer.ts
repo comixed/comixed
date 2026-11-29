@@ -25,8 +25,7 @@ export const COMIC_LIST_FEATURE_KEY = 'comic_list_state';
 
 export const comicListAdapter: EntityAdapter<Comic> =
   createEntityAdapter<Comic>({
-    selectId: comic => comic.comicId,
-    sortComparer: (left, right) => left.comicId - right.comicId
+    selectId: comic => comic.comicId
   });
 
 export interface ComicListState extends EntityState<Comic> {

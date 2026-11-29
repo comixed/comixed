@@ -21,6 +21,11 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { PAGE_SIZE_OPTIONS } from '@app/app-constants';
 
+export interface QueryParam {
+  name: string;
+  value: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -38,7 +43,7 @@ export class QueryParameterService {
     });
   }
 
-  updateQueryParam(params: { name: string; value: string | null }[]): void {
+  updateQueryParam(params: QueryParam[]): void {
     const queryParams: Params = Object.assign(
       {},
       this.activatedRoute.snapshot.queryParams
