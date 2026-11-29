@@ -71,6 +71,8 @@ export const QUERY_PARAM_COMIC_DETAIL_TAB = 'comic-detail-tab';
 export const QUERY_PARAM_PAGE_INDEX = 'index';
 export const QUERY_PARAM_PAGE_SIZE = 'size';
 export const QUERY_PARAM_READ_ONLY = 'read-flag';
+export const QUERY_PARAM_SORT_FIELD = 'sort-by';
+export const QUERY_PARAM_SORT_DIRECTION = 'sort-dir';
 
 // messaging
 export const REMOTE_LIBRARY_STATE_TOPIC = '/topic/remote-library.update';

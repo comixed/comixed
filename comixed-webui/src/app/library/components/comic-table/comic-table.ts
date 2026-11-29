@@ -55,6 +55,7 @@ import {
 } from '@app/library/selectors/selected-comic-list.selectors';
 import { SelectedComicListActions } from '@app/library/actions/selected-comic-list.actions';
 import { FormsModule } from '@angular/forms';
+import { SortEvent } from '@openng/optimus-ui/api';
 
 @Component({
   imports: [
@@ -74,6 +75,7 @@ import { FormsModule } from '@angular/forms';
 })
 export class ComicTable {
   @Output() loadComics = new EventEmitter<TableLazyLoadEvent>();
+  @Output() sortComics = new EventEmitter<SortEvent>();
   @Output() selectAll = new EventEmitter<boolean>();
 
   readonly comicEntries = signal<Comic[]>([]);

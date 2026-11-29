@@ -23,9 +23,11 @@ import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { TranslateService } from '@ngx-translate/core';
 import {
   QUERY_PARAM_PAGE_INDEX,
-  QUERY_PARAM_PAGE_SIZE
+  QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
-import { MenuItem } from '@openng/optimus-ui/api';
+import { MenuItem, SortEvent } from '@openng/optimus-ui/api';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { TitleService } from '@app/layout/services/title-service';
 import { ActivatedRoute } from '@angular/router';
@@ -104,6 +106,13 @@ export class PublisherComicListPage {
     this.queryParameterService.updateQueryParam([
       { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
       { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` }
+    ]);
+  }
+
+  onSort(event: SortEvent): void {
+    this.queryParameterService.updateQueryParam([
+      { name: QUERY_PARAM_SORT_FIELD, value: event.field! },
+      { name: QUERY_PARAM_SORT_DIRECTION, value: `${event.order}` }
     ]);
   }
 

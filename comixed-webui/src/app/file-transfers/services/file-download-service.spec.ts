@@ -29,12 +29,8 @@ describe('FileDownloadService', () => {
     TestBed.configureTestingModule({
       providers: [
         provideLogger({ minLevel: LoggerLevel.OFF }),
-        {
-          provide: FileSaverService,
-          useValue: {
-            save: vi.fn()
-          }
-        }
+        FileDownloadService,
+        FileSaverService
       ]
     });
     service = TestBed.inject(FileDownloadService);

@@ -39,7 +39,9 @@ import { ComicListActions } from '@app/library/actions/comic-list.actions';
 import {
   QUERY_PARAM_PAGE_INDEX,
   QUERY_PARAM_PAGE_SIZE,
-  QUERY_PARAM_READ_ONLY
+  QUERY_PARAM_READ_ONLY,
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
 import { ComicTable } from '@app/library/components/comic-table/comic-table';
 import { ToggleButton } from '@openng/optimus-ui/togglebutton';
@@ -89,6 +91,8 @@ export class ComicListPage {
   );
   readonly comicListFirst = signal(0);
   readonly comicListRows = signal(10);
+  readonly comicSortField = signal('');
+  readonly comicSortDirection = signal('');
   readonly readFlag = signal(true);
 
   readonly trail = signal<MenuItem[]>([]);
@@ -135,14 +139,16 @@ export class ComicListPage {
         }
         this.comicListFirst.set(page * size);
         this.comicListRows.set(size);
+        this.comicSortField.set(params[QUERY_PARAM_SORT_FIELD] || '');
+        this.comicSortDirection.set(params[QUERY_PARAM_SORT_DIRECTION] || '');
         if (this.readComics()) {
           this.store.dispatch(
             ComicListActions.loadByReadState({
               unreadOnly: this.readFlag() === false,
               pageIndex: page,
               pageSize: size,
-              sortBy: '',
-              sortDirection: ''
+              sortBy: this.comicSortField(),
+              sortDirection: this.comicSortDirection()
             })
           );
         } else if (this.taggedComics()) {
@@ -152,8 +158,8 @@ export class ComicListPage {
               tagValue: this.tagValue(),
               pageIndex: page,
               pageSize: size,
-              sortBy: '',
-              sortDirection: ''
+              sortBy: this.comicSortField(),
+              sortDirection: this.comicSortDirection()
             })
           );
         } else {
@@ -174,8 +180,8 @@ export class ComicListPage {
               series: null,
               volume: null,
               pageCount: null,
-              sortBy: '',
-              sortDirection: ''
+              sortBy: this.comicSortField(),
+              sortDirection: this.comicSortDirection()
             })
           );
         }
@@ -231,8 +237,22 @@ export class ComicListPage {
 
   onLoad(event: TableLazyLoadEvent): void {
     this.queryParameterService.updateQueryParam([
-      { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
-      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` }
+      {
+        name: QUERY_PARAM_PAGE_INDEX,
+        value: `${event.first! / event.rows!}`
+      },
+      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` },
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.sortField)
+          ? (event.sortField as string)
+          : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value:
+          event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
+      }
     ]);
   }
 
