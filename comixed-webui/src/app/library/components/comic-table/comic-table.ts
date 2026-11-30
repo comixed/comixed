@@ -56,6 +56,7 @@ import {
 import { SelectedComicListActions } from '@app/library/actions/selected-comic-list.actions';
 import { FormsModule } from '@angular/forms';
 import { SortEvent } from '@openng/optimus-ui/api';
+import { sortDirectionFrom } from '@app/library/library-functions';
 
 @Component({
   imports: [
@@ -74,10 +75,10 @@ import { SortEvent } from '@openng/optimus-ui/api';
   templateUrl: './comic-table.html'
 })
 export class ComicTable {
+  @Input() sortField = '';
   @Output() loadComics = new EventEmitter<TableLazyLoadEvent>();
   @Output() sortComics = new EventEmitter<SortEvent>();
   @Output() selectAll = new EventEmitter<boolean>();
-
   readonly comicEntries = signal<Comic[]>([]);
   readonly comicListFirst = signal(0);
   readonly comicListRows = signal(10);
@@ -98,6 +99,16 @@ export class ComicTable {
       } as ItemSelection<Comic>;
     })
   );
+
+  private _order = 0;
+
+  get order(): number {
+    return this._order;
+  }
+
+  @Input() set sortOrder(order: string) {
+    this._order = sortDirectionFrom(order);
+  }
 
   @Input() set comics(comics: Comic[]) {
     this.comicEntries.set(comics);

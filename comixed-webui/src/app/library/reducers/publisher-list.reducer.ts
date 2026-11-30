@@ -30,8 +30,7 @@ export interface PublisherListState extends EntityState<Publisher> {
 
 export const publisherListAdapter: EntityAdapter<Publisher> =
   createEntityAdapter<Publisher>({
-    selectId: publisher => publisher.name,
-    sortComparer: (left, right) => left.name.localeCompare(right.name)
+    selectId: publisher => publisher.name
   });
 
 export const initialPublisherListState: PublisherListState =

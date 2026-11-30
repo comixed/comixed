@@ -94,10 +94,8 @@ export class ComicListPage {
   readonly comicSortField = signal('');
   readonly comicSortDirection = signal('');
   readonly readFlag = signal(true);
-
   readonly trail = signal<MenuItem[]>([]);
   readonly home: MenuItem = { icon: 'pi pi-home', routerLink: ['/'] };
-
   readonly selectedComics = signal(false);
   readonly readComics = signal(true);
   readonly changedComics = signal(false);
@@ -105,7 +103,6 @@ export class ComicListPage {
   readonly duplicateComics = signal(false);
   readonly taggedComics = signal(false);
   readonly deletedComics = signal(false);
-
   readonly tagType = signal<ComicTagType | null>(null);
   readonly tagValue = signal('');
 

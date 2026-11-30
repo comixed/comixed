@@ -12,14 +12,25 @@
     stripedRows
     [first]="publisherListFirst()"
     [rows]="publisherListRows()"
+    [sortField]="publisherListSortField()"
+    [sortOrder]="sortOrder"
     [totalRecords]="publisherListTotal()"
     [loading]="publisherListBusy()"
   >
     <ng-template #header>
       <tr>
-        <th>{{ "publisher-list-page.label.publisher-name" | translate }}</th>
-        <th>{{ "publisher-list-page.label.issue-count" | translate }}</th>
-        <th>{{ "publisher-list-page.label.series-count" | translate }}</th>
+        <th pSortableColumn="name">
+          {{ "publisher-list-page.label.publisher-name" | translate }}
+          <p-sortIcon field="name" />
+        </th>
+        <th pSortableColumn="issue-count">
+          {{ "publisher-list-page.label.issue-count" | translate }}
+          <p-sortIcon field="issue-count" />
+        </th>
+        <th pSortableColumn="series-count">
+          {{ "publisher-list-page.label.series-count" | translate }}
+          <p-sortIcon field="series-count" />
+        </th>
       </tr>
     </ng-template>
 

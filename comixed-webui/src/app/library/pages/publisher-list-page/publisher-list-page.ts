@@ -35,8 +35,11 @@ import { QueryParameterService } from '@app/layout/services/query-parameter.serv
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   QUERY_PARAM_PAGE_INDEX,
-  QUERY_PARAM_PAGE_SIZE
+  QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
+import { sortDirectionFrom } from '@app/library/library-functions';
 
 @Component({
   imports: [TranslatePipe, TableModule, Card, Breadcrumb, RouterLink],
@@ -59,6 +62,12 @@ export class PublisherListPage {
   );
   readonly publisherListFirst = signal(0);
   readonly publisherListRows = signal(10);
+  readonly publisherListSortField = signal('');
+  readonly publisherListSortDirection = signal('');
+
+  get sortOrder(): number {
+    return sortDirectionFrom(this.publisherListSortDirection());
+  }
   readonly publisherListTotal = this.store.selectSignal(
     selectPublisherListTotal
   );
@@ -72,13 +81,17 @@ export class PublisherListPage {
         const size = +params[QUERY_PARAM_PAGE_SIZE] || 10;
         this.publisherListFirst.set(page * size);
         this.publisherListRows.set(size);
+        this.publisherListSortField.set(params[QUERY_PARAM_SORT_FIELD] || '');
+        this.publisherListSortDirection.set(
+          params[QUERY_PARAM_SORT_DIRECTION] || ''
+        );
         this.store.dispatch(
           PublisherListActions.load({
             searchText: '',
             page,
             size,
-            sortBy: '',
-            sortDirection: ''
+            sortBy: this.publisherListSortField(),
+            sortDirection: this.publisherListSortDirection()
           })
         );
       }
@@ -94,7 +107,18 @@ export class PublisherListPage {
   onLoad(event: TableLazyLoadEvent): void {
     this.queryParameterService.updateQueryParam([
       { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
-      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` }
+      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` },
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.sortField)
+          ? (event.sortField as string)
+          : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value:
+          event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
+      }
     ]);
   }
 
