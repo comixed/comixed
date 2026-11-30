@@ -16,12 +16,20 @@
     [first]="tagListFirst()"
     [rows]="tagListRows()"
     [totalRecords]="tagListTotal()"
+    [sortField]="tagListSortField()"
+    [sortOrder]="sortOrder"
     [loading]="tagListBusy()"
   >
     <ng-template #header>
       <tr>
-        <th>{{ "tag-list-page.label.tag-value" | translate }}</th>
-        <th>{{ "tag-list-page.label.comic-count" | translate }}</th>
+        <th pSortableColumn="tag-value">
+          {{ "tag-list-page.label.tag-value" | translate }}
+          <p-sortIcon field="tag-value" />
+        </th>
+        <th pSortableColumn="comic-count">
+          {{ "tag-list-page.label.comic-count" | translate }}
+          <p-sortIcon field="comic-count" />
+        </th>
       </tr>
     </ng-template>
 

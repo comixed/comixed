@@ -15,11 +15,26 @@
   >
     <ng-template #header>
       <tr>
-        <th>{{ "series-comic-list-page.label.issue-number" | translate }}</th>
-        <th>{{ "series-comic-list-page.label.title" | translate }}</th>
-        <th>{{ "series-comic-list-page.label.cover-date" | translate }}</th>
-        <th>{{ "series-comic-list-page.label.store-date" | translate }}</th>
-        <th>{{ "series-comic-list-page.label.in-library" | translate }}</th>
+        <th pSortableColumn="issue-number">
+          {{ "series-comic-list-page.label.issue-number" | translate }}
+          <p-sortIcon field="issue-number" />
+        </th>
+        <th pSortableColumn="title">
+          {{ "series-comic-list-page.label.title" | translate }}
+          <p-sortIcon field="title" />
+        </th>
+        <th pSortableColumn="cover-date">
+          {{ "series-comic-list-page.label.cover-date" | translate }}
+          <p-sortIcon field="cover-date" />
+        </th>
+        <th pSortableColumn="store-date">
+          {{ "series-comic-list-page.label.store-date" | translate }}
+          <p-sortIcon field="store-date" />
+        </th>
+        <th pSortableColumn="in-library">
+          {{ "series-comic-list-page.label.in-library" | translate }}
+          <p-sortIcon field="in-library" />
+        </th>
       </tr>
     </ng-template>
 
