@@ -24,6 +24,7 @@ import { DownloadDocument } from '@app/file-transfers/models/download-document';
 
 describe('FileDownloadService', () => {
   let service: FileDownloadService;
+  let fileSaverService: FileSaverService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -34,10 +35,15 @@ describe('FileDownloadService', () => {
       ]
     });
     service = TestBed.inject(FileDownloadService);
+    fileSaverService = TestBed.inject(FileSaverService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('should create the underlying saver service', () => {
+    expect(fileSaverService).toBeTruthy();
   });
 
   it('should decode and save the downloaded document', () => {

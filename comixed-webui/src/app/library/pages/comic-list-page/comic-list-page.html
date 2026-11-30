@@ -22,6 +22,8 @@
 
   <app-comic-table
     [comics]="comicListEntries()"
+    [sortField]="comicSortField()"
+    [sortOrder]="comicSortDirection()"
     [first]="comicListFirst()"
     [rows]="comicListRows()"
     [total]="comicListFilterCount()"
