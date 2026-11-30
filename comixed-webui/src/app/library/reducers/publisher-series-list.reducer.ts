@@ -30,9 +30,7 @@ export interface PublisherSeriesListState extends EntityState<Series> {
 
 export const publisherSeriesListAdapter: EntityAdapter<Series> =
   createEntityAdapter<Series>({
-    selectId: series => `${series.name}:${series.volume}`,
-    sortComparer: (left, right) =>
-      `${left.name}:left.volume}`.localeCompare(`${right.name}:${right.volume}`)
+    selectId: series => `${series.name}:${series.volume}`
   });
 
 export const initialPublisherSeriesListState: PublisherSeriesListState =

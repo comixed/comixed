@@ -9,7 +9,8 @@
     [rows]="publisherComicListRows()"
     [first]="publisherComicListFirst()"
     [total]="publisherComicListTotal()"
+    [sortField]="publisherComicListSortField()"
+    [sortOrder]="publisherComicListSortDirection()"
     (loadComics)="onLoad($event)"
-    (sortComics)="onSort($event)"
   ></app-comic-table>
 </p-card>

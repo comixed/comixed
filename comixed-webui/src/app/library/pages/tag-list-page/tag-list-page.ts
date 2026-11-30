@@ -38,9 +38,12 @@ import {
 import { TagListActions } from '@app/library/actions/tag-list.actions';
 import {
   QUERY_PARAM_PAGE_INDEX,
-  QUERY_PARAM_PAGE_SIZE
+  QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
 import { QueryParameterService } from '@app/layout/services/query-parameter.service';
+import { sortDirectionFrom } from '@app/library/library-functions';
 
 @Component({
   imports: [TranslatePipe, Card, TableModule, Breadcrumb, RouterLink],
@@ -64,6 +67,8 @@ export class TagListPage {
   readonly tagRoute = signal('stories');
   readonly tagListFirst = signal(0);
   readonly tagListRows = signal(10);
+  readonly tagListSortField = signal('');
+  readonly tagListSortDirection = signal('');
 
   readonly home: MenuItem = { icon: 'pi pi-home', routerLink: ['/'] };
 
@@ -84,14 +89,16 @@ export class TagListPage {
       next: params => {
         const index = +params[QUERY_PARAM_PAGE_INDEX] || 0;
         const size = +params[QUERY_PARAM_PAGE_SIZE] || 10;
+        this.tagListSortField.set(params[QUERY_PARAM_SORT_FIELD] || '');
+        this.tagListSortDirection.set(params[QUERY_PARAM_SORT_DIRECTION] || '');
         this.store.dispatch(
           TagListActions.load({
             tagType: this.tagType(),
             searchText: '',
             index,
             size,
-            sortBy: '',
-            sortDirection: ''
+            sortBy: this.tagListSortField(),
+            sortDirection: this.tagListSortDirection()
           })
         );
         this.tagListFirst.set(index * size);
@@ -106,10 +113,25 @@ export class TagListPage {
     this.doLoadTranslations();
   }
 
+  get sortOrder(): number {
+    return sortDirectionFrom(this.tagListSortDirection());
+  }
+
   onLoad(event: TableLazyLoadEvent): void {
     this.queryParameterService.updateQueryParam([
       { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
-      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` }
+      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` },
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.sortField)
+          ? (event.sortField as string)
+          : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value:
+          event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
+      }
     ]);
   }
 

@@ -12,15 +12,29 @@
     stripedRows
     [first]="seriesListFirst()"
     [rows]="seriesListRows()"
+    [sortField]="seriesListSortField()"
+    [sortOrder]="sortOrder"
     [totalRecords]="seriesListTotal()"
     [loading]="seriesListBusy()"
   >
     <ng-template #header>
       <tr>
-        <th>{{ "series-list-page.label.series-name" | translate }}</th>
-        <th>{{ "series-list-page.label.volume" | translate }}</th>
-        <th>{{ "series-list-page.label.publisher" | translate }}</th>
-        <th>{{ "series-list-page.label.in-library" | translate }}</th>
+        <th pSortableColumn="name">
+          {{ "series-list-page.label.series-name" | translate }}
+          <p-sortIcon field="name" />
+        </th>
+        <th pSortableColumn="volume">
+          {{ "series-list-page.label.volume" | translate }}
+          <p-sortIcon field="volume" />
+        </th>
+        <th pSortableColumn="publisher">
+          {{ "series-list-page.label.publisher" | translate }}
+          <p-sortIcon field="publisher" />
+        </th>
+        <th pSortableColumn="in-library">
+          {{ "series-list-page.label.in-library" | translate }}
+          <p-sortIcon field="in-library" />
+        </th>
       </tr>
     </ng-template>
 

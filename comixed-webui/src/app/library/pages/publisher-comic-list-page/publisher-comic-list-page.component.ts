@@ -27,7 +27,7 @@ import {
   QUERY_PARAM_SORT_DIRECTION,
   QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
-import { MenuItem, SortEvent } from '@openng/optimus-ui/api';
+import { MenuItem } from '@openng/optimus-ui/api';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { TitleService } from '@app/layout/services/title-service';
 import { ActivatedRoute } from '@angular/router';
@@ -67,7 +67,8 @@ export class PublisherComicListPage {
   );
   readonly publisherComicListFirst = signal(0);
   readonly publisherComicListRows = signal(10);
-
+  readonly publisherComicListSortField = signal('');
+  readonly publisherComicListSortDirection = signal('');
   publisherName = '';
   protected readonly selectPublisherComicListFilteredTotal =
     selectPublisherComicListFilteredTotal;
@@ -85,13 +86,19 @@ export class PublisherComicListPage {
         const size = +params[QUERY_PARAM_PAGE_SIZE] || 10;
         this.publisherComicListFirst.set(index * size);
         this.publisherComicListRows.set(size);
+        this.publisherComicListSortField.set(
+          params[QUERY_PARAM_SORT_FIELD] || ''
+        );
+        this.publisherComicListSortDirection.set(
+          params[QUERY_PARAM_SORT_DIRECTION] || ''
+        );
         this.store.dispatch(
           PublisherComicListActions.load({
             publisherName: this.publisherName,
             index,
             size,
-            sortBy: '',
-            sortDirection: ''
+            sortBy: this.publisherComicListSortField(),
+            sortDirection: this.publisherComicListSortDirection()
           })
         );
       }
@@ -105,14 +112,18 @@ export class PublisherComicListPage {
   onLoad(event: TableLazyLoadEvent): void {
     this.queryParameterService.updateQueryParam([
       { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
-      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` }
-    ]);
-  }
-
-  onSort(event: SortEvent): void {
-    this.queryParameterService.updateQueryParam([
-      { name: QUERY_PARAM_SORT_FIELD, value: event.field! },
-      { name: QUERY_PARAM_SORT_DIRECTION, value: `${event.order}` }
+      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` },
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.sortField)
+          ? (event.sortField as string)
+          : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value:
+          event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
+      }
     ]);
   }
 

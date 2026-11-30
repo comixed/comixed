@@ -33,10 +33,13 @@ import {
 } from '@app/library/selectors/publisher-series-list.selectors';
 import {
   QUERY_PARAM_PAGE_INDEX,
-  QUERY_PARAM_PAGE_SIZE
+  QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
 import { QueryParameterService } from '@app/layout/services/query-parameter.service';
 import { PublisherSeriesListActions } from '@app/library/actions/publisher-series-list.actions';
+import { sortDirectionFrom } from '@app/library/library-functions';
 
 @Component({
   imports: [Breadcrumb, Card, TableModule, TranslatePipe, RouterLink],
@@ -64,6 +67,8 @@ export class PublisherSeriesListPage {
   );
   readonly publisherSeriesListFirst = signal(0);
   readonly publisherSeriesListRows = signal(10);
+  readonly publisherSeriesListSortField = signal('');
+  readonly publisherSeriesListDirection = signal('');
 
   publisherName = '';
 
@@ -80,13 +85,19 @@ export class PublisherSeriesListPage {
         const size = +params[QUERY_PARAM_PAGE_SIZE] || 10;
         this.publisherSeriesListFirst.set(index * size);
         this.publisherSeriesListRows.set(size);
+        this.publisherSeriesListSortField.set(
+          params[QUERY_PARAM_SORT_FIELD] || ''
+        );
+        this.publisherSeriesListDirection.set(
+          params[QUERY_PARAM_SORT_DIRECTION] || ''
+        );
         this.store.dispatch(
           PublisherSeriesListActions.load({
             name: this.publisherName,
             index,
             size,
-            sortBy: '',
-            sortDirection: ''
+            sortBy: this.publisherSeriesListSortField(),
+            sortDirection: this.publisherSeriesListDirection()
           })
         );
       }
@@ -97,10 +108,25 @@ export class PublisherSeriesListPage {
     this.doLoadTranslations();
   }
 
+  get sortOrder(): number {
+    return sortDirectionFrom(this.publisherSeriesListDirection());
+  }
+
   onLoad(event: TableLazyLoadEvent): void {
     this.queryParameterService.updateQueryParam([
       { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
-      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` }
+      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` },
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.sortField)
+          ? (event.sortField as string)
+          : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value:
+          event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
+      }
     ]);
   }
 

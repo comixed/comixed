@@ -13,17 +13,27 @@
     [first]="publisherSeriesListFirst()"
     [rows]="publisherSeriesListRows()"
     [totalRecords]="publisherSeriesListTotal()"
+    [sortField]="publisherSeriesListSortField()"
+    [sortOrder]="sortOrder"
     [loading]="publisherSeriesListBusy()"
   >
     <ng-template #header>
       <tr>
-        <th>
+        <th pSortableColumn="series-name">
           {{ "publisher-series-list-page.label.series-name" | translate }}
+          <p-sortIcon field="series-name" />
         </th>
-        <th>{{ "publisher-series-list-page.label.volume" | translate }}</th>
-        <th>{{ "publisher-series-list-page.label.in-library" | translate }}</th>
-        <th>
+        <th pSortableColumn="series-volume">
+          {{ "publisher-series-list-page.label.volume" | translate }}
+          <p-sortIcon field="series-volume" />
+        </th>
+        <th pSortableColumn="in-library">
+          {{ "publisher-series-list-page.label.in-library" | translate }}
+          <p-sortIcon field="in-library" />
+        </th>
+        <th pSortableColumn="total-issues">
           {{ "publisher-series-list-page.label.total-issues" | translate }}
+          <p-sortIcon field="total-issues" />
         </th>
       </tr>
     </ng-template>

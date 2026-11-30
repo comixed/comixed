@@ -30,8 +30,7 @@ export interface TagListState extends EntityState<CollectionEntry> {
 
 export const tagListAdapter: EntityAdapter<CollectionEntry> =
   createEntityAdapter<CollectionEntry>({
-    selectId: entry => entry.tagValue,
-    sortComparer: (left, right) => left.tagValue.localeCompare(right.tagValue)
+    selectId: entry => entry.tagValue
   });
 
 export const initialTagListState: TagListState = tagListAdapter.getInitialState(

@@ -30,11 +30,7 @@ export interface SeriesComicListState extends EntityState<Issue> {
 export const seriesComicListAdapter: EntityAdapter<Issue> =
   createEntityAdapter<Issue>({
     selectId: issue =>
-      `${issue.publisher}:${issue.series}:${issue.volume}:${issue.issueNumber}`,
-    sortComparer: (left, right) =>
-      `${left.publisher}:${left.series}:${left.volume}:${left.issueNumber}`.localeCompare(
-        `${right.publisher}:${right.series}:${right.volume}:${right.issueNumber}`
-      )
+      `${issue.publisher}:${issue.series}:${issue.volume}:${issue.issueNumber}`
   });
 
 export const initialSeriesComicListState: SeriesComicListState =
