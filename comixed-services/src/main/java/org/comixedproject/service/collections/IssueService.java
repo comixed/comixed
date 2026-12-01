@@ -84,6 +84,7 @@ public class IssueService {
                 issue.setCoverDate(comic.getCoverDate());
                 issue.setStoreDate(comic.getStoreDate());
                 issue.setFound(true);
+                issue.setComicId(comic.getComicId());
                 result.add(issue);
               });
     }

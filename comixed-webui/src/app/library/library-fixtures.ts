@@ -217,7 +217,8 @@ export const ISSUE_1: Issue = {
   title: 'Some cool story or another...',
   storeDate: new Date().getTime(),
   coverDate: new Date().getTime(),
-  found: true
+  found: true,
+  comicId: null
 };
 
 export const ISSUE_2: Issue = {
@@ -229,7 +230,8 @@ export const ISSUE_2: Issue = {
   title: 'Some other cool story or another...',
   storeDate: new Date().getTime(),
   coverDate: new Date().getTime(),
-  found: true
+  found: true,
+  comicId: 1000
 };
 
 export const COLLECTION_ENTRY_1: CollectionEntry = {
