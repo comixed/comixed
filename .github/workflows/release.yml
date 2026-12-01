@@ -1,7 +1,8 @@
-
 name: Build and Release
 
 on:
+  workflow_dispatch:
+    
   push:
     branches:
       - 'release/**'
@@ -160,6 +161,16 @@ jobs:
       - name: Build application
         if: steps.release-version.outputs.version != ''
         run: mvn -B -DskipTests package
+
+      - name: Attach ZIP to GitHub release
+        if: steps.release-version.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload \
+            "v${{ steps.release-version.outputs.version }}" \
+            *.zip \
+            --clobber
 
       - name: Upload release artifact
         if: steps.release-version.outputs.version != ''
