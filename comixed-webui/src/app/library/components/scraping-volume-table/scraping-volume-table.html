@@ -10,7 +10,9 @@
       />
     </div>
     <p-table
+      #scrapingVolumeTable
       [value]="scrapingVolumes()"
+      [globalFilterFields]="['publisher', 'name', 'startYear']"
       dataKey="id"
       [paginator]="true"
       paginatorPosition="both"
@@ -22,6 +24,28 @@
       [loading]="scrapingBusy()"
       (onRowSelect)="onRowSelect($event.data || null)"
     >
+      <ng-template #caption>
+        <div class="cx-width-100p cx-justify-end">
+          <p-iconfield iconPosition="left" class="ml-auto">
+            <p-inputicon><i class="pi pi-search"></i></p-inputicon>
+            <input
+              pInputText
+              type="text"
+              (input)="
+                scrapingVolumeTable.filterGlobal(
+                  $event.target.value,
+                  'contains'
+                )
+              "
+              [placeholder]="
+                'scraping-volume-table.placeholder.filter-scraping-volumes'
+                  | translate
+              "
+            />
+          </p-iconfield>
+        </div>
+      </ng-template>
+
       <ng-template #header>
         <tr>
           <th pSortableColumn="publisher">

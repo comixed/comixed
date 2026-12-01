@@ -623,6 +623,9 @@
       "series": "Series",
       "start-year": "Start Year"
     },
+    "placeholder": {
+      "filter-scraping-volumes": "Enter filtering text here..."
+    },
     "tooltip": {
       "reset-volumes": "Reset volumes and go back...",
       "select-issue": "Scrape metadata from this issue..."
