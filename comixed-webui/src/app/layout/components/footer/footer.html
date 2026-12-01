@@ -1,6 +1,13 @@
 <p-toolbar>
   <ng-template #start>
-    {{ "app.text.version" | translate: { version: version() } }}
+    <button
+      id="show-server-details-link"
+      type="button"
+      class="link-button"
+      (click)="onShowServerDetails()"
+    >
+      {{ "app.text.version" | translate: { version: version() } }}
+    </button>
   </ng-template>
 
   <ng-template #center>

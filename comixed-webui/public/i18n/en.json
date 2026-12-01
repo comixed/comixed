@@ -235,6 +235,29 @@
       "volume": "Volume"
     }
   },
+  "current-release-details": {
+    "label": {
+      "branch": "Source Branch",
+      "build-detail": "Created from branch {branch} on {time}.",
+      "build-host": "Build Host",
+      "build-time": "Build Date",
+      "build-version": "Build Version",
+      "commit-time": "Latest Commit Date",
+      "database": "Database Connection",
+      "git-remote": "Git Remote",
+      "java-version": "Java Runtime",
+      "operating-system": "Operating System"
+    },
+    "section": {
+      "build-detail": "Build Info",
+      "runtime": "Runtime",
+      "source": "Build Source"
+    },
+    "text": {
+      "clean-branch": "Clean Branch",
+      "dirty-branch": "Uncommitted Code"
+    }
+  },
   "dashboard": {
     "page-title": "Dashboard",
     "statistics": {
@@ -349,6 +372,11 @@
     "upload-file": {
       "confirmation-message": "Are you sure you want to upload this file?",
       "confirmation-title": "Upload Filename Scraping Rules File"
+    }
+  },
+  "footer": {
+    "current-release-details": {
+      "dialog-title": "Server Release Details"
     }
   },
   "import-comics-page": {
@@ -603,6 +631,11 @@
     "recreate-selected-comics": {
       "service-failure": "Failed to start converting selected comics...",
       "service-success": "Converting selected comics to {targetArchiveType} started..."
+    }
+  },
+  "release-detail-effects": {
+    "load-current-release-details": {
+      "service-failure": "Failed to load server release details..."
     }
   },
   "rescan-comics-effects": {

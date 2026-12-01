@@ -15,3 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses>
  */
+
+import { API_ROOT_URL } from '@app/app-constants';
+
+export const CURRENT_RELEASE_DETAILS_URL = `${API_ROOT_URL}/app/release/current`;

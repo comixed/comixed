@@ -25,7 +25,10 @@ import {
 import { Store } from '@ngrx/store';
 import { Toolbar } from '@openng/optimus-ui/toolbar';
 import packageJson from '../../../../../package.json';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { DialogService } from '@openng/optimus-ui/dynamicdialog';
+import { CurrentReleaseDetails } from '@app/layout/components/current-release-details/current-release-details';
+import { LoggerService } from '@angular-ru/cdk/logger';
 
 @Component({
   imports: [LibraryStatisticsPanel, Toolbar, TranslatePipe],
@@ -34,8 +37,27 @@ import { TranslatePipe } from '@ngx-translate/core';
   templateUrl: './footer.html'
 })
 export class Footer {
+  readonly logger = inject(LoggerService);
   readonly store = inject(Store);
+  readonly dialogService = inject(DialogService);
+  readonly translateService = inject(TranslateService);
+
   readonly authenticated = this.store.selectSignal(selectUserAuthenticated);
   readonly isAdmin = this.store.selectSignal(selectUserIsAdmin);
   readonly version = signal(packageJson.version);
+
+  onShowServerDetails(): void {
+    this.logger.debug('Opening current release details dialog');
+    this.dialogService.open(CurrentReleaseDetails, {
+      header: this.translateService.instant(
+        'footer.current-release-details.dialog-title'
+      ),
+      baseZIndex: 100,
+      maximizable: false,
+      modal: true,
+      closable: true,
+      closeOnEscape: true,
+      dismissableMask: true
+    });
+  }
 }

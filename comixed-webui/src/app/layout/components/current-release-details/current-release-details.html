@@ -1,0 +1,79 @@
+@if (currentReleaseDetails() === null) {
+  <div id="loading-spinner" class="card flex justify-center">
+    <p-progress-spinner ariaLabel="loading" />
+  </div>
+} @else {
+  <div id="details-container" class="cx-margin-15">
+    <section class="build-summary">
+      <div>
+        <span class="eyebrow">
+          {{ "current-release-details.section.build-detail" | translate }}
+        </span>
+        <h2>{{ currentReleaseDetails()!.buildVersion }}</h2>
+        <p>
+          {{
+            "current-release-details.label.build-detail"
+              | translate
+                : {
+                    branch: currentReleaseDetails()!.branch,
+                    time: currentReleaseDetails()!.buildTime
+                  }
+          }}
+        </p>
+      </div>
+
+      <span
+        class="build-status"
+        [class.is-dirty]="currentReleaseDetails()!.dirty"
+        [class.is-clean]="!currentReleaseDetails()!.dirty"
+      >
+        {{
+          `current-release-details.text.${currentReleaseDetails()!.dirty ? "dirty-branch" : "clean-branch"}`
+            | translate
+        }}
+      </span>
+    </section>
+
+    <section class="details-section">
+      <h3>{{ "current-release-details.section.source" | translate }}</h3>
+      <dl class="details-grid">
+        <dt>{{ "current-release-details.label.branch" | translate }}</dt>
+        <dd>{{ currentReleaseDetails()!.branch }}</dd>
+        <dt>{{ "current-release-details.label.build-version" | translate }}</dt>
+        <dd>{{ currentReleaseDetails()!.buildVersion }}</dd>
+        <dt>{{ "current-release-details.label.build-time" | translate }}</dt>
+        <dd>{{ currentReleaseDetails()!.buildTime }}</dd>
+        <dt>{{ "current-release-details.label.commit-time" | translate }}</dt>
+        <dd>{{ currentReleaseDetails()!.commitTime }}</dd>
+        <dt>{{ "current-release-details.label.git-remote" | translate }}</dt>
+        <dd class="long-value">
+          {{ currentReleaseDetails()!.remoteOriginURL }}
+        </dd>
+        <dt>{{ "current-release-details.label.build-host" | translate }}</dt>
+        <dd>{{ currentReleaseDetails()!.buildHost }}</dd>
+      </dl>
+    </section>
+
+    <section class="details-section">
+      <h3>{{ "current-release-details.section.runtime" | translate }}</h3>
+      <dl class="details-grid">
+        <dt>{{ "current-release-details.label.java-version" | translate }}</dt>
+        <dd>
+          {{ currentReleaseDetails()!.javaVersion }} ·
+          {{ currentReleaseDetails()!.javaVendor }}
+        </dd>
+        <dt>
+          {{ "current-release-details.label.operating-system" | translate }}
+        </dt>
+        <dd>
+          {{ currentReleaseDetails()!.osName }}
+          {{ currentReleaseDetails()!.osVersion }} ({{
+            currentReleaseDetails()!.osArch
+          }})
+        </dd>
+        <dt>{{ "current-release-details.label.database" | translate }}</dt>
+        <dd class="long-value">{{ currentReleaseDetails()!.jdbcUrl }}</dd>
+      </dl>
+    </section>
+  </div>
+}

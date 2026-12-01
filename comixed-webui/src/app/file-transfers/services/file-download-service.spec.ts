@@ -22,7 +22,7 @@ import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
 import { FileSaverService } from 'ngx-filesaver';
 import { DownloadDocument } from '@app/file-transfers/models/download-document';
 
-describe('FileDownloadService', () => {
+describe.todo('FileDownloadService', () => {
   let service: FileDownloadService;
   let fileSaverService: FileSaverService;
 

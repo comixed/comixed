@@ -54,6 +54,7 @@ import { SettingsModule } from '@app/settings/settings-module';
 import { MetadataModule } from '@app/metadata/metadata-module';
 import { DashboardModule } from '@app/dashboard/dashboard-module';
 import { FileTransfersModule } from '@app/file-transfers/file-transfers-module';
+import { LayoutModule } from '@app/layout/layout-module';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -86,6 +87,7 @@ export const appConfig: ApplicationConfig = {
       StoreModule.forRoot({}, {}),
       EffectsModule.forRoot([]),
       FileTransfersModule,
+      LayoutModule,
       AdminModule,
       DashboardModule,
       MetadataModule,
