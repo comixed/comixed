@@ -120,7 +120,7 @@ describe('BatchProcessList Reducer', () => {
     it('should update the list of processes', () => {
       expect(
         batchProcessListAdapter.getSelectors().selectAll(state)
-      ).toStrictEqual([TEST_BATCH_PROCESS, TEST_EXISTING_PROCESS]);
+      ).toStrictEqual([TEST_EXISTING_PROCESS, TEST_BATCH_PROCESS]);
     });
   });
 

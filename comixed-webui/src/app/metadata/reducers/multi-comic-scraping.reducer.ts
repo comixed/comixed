@@ -31,8 +31,7 @@ export interface MultiComicScrapingState extends EntityState<Comic> {
 
 export const multiComicScrapingAdapter: EntityAdapter<Comic> =
   createEntityAdapter<Comic>({
-    selectId: comic => comic.comicId,
-    sortComparer: (left, right) => left.comicId - right.comicId
+    selectId: comic => comic.comicId
   });
 
 export const initialMultiComicScrapingState: MultiComicScrapingState =

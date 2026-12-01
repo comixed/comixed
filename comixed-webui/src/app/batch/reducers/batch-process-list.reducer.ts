@@ -29,8 +29,7 @@ export interface BatchProcessListState extends EntityState<BatchProcess> {
 
 export const batchProcessListAdapter: EntityAdapter<BatchProcess> =
   createEntityAdapter<BatchProcess>({
-    selectId: process => process.jobId,
-    sortComparer: (left, right) => left.startTime - right.startTime
+    selectId: process => process.jobId
   });
 
 export const initialBatchProcessListState: BatchProcessListState =

@@ -38,6 +38,8 @@ describe('MultiComicScraping Reducer', () => {
   const TEST_METADATA_SOURCE = METADATA_SOURCE_1;
   const TEST_ISSUE_ID = 'OICU812';
   const TEST_SKIP_CACHE = Math.random() > 0.5;
+  const TEST_SORT_FIELD = 'issue-number';
+  const TEST_SORT_DIRECTION = 'desc';
 
   let state: MultiComicScrapingState;
 
@@ -141,7 +143,9 @@ describe('MultiComicScraping Reducer', () => {
         },
         MultiComicScrapingActions.loadComics({
           index: TEST_INDEX,
-          size: TEST_SIZE
+          size: TEST_SIZE,
+          sortBy: TEST_SORT_FIELD,
+          sortDirection: TEST_SORT_DIRECTION
         })
       );
     });
@@ -245,7 +249,11 @@ describe('MultiComicScraping Reducer', () => {
           ...state,
           busy: false
         },
-        MultiComicScrapingActions.removeComic({ entry: TEST_COMIC })
+        MultiComicScrapingActions.removeComic({
+          entry: TEST_COMIC,
+          sortBy: TEST_SORT_FIELD,
+          sortDirection: TEST_SORT_DIRECTION
+        })
       );
     });
 

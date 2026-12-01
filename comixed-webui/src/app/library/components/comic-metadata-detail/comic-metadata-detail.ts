@@ -120,6 +120,8 @@ export class ComicMetadataDetail implements OnInit {
   scrapingForm: FormGroup;
 
   @Output() issueSelected = new EventEmitter<ScrapingIssueSelectedEvent>();
+  @Input() sortBy = '';
+  @Input() sortDirection = '';
 
   constructor() {
     this.logger.trace('Creating scraping form');
@@ -208,12 +210,12 @@ export class ComicMetadataDetail implements OnInit {
     return this.scrapingForm.controls['maximumRecords'].value;
   }
 
-  set skipCache(skipCache: boolean) {
-    this.scrapingForm.controls['skipCache'].setValue(skipCache);
-  }
-
   get skipCache(): boolean {
     return this.scrapingForm.controls['skipCache'].value;
+  }
+
+  set skipCache(skipCache: boolean) {
+    this.scrapingForm.controls['skipCache'].setValue(skipCache);
   }
 
   @Input() set multiMode(mode: boolean) {
@@ -233,7 +235,9 @@ export class ComicMetadataDetail implements OnInit {
         metadataSource: this.metadataSource()!,
         issueId: referenceId,
         comic: this.comicDetail(),
-        skipCache: this.skipCache
+        skipCache: this.skipCache,
+        sortBy: this.sortBy,
+        sortDirection: this.sortDirection
       })
     );
   }

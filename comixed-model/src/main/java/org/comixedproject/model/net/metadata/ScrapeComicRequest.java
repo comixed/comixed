@@ -22,7 +22,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 /**
  * <code>ScrapeComicRequest</code> hols the details for scraping a single comic issue.
@@ -34,21 +33,25 @@ import lombok.Setter;
 public class ScrapeComicRequest {
   @JsonProperty("issueId")
   @Getter
-  @Setter
   private String issueId;
 
   @JsonProperty("skipCache")
   @Getter
-  @Setter
   private Boolean skipCache;
 
   @JsonProperty("pageSize")
   @Getter
-  @Setter
   private int pageSize;
 
   @JsonProperty("pageNumber")
   @Getter
-  @Setter
   private int pageNumber;
+
+  @JsonProperty("sortBy")
+  @Getter
+  private String sortBy;
+
+  @JsonProperty("sortDirection")
+  @Getter
+  private String sortDirection;
 }

@@ -204,7 +204,9 @@ export class ComicPage {
             metadataSource: event.metadataSource,
             issueId: event.issue.id,
             comic: this.comicDetail(),
-            skipCache: event.skipCache
+            skipCache: event.skipCache,
+            sortBy: '',
+            sortDirection: ''
           })
         );
       }

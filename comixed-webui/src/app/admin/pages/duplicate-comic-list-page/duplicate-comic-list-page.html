@@ -14,17 +14,33 @@
     [rows]="duplicateComicListRows()"
     [totalRecords]="duplicateComicListTotal()"
     [loading]="duplicateComicListBusy()"
+    [sortField]="duplicateComicListSortField()"
+    [sortOrder]="sortOrder"
   >
     <ng-template #header>
       <tr>
-        <th>{{ "duplicate-comic-list-page.label.publisher" | translate }}</th>
-        <th>{{ "duplicate-comic-list-page.label.series" | translate }}</th>
-        <th>{{ "duplicate-comic-list-page.label.volume" | translate }}</th>
-        <th>
+        <th pSortableColumn="publisher">
+          {{ "duplicate-comic-list-page.label.publisher" | translate }}
+          <p-sortIcon field="publisher" />
+        </th>
+        <th pSortableColumn="series">
+          {{ "duplicate-comic-list-page.label.series" | translate }}
+          <p-sortIcon field="series" />
+        </th>
+        <th pSortableColumn="volume">
+          {{ "duplicate-comic-list-page.label.volume" | translate }}
+          <p-sortIcon field="volume" />
+        </th>
+        <th pSortableColumn="issue-number">
+          <p-sortIcon field="issue-number" />
           {{ "duplicate-comic-list-page.label.issue-number" | translate }}
         </th>
-        <th>{{ "duplicate-comic-list-page.label.cover-date" | translate }}</th>
-        <th>
+        <th pSortableColumn="cover-date">
+          {{ "duplicate-comic-list-page.label.cover-date" | translate }}
+          <p-sortIcon field="cover-date" />
+        </th>
+        <th pSortableColumn="comic-count">
+          <p-sortIcon field="comic-count" />
           {{ "duplicate-comic-list-page.label.duplicate-count" | translate }}
         </th>
       </tr>

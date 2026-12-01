@@ -48,6 +48,8 @@ describe('SingleComicScrapingEffects', () => {
   const TEST_ISSUE_NUMBER = '129';
   const TEST_ISSUE_ID = TEST_SCRAPING_ISSUE.id;
   const TEST_COMIC = COMIC_1;
+  const TEST_SORT_FIELD = 'name';
+  const TEST_SORT_DIRECTION = 'asc';
 
   let actions$: Observable<unknown>;
   let effects: SingleComicScrapingEffects;
@@ -275,7 +277,9 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         issueId: TEST_ISSUE_ID,
         comic: TEST_COMIC,
-        skipCache: TEST_SKIP_CACHE
+        skipCache: TEST_SKIP_CACHE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = SingleComicScrapingActions.scrapeComicSuccess();
 
@@ -291,7 +295,9 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         issueId: TEST_ISSUE_ID,
         comic: TEST_COMIC,
-        skipCache: TEST_SKIP_CACHE
+        skipCache: TEST_SKIP_CACHE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
     });
 
@@ -301,7 +307,9 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         issueId: TEST_ISSUE_ID,
         comic: TEST_COMIC,
-        skipCache: TEST_SKIP_CACHE
+        skipCache: TEST_SKIP_CACHE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = SingleComicScrapingActions.scrapeComicFailure();
 
@@ -318,7 +326,9 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         issueId: TEST_ISSUE_ID,
         comic: TEST_COMIC,
-        skipCache: TEST_SKIP_CACHE
+        skipCache: TEST_SKIP_CACHE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       expect(errorSpy).toHaveBeenCalled();
     });
@@ -328,7 +338,9 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         issueId: TEST_ISSUE_ID,
         comic: TEST_COMIC,
-        skipCache: TEST_SKIP_CACHE
+        skipCache: TEST_SKIP_CACHE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = SingleComicScrapingActions.scrapeComicFailure();
 
@@ -345,7 +357,9 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         issueId: TEST_ISSUE_ID,
         comic: TEST_COMIC,
-        skipCache: TEST_SKIP_CACHE
+        skipCache: TEST_SKIP_CACHE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       expect(errorSpy).toHaveBeenCalled();
     });

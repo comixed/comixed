@@ -16,7 +16,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses>
  */
 
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { Store } from '@ngrx/store';
 import {
@@ -33,13 +33,21 @@ import { MultiComicScrapingActions } from '@app/metadata/actions/multi-comic-scr
 import { Button } from '@openng/optimus-ui/button';
 import { Card } from '@openng/optimus-ui/card';
 import { Breadcrumb } from '@openng/optimus-ui/breadcrumb';
-import { TableModule } from '@openng/optimus-ui/table';
+import { TableLazyLoadEvent, TableModule } from '@openng/optimus-ui/table';
 import { ComicCoverUrlPipe } from '@app/library/pipes/comic-cover-url-pipe';
 import { ComicMetadataDetail } from '@app/library/components/comic-metadata-detail/comic-metadata-detail';
 import { ComicCover } from '@app/library/components/comic-cover/comic-cover';
 import { ScrapingIssueSelectedEvent } from '@app/library/models/ux/scraping-issue-selected-event';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { Comic } from '@app/library/models/comic';
+import {
+  QUERY_PARAM_PAGE_INDEX,
+  QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
+} from '@app/library/library-constants';
+import { QueryParameterService } from '@app/layout/services/query-parameter.service';
+import { sortDirectionFrom } from '@app/library/library-functions';
 
 @Component({
   imports: [
@@ -57,10 +65,11 @@ import { Comic } from '@app/library/models/comic';
   styleUrl: './multi-comic-scraping-page.scss',
   templateUrl: './multi-comic-scraping-page.html'
 })
-export class MultiComicScrapingPage implements OnInit {
+export class MultiComicScrapingPage {
   readonly logger = inject(LoggerService);
   readonly translateService = inject(TranslateService);
   readonly titleService = inject(TitleService);
+  readonly queryParameterService = inject(QueryParameterService);
   readonly store = inject(Store);
   readonly confirmationService = inject(ConfirmationService);
 
@@ -75,6 +84,8 @@ export class MultiComicScrapingPage implements OnInit {
   );
   readonly multiComicScrapingIndex = signal(0);
   readonly multiComicScrapingRows = signal(10);
+  readonly multiComicScrapingSortField = signal('');
+  readonly multiComicScrapingSortDirection = signal('');
   readonly multiComicScrapingCurrentComic = this.store.selectSignal(
     selectMultiComicsScrapingCurrent
   );
@@ -83,19 +94,38 @@ export class MultiComicScrapingPage implements OnInit {
   readonly home: MenuItem = { icon: 'pi pi-home', routerLink: ['/'] };
 
   constructor() {
+    this.queryParameterService.activatedRoute.queryParams
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: params => {
+          this.multiComicScrapingIndex.set(
+            +params[QUERY_PARAM_PAGE_INDEX] || 0
+          );
+          this.multiComicScrapingRows.set(+params[QUERY_PARAM_PAGE_SIZE] || 10);
+          this.multiComicScrapingSortField.set(
+            params[QUERY_PARAM_SORT_FIELD] || ''
+          );
+          this.multiComicScrapingSortDirection.set(
+            params[QUERY_PARAM_SORT_DIRECTION] || ''
+          );
+          this.store.dispatch(
+            MultiComicScrapingActions.loadComics({
+              index: this.multiComicScrapingIndex(),
+              size: this.multiComicScrapingRows(),
+              sortBy: this.multiComicScrapingSortField(),
+              sortDirection: this.multiComicScrapingSortDirection()
+            })
+          );
+        }
+      });
     this.translateService.onLangChange
       .pipe(takeUntilDestroyed())
       .subscribe({ next: () => this.doLoadTranslations() });
     this.doLoadTranslations();
   }
 
-  ngOnInit(): void {
-    this.store.dispatch(
-      MultiComicScrapingActions.loadComics({
-        index: this.multiComicScrapingIndex(),
-        size: this.multiComicScrapingRows()
-      })
-    );
+  get sortOrder(): number {
+    return sortDirectionFrom(this.multiComicScrapingSortDirection());
   }
 
   onShowComicList(): void {
@@ -106,7 +136,11 @@ export class MultiComicScrapingPage implements OnInit {
 
   onRemoveComic(comic: Comic): void {
     this.store.dispatch(
-      MultiComicScrapingActions.removeComic({ entry: comic })
+      MultiComicScrapingActions.removeComic({
+        entry: comic,
+        sortBy: this.multiComicScrapingSortField(),
+        sortDirection: this.multiComicScrapingSortDirection()
+      })
     );
   }
 
@@ -138,6 +172,27 @@ export class MultiComicScrapingPage implements OnInit {
         );
       }
     });
+  }
+
+  onLoad(event: TableLazyLoadEvent): void {
+    this.queryParameterService.updateQueryParam([
+      {
+        name: QUERY_PARAM_PAGE_INDEX,
+        value: `${event.first! / event.rows!}`
+      },
+      { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` },
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.sortField)
+          ? (event.sortField as string)
+          : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value:
+          event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
+      }
+    ]);
   }
 
   private doLoadTranslations() {

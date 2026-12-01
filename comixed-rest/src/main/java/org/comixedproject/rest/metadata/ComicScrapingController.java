@@ -330,7 +330,8 @@ public class ComicScrapingController {
             session.getAttribute(MULTI_BOOK_SCRAPING_SELECTIONS));
 
     final List<DisplayableComic> comics =
-        this.displayableComicService.loadComicsById(pageSize, 0, "", "", comicIds);
+        this.displayableComicService.loadComicsById(
+            pageSize, 0, request.getSortBy(), request.getSortDirection(), comicIds);
 
     return new LoadMultiBookScrapingResponse(pageSize, pageNumber, comicIds.size(), comics);
   }
@@ -369,7 +370,13 @@ public class ComicScrapingController {
 
     try {
       log.debug("Removing comic book from multi-book state");
-      return this.doRemoveComic(session, comicId, request.getPageSize(), request.getPageNumber());
+      return this.doRemoveComic(
+          session,
+          comicId,
+          request.getPageSize(),
+          request.getPageNumber(),
+          request.getSortBy(),
+          request.getSortDirection());
     } catch (ComicSelectionException error) {
       throw new MetadataException("Failed to remove comic from multi-book state", error);
     }
@@ -393,10 +400,13 @@ public class ComicScrapingController {
   public StartMultiBookScrapingResponse removeMultiBookComic(
       final HttpSession session,
       @PathVariable("comicId") final long comicId,
-      @RequestParam(name = "pageSize", required = true) final int pageSize)
+      @RequestParam(name = "pageSize", required = true) final int pageSize,
+      @RequestParam(name = "sortBy", required = false, defaultValue = "") final String sortBy,
+      @RequestParam(name = "sortDirection", required = false, defaultValue = "")
+          final String sortDirection)
       throws MetadataException {
     try {
-      return this.doRemoveComic(session, comicId, pageSize, 0);
+      return this.doRemoveComic(session, comicId, pageSize, 0, sortBy, sortDirection);
     } catch (ComicSelectionException error) {
       throw new MetadataException("Failed to remove comic book from multi-book scraping", error);
     }
@@ -487,7 +497,12 @@ public class ComicScrapingController {
   }
 
   private StartMultiBookScrapingResponse doRemoveComic(
-      final HttpSession session, final long comicId, final int pageSize, final int pageNumber)
+      final HttpSession session,
+      final long comicId,
+      final int pageSize,
+      final int pageNumber,
+      final String sortBy,
+      final String sortDirection)
       throws ComicSelectionException {
     log.debug("Removing scraped comic book id from multi-book scraping selections: id={}", comicId);
     final Set<Long> comicIds =
@@ -502,7 +517,7 @@ public class ComicScrapingController {
 
     log.debug("Loading page of comic books still to be scraped");
     final List<DisplayableComic> comics =
-        this.displayableComicService.loadComicsById(pageSize, 0, "", "", comicIds);
+        this.displayableComicService.loadComicsById(pageSize, 0, sortBy, sortDirection, comicIds);
     return new StartMultiBookScrapingResponse(pageSize, pageNumber, comicIds.size(), comics);
   }
 }

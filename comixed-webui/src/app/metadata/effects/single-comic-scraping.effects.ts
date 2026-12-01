@@ -135,7 +135,9 @@ export class SingleComicScrapingEffects {
             metadataSource: action.metadataSource,
             issueId: action.issueId,
             comic: action.comic,
-            skipCache: action.skipCache
+            skipCache: action.skipCache,
+            sortBy: action.sortBy,
+            sortDirection: action.sortDirection
           })
           .pipe(
             tap(response => this.logger.debug('Response received:', response)),

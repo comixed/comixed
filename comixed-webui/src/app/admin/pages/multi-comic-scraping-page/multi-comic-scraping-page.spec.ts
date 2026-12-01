@@ -62,6 +62,8 @@ describe('MultiComicScrapingPage', () => {
   const TEST_SCRAPING_ISSUE = SCRAPING_ISSUE_1;
   const TEST_SKIP_CACHE = Math.random() > 0.5;
   const TEST_COMIC_LIST = [COMIC_1, COMIC_2];
+  const TEST_SORT_FIELD = 'publisher';
+  const TEST_SORT_DIRECTION = 'asc';
   const initialState = {
     [METADATA_SOURCE_LIST_FEATURE_KEY]: initialMetadataSourceListState,
     [SCRAPE_FILENAME_FEATURE_KEY]: initialScrapeFilenameState,
@@ -128,6 +130,8 @@ describe('MultiComicScrapingPage', () => {
       let dispatchSpy: Mock;
 
       beforeEach(() => {
+        component.multiComicScrapingSortField.set(TEST_SORT_FIELD);
+        component.multiComicScrapingSortDirection.set(TEST_SORT_DIRECTION);
         dispatchSpy = vi.spyOn(store, 'dispatch');
         const button: HTMLButtonElement = fixture.nativeElement.querySelector(
           `#remove-comic-${TEST_COMIC_LIST[0].comicId} button`
@@ -139,7 +143,11 @@ describe('MultiComicScrapingPage', () => {
 
       it('should dispatch an action to remove the comic', () => {
         expect(dispatchSpy).toHaveBeenCalledWith(
-          MultiComicScrapingActions.removeComic({ entry: TEST_COMIC })
+          MultiComicScrapingActions.removeComic({
+            entry: TEST_COMIC,
+            sortBy: TEST_SORT_FIELD,
+            sortDirection: TEST_SORT_DIRECTION
+          })
         );
       });
     });

@@ -52,6 +52,7 @@
   <p-table
     #filetable
     [value]="comicFileList()"
+    sortMode="single"
     stripedRows
     [paginator]="true"
     paginatorPosition="both"
@@ -59,16 +60,23 @@
   >
     <ng-template #header>
       <tr>
-        <th>
+        <th pSortableColumn="selected">
           <p-check-box
             id="select-all-comic-files"
             [binary]="true"
             [ngModel]="comicFileCount() === comicFileSelectedCount()"
             (onChange)="onSelectAll($event.checked)"
           />
+          <p-sortIcon field="file.selected" />
         </th>
-        <th>{{ "import-comics-page.label.base-filename" | translate }}</th>
-        <th>{{ "import-comics-page.label.size" | translate }}</th>
+        <th pSortableColumn="baseFilename">
+          {{ "import-comics-page.label.base-filename" | translate }}
+          <p-sortIcon field="file.baseFilename" />
+        </th>
+        <th pSortableColumn="size">
+          {{ "import-comics-page.label.size" | translate }}
+          <p-sortIcon field="size" />
+        </th>
       </tr>
     </ng-template>
 

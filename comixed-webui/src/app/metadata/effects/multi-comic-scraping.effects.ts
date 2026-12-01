@@ -95,7 +95,9 @@ export class MultiComicScrapingEffects {
         this.comicScrapingService
           .loadMultiComicScraping({
             index: action.index,
-            size: action.size
+            size: action.size,
+            sortBy: action.sortBy,
+            sortDirection: action.sortDirection
           })
           .pipe(
             tap(response => this.logger.debug('Response received:', response)),
@@ -136,7 +138,9 @@ export class MultiComicScrapingEffects {
         this.comicScrapingService
           .removeMultiComicScraping({
             comic: action.entry,
-            size: 10
+            size: 10,
+            sortBy: action.sortBy,
+            sortDirection: action.sortDirection
           })
           .pipe(
             tap(response => this.logger.debug('Response received:', response)),

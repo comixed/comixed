@@ -73,6 +73,8 @@ describe('ComicScrapingService', () => {
   const TEST_INDEX = 3;
   const TEST_SIZE = 10;
   const TEST_TOTAL = 129;
+  const TEST_SORT_FIELD = 'publisher';
+  const TEST_SORT_DIRECTION = 'asc';
 
   let service: ComicScrapingService;
   let httpController: HttpTestingController;
@@ -162,7 +164,9 @@ describe('ComicScrapingService', () => {
         metadataSource: TEST_METADATA_SOURCE,
         issueId: TEST_ISSUE_ID,
         comic: TEST_COMIC,
-        skipCache: TEST_SKIP_CACHE
+        skipCache: TEST_SKIP_CACHE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       })
       .subscribe({
         next: () => expect(true).toBeTruthy()
@@ -179,7 +183,9 @@ describe('ComicScrapingService', () => {
       issueId: TEST_ISSUE_ID,
       skipCache: TEST_SKIP_CACHE,
       pageSize: 10,
-      pageNumber: 0
+      pageNumber: 0,
+      sortBy: TEST_SORT_FIELD,
+      sortDirection: TEST_SORT_DIRECTION
     } as ScrapeSingleIssueRequest);
     req.flush(null);
     httpController.verify();
@@ -250,7 +256,9 @@ describe('ComicScrapingService', () => {
     service
       .loadMultiComicScraping({
         index: TEST_INDEX,
-        size: TEST_SIZE
+        size: TEST_SIZE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       })
       .subscribe({
         next: response => expect(response).toStrictEqual(serverResponse)
@@ -262,7 +270,9 @@ describe('ComicScrapingService', () => {
     expect(req.request.method).toStrictEqual('POST');
     expect(req.request.body).toStrictEqual({
       pageNumber: TEST_INDEX,
-      pageSize: TEST_SIZE
+      pageSize: TEST_SIZE,
+      sortBy: TEST_SORT_FIELD,
+      sortDirection: TEST_SORT_DIRECTION
     } as LoadMultiComicScrapingRequest);
     req.flush(serverResponse);
     httpController.verify();
@@ -279,7 +289,9 @@ describe('ComicScrapingService', () => {
     service
       .removeMultiComicScraping({
         comic: TEST_COMIC,
-        size: TEST_SIZE
+        size: TEST_SIZE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       })
       .subscribe({
         next: response => expect(response).toStrictEqual(serverResponse)
@@ -288,7 +300,9 @@ describe('ComicScrapingService', () => {
     const req = httpController.expectOne(
       interpolate(REMOVE_MULTI_COMIC_ENTRY_URL, {
         comicId: TEST_COMIC.comicId,
-        size: TEST_SIZE
+        size: TEST_SIZE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       })
     );
     expect(req.request.method).toStrictEqual('DELETE');

@@ -31,11 +31,7 @@ export interface DuplicateComicListState extends EntityState<DuplicateComic> {
 export const duplicateComicListAdapter: EntityAdapter<DuplicateComic> =
   createEntityAdapter<DuplicateComic>({
     selectId: comic =>
-      `${comic.publisher}:${comic.series}:${comic.volume}:${comic.issueNumber}:${comic.coverDate}`,
-    sortComparer: (left, right) =>
-      `${left.publisher}:${left.series}:${left.volume}:${left.issueNumber}:${left.coverDate}`.localeCompare(
-        `${right.publisher}:${right.series}:${right.volume}:${right.issueNumber}:${right.coverDate}`
-      )
+      `${comic.publisher}:${comic.series}:${comic.volume}:${comic.issueNumber}:${comic.coverDate}`
   });
 
 export const initialDuplicateComicListState: DuplicateComicListState =

@@ -246,7 +246,9 @@ describe('ComicPage', () => {
           metadataSource: TEST_METADATA_SOURCE,
           issueId: TEST_SCRAPING_ISSUE.id,
           comic: TEST_COMIC,
-          skipCache: TEST_SKIP_CACHE
+          skipCache: TEST_SKIP_CACHE,
+          sortBy: '',
+          sortDirection: ''
         })
       );
     });

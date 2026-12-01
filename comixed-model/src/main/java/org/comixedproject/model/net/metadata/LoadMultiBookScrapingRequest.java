@@ -39,4 +39,12 @@ public class LoadMultiBookScrapingRequest {
   @JsonProperty("pageNumber")
   @Getter
   private int pageNumber;
+
+  @JsonProperty("sortBy")
+  @Getter
+  private String sortBy;
+
+  @JsonProperty("sortDirection")
+  @Getter
+  private String sortDirection;
 }

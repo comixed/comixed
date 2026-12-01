@@ -28,7 +28,11 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { TableModule } from '@openng/optimus-ui/table';
 import { Card } from '@openng/optimus-ui/card';
 import { Breadcrumb } from '@openng/optimus-ui/breadcrumb';
-import { ConfirmationService, MenuItem } from '@openng/optimus-ui/api';
+import {
+  ConfirmationService,
+  MenuItem,
+  SortEvent
+} from '@openng/optimus-ui/api';
 import { TitleService } from '@app/layout/services/title-service';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
@@ -37,6 +41,13 @@ import { BatchProcessStatusRecord } from '@app/admin/models/batch-process-status
 import { selectBatchProcessStatusEntries } from '@app/batch/selectors/batch-processing-status.selectors';
 import { ProgressBar } from '@openng/optimus-ui/progressbar';
 import { BatchProcessingStatus } from '@app/batch/models/batch-processing-status';
+import {
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
+} from '@app/library/library-constants';
+import { QueryParameterService } from '@app/layout/services/query-parameter.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { sortDirectionFrom } from '@app/library/library-functions';
 
 @Component({
   imports: [
@@ -59,6 +70,7 @@ export class BatchProcessListPage {
   readonly translateService = inject(TranslateService);
   readonly titleService = inject(TitleService);
   readonly confirmationService = inject(ConfirmationService);
+  readonly queryParameterService = inject(QueryParameterService);
   readonly home: MenuItem = { icon: 'pi pi-home', routerLink: ['/'] };
   readonly trail = signal<MenuItem[]>([]);
   readonly store = inject(Store);
@@ -84,18 +96,49 @@ export class BatchProcessListPage {
       })
   );
   readonly batchProcessListRows = signal(10);
+  readonly batchProcessListSortField = signal('');
+  readonly batchProcessListSortDirection = signal('');
 
   constructor() {
+    this.queryParameterService.activatedRoute.queryParams
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: params => {
+          this.batchProcessListSortField.set(
+            params[QUERY_PARAM_SORT_FIELD] || ''
+          );
+          this.batchProcessListSortDirection.set(
+            params[QUERY_PARAM_SORT_DIRECTION] || ''
+          );
+        }
+      });
     this.translateService.onLangChange.subscribe({
       next: () => this.doLoadTranslations()
     });
     this.doLoadTranslations();
   }
 
+  get sortOrder(): number {
+    return sortDirectionFrom(this.batchProcessListSortDirection());
+  }
+
   progressFor(status: BatchProcessingStatus): number {
     const numerator = status?.processed || 0;
     const denominator = status?.total || 1;
     return (numerator / denominator) * 100.0;
+  }
+
+  onSort(event: SortEvent): void {
+    this.queryParameterService.updateQueryParam([
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.field) ? (event.field as string) : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value: event.order === -1 ? 'desc' : event.order === 1 ? 'asc' : null
+      }
+    ]);
   }
 
   onDeleteCompletedProcesses(): void {

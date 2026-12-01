@@ -27,6 +27,8 @@
           id="comic-metadata-detail"
           [comic]="multiComicScrapingCurrentComic()!"
           [multiMode]="true"
+          [sortBy]="multiComicScrapingSortField()"
+          [sortDirection]="multiComicScrapingSortDirection()"
           (issueSelected)="onIssueSelected($event)"
         ></app-comic-metadata-detail>
       </div>
@@ -34,23 +36,38 @@
   } @else {
     <p-table
       id="comic-table"
+      [lazy]="true"
       [value]="multiComicScrapingEntries()"
+      (onLazyLoad)="onLoad($event)"
       dataKey="comicBookId"
       [paginator]="true"
       stripedRows
       paginatorPosition="both"
       [rows]="multiComicScrapingRows()"
       [totalRecords]="multiComicScrapingTotal()"
+      [sortField]="multiComicScrapingSortField()"
+      [sortOrder]="sortOrder"
+      [loading]="multiComicScrapingBusy()"
     >
       <ng-template #header>
         <tr>
           <th>{{ "multi-comic-scraping-page.label.action" | translate }}</th>
           <th>{{ "multi-comic-scraping-page.label.thumbnail" | translate }}</th>
-          <th>{{ "multi-comic-scraping-page.label.publisher" | translate }}</th>
-          <th>{{ "multi-comic-scraping-page.label.series" | translate }}</th>
-          <th>{{ "multi-comic-scraping-page.label.volume" | translate }}</th>
-          <th>
+          <th pSortableColumn="publisher">
+            {{ "multi-comic-scraping-page.label.publisher" | translate }}
+            <p-sortIcon field="publisher" />
+          </th>
+          <th pSortableColumn="series">
+            {{ "multi-comic-scraping-page.label.series" | translate }}
+            <p-sortIcon field="series" />
+          </th>
+          <th pSortableColumn="volume">
+            {{ "multi-comic-scraping-page.label.volume" | translate }}
+            <p-sortIcon field="volume" />
+          </th>
+          <th pSortableColumn="issueNumber">
             {{ "multi-comic-scraping-page.label.issue-number" | translate }}
+            <p-sortIcon field="issueNumber" />
           </th>
         </tr>
       </ng-template>
