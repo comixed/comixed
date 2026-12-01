@@ -26,4 +26,5 @@ export interface Issue {
   storeDate: number;
   coverDate: number;
   found: boolean;
+  comicId: number | null;
 }

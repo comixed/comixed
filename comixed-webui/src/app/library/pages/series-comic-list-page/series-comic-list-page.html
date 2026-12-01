@@ -39,7 +39,11 @@
     </ng-template>
 
     <ng-template #body let-issue>
-      <tr>
+      <tr
+        [routerLink]="
+          issue.comicId !== null ? ['/library/comics', issue.comicId] : null
+        "
+      >
         <td>{{ issue.issueNumber }}</td>
         <td>{{ issue.title }}</td>
         <td>{{ issue.coverDate | date: "mediumDate" }}</td>

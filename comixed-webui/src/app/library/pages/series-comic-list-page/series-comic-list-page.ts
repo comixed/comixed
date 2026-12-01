@@ -20,7 +20,7 @@ import { Component, inject, signal } from '@angular/core';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TitleService } from '@app/layout/services/title-service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Card } from '@openng/optimus-ui/card';
 import { TableModule } from '@openng/optimus-ui/table';
 import { DatePipe } from '@angular/common';
@@ -34,7 +34,7 @@ import {
 import { SeriesComicListActions } from '@app/library/actions/series-comic-list.actions';
 
 @Component({
-  imports: [Card, TranslatePipe, TableModule, DatePipe, Breadcrumb],
+  imports: [Card, TranslatePipe, TableModule, DatePipe, Breadcrumb, RouterLink],
   selector: 'app-series-comic-list-page',
   styleUrl: './series-comic-list-page.scss',
   templateUrl: './series-comic-list-page.html'
