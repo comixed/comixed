@@ -52,6 +52,7 @@
         <include>*.sh</include>
         <include>*.bat</include>
       </includes>
+      <filtered>true</filtered>
     </fileSet>
     <fileSet>
       <outputDirectory>lib</outputDirectory>

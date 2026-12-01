@@ -20,6 +20,10 @@
   <build>
     <resources>
       <resource>
+        <directory>src/main/**</directory>
+        <filtering>true</filtering>
+      </resource>
+      <resource>
         <directory>target/dist</directory>
         <targetPath>static</targetPath>
       </resource>
