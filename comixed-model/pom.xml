@@ -13,6 +13,9 @@
   <version>${revision}</version>
   <name>comixed-model</name>
   <url>http://www.comixedproject.org</url>
+  <properties>
+    <sonar.cpd.exclusions>**/model/**/*.java</sonar.cpd.exclusions>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
