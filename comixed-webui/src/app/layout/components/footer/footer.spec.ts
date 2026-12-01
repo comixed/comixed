@@ -40,6 +40,8 @@ import {
   BATCH_PROCESS_LIST_FEATURE_KEY,
   initialBatchProcessListState
 } from '@app/batch/reducers/batch-process-list.reducer';
+import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
+import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 
 describe('Footer', () => {
   const TEST_USER = USER_READER;
@@ -64,8 +66,10 @@ describe('Footer', () => {
             redirectTo: ''
           }
         ]),
+        provideLogger({ minLevel: LoggerLevel.OFF }),
         provideTranslateService(),
-        provideMockStore({ initialState })
+        provideMockStore({ initialState }),
+        DialogService
       ]
     }).compileComponents();
 
@@ -103,5 +107,15 @@ describe('Footer', () => {
         fixture.debugElement.query(By.css('#library-statistics'))
       ).not.toBeNull();
     });
+  });
+
+  it('should display the current release details', () => {
+    const detailsSpy = vi.spyOn(component, 'onShowServerDetails');
+    fixture.detectChanges();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector(
+      '#show-server-details-link'
+    );
+    link.click();
+    expect(detailsSpy).toHaveBeenCalledOnce();
   });
 });

@@ -40,6 +40,7 @@ import {
   initialSelectedComicListState,
   SELECTED_COMIC_LIST_FEATURE_KEY
 } from '@app/library/reducers/selected-comic-list.reducer';
+import { DialogService } from '@openng/optimus-ui/dynamicdialog';
 
 describe('App', () => {
   const initialState = {
@@ -60,7 +61,8 @@ describe('App', () => {
         provideTranslateService(),
         provideMockStore({ initialState }),
         MessageService,
-        ConfirmationService
+        ConfirmationService,
+        DialogService
       ]
     }).compileComponents();
 
