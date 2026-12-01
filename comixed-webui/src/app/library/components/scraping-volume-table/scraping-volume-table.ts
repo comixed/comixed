@@ -42,6 +42,9 @@ import { Card } from '@openng/optimus-ui/card';
 import { Button } from '@openng/optimus-ui/button';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
 import { ScrapingIssueSelectedEvent } from '@app/library/models/ux/scraping-issue-selected-event';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
 
 @Component({
   imports: [
@@ -51,7 +54,10 @@ import { ScrapingIssueSelectedEvent } from '@app/library/models/ux/scraping-issu
     ScrapingIssueTitlePipe,
     Card,
     Button,
-    Tooltip
+    Tooltip,
+    IconField,
+    InputIcon,
+    InputText
   ],
   selector: 'app-scraping-volume-table',
   styleUrl: './scraping-volume-table.scss',
