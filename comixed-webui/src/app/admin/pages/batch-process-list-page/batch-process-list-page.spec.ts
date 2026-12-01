@@ -35,12 +35,17 @@ import {
 import { provideRouter } from '@angular/router';
 import { beforeEach, Mock } from 'vitest';
 import { BatchProcessListActions } from '@app/batch/actions/batch-process-list.actions';
-import { Confirmation, ConfirmationService } from '@openng/optimus-ui/api';
+import {
+  Confirmation,
+  ConfirmationService,
+  SortEvent
+} from '@openng/optimus-ui/api';
 import {
   BATCH_PROCESSING_STATUS_FEATURE_KEY,
   batchProcessingStatusAdapter,
   initialBatchProcessingStatusState
 } from '@app/batch/reducers/batch-processing-status.reducer';
+import { By } from '@angular/platform-browser';
 
 describe('BatchProcessListPage', () => {
   const TEST_BATCH_PROCESS_LIST = [BATCH_PROCESS_1, BATCH_PROCESS_2];
@@ -132,5 +137,22 @@ describe('BatchProcessListPage', () => {
         BatchProcessListActions.deleteCompleted()
       );
     });
+  });
+
+  it('should process sort events', () => {
+    const event: SortEvent = {
+      field: 'jobId',
+      order: 1
+    };
+
+    const onSortSpy = vi.spyOn(component, 'onSort');
+
+    fixture.detectChanges();
+
+    const table = fixture.debugElement.query(By.css('p-table'));
+    table.triggerEventHandler('onSort', event);
+
+    expect(onSortSpy).toHaveBeenCalledOnce();
+    expect(onSortSpy).toHaveBeenCalledWith(event);
   });
 });

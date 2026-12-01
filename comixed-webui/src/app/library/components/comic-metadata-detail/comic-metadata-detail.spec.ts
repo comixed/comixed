@@ -54,6 +54,8 @@ describe('ComicMetadataDetail', () => {
   const TEST_METADATA = METADATA_1;
   const TEST_ISSUE_ID = TEST_METADATA.referenceId;
   const TEST_SKIP_CACHE = Math.random() > 0.5;
+  const TEST_SORT_FIELD = 'publisher';
+  const TEST_SORT_DIRECTION = 'asc';
   const initialState = {
     [SINGLE_COMIC_SCRAPING_FEATURE_KEY]: initialSingleComicScrapingState,
     [SCRAPE_FILENAME_FEATURE_KEY]: initialScrapeFilenameState,
@@ -148,6 +150,8 @@ describe('ComicMetadataDetail', () => {
       component.multiMode = false;
       component.metadata = TEST_METADATA;
       component.skipCache = TEST_SKIP_CACHE;
+      component.sortBy = TEST_SORT_FIELD;
+      component.sortDirection = TEST_SORT_DIRECTION;
       fixture.detectChanges();
       dispatchSpy = vi.spyOn(store, 'dispatch');
       const button: HTMLButtonElement = fixture.nativeElement.querySelector(
@@ -164,7 +168,9 @@ describe('ComicMetadataDetail', () => {
           metadataSource: TEST_METADATA_SOURCE,
           issueId: TEST_ISSUE_ID,
           comic: TEST_COMIC,
-          skipCache: TEST_SKIP_CACHE
+          skipCache: TEST_SKIP_CACHE,
+          sortBy: TEST_SORT_FIELD,
+          sortDirection: TEST_SORT_DIRECTION
         })
       );
     });

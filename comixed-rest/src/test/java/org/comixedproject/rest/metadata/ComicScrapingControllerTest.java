@@ -38,7 +38,10 @@ import org.comixedproject.metadata.model.StoryMetadata;
 import org.comixedproject.metadata.model.VolumeMetadata;
 import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.metadata.*;
-import org.comixedproject.service.comicbooks.*;
+import org.comixedproject.service.comicbooks.ComicException;
+import org.comixedproject.service.comicbooks.ComicSelectionException;
+import org.comixedproject.service.comicbooks.ComicSelectionService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.metadata.MetadataCacheService;
 import org.comixedproject.service.metadata.MetadataService;
@@ -79,6 +82,8 @@ class ComicScrapingControllerTest {
   private static final Boolean TEST_MATCH_PUBLISHER = RandomUtils.nextBoolean();
   private static final String TEST_EMAIL = "user@comixedproject.org";
   private static final String TEST_STORY_NAME = "The Story Name";
+  private static final String TEST_SORT_FIELD = "publisher";
+  private static final String TEST_SORT_DIRECTION = "asc";
 
   @InjectMocks private ComicScrapingController controller;
   @Mock private MetadataService metadataService;
@@ -233,7 +238,12 @@ class ComicScrapingControllerTest {
                 TEST_METADATA_SOURCE_ID,
                 TEST_COMIC_ID,
                 new ScrapeComicRequest(
-                    TEST_ISSUE_ID, TEST_SKIP_CACHE, TEST_PAGE_SIZE, TEST_PAGE_NUMBER)));
+                    TEST_ISSUE_ID,
+                    TEST_SKIP_CACHE,
+                    TEST_PAGE_SIZE,
+                    TEST_PAGE_NUMBER,
+                    TEST_SORT_FIELD,
+                    TEST_SORT_DIRECTION)));
   }
 
   @Test
@@ -241,7 +251,13 @@ class ComicScrapingControllerTest {
     controller.scrapeComic(
         TEST_METADATA_SOURCE_ID,
         TEST_COMIC_ID,
-        new ScrapeComicRequest(TEST_ISSUE_ID, TEST_SKIP_CACHE, TEST_PAGE_SIZE, TEST_PAGE_NUMBER));
+        new ScrapeComicRequest(
+            TEST_ISSUE_ID,
+            TEST_SKIP_CACHE,
+            TEST_PAGE_SIZE,
+            TEST_PAGE_NUMBER,
+            TEST_SORT_FIELD,
+            TEST_SORT_DIRECTION));
 
     verify(metadataService)
         .asyncScrapeComic(TEST_METADATA_SOURCE_ID, TEST_COMIC_ID, TEST_ISSUE_ID, TEST_SKIP_CACHE);
@@ -379,7 +395,9 @@ class ComicScrapingControllerTest {
 
     final LoadMultiBookScrapingResponse result =
         controller.loadMultiBookScrapingPage(
-            session, new LoadMultiBookScrapingRequest(TEST_PAGE_SIZE, TEST_PAGE_NUMBER));
+            session,
+            new LoadMultiBookScrapingRequest(
+                TEST_PAGE_SIZE, TEST_PAGE_NUMBER, TEST_SORT_FIELD, TEST_SORT_DIRECTION));
 
     assertNotNull(result);
     assertEquals(TEST_PAGE_SIZE, result.getPageSize());
@@ -387,7 +405,8 @@ class ComicScrapingControllerTest {
     assertEquals(multiBookIdList.size(), result.getTotalComics());
     assertSame(displayableComicList, result.getComics());
 
-    verify(displayableComicService).loadComicsById(TEST_PAGE_SIZE, 0, "", "", multiBookIdList);
+    verify(displayableComicService)
+        .loadComicsById(TEST_PAGE_SIZE, 0, TEST_SORT_FIELD, TEST_SORT_DIRECTION, multiBookIdList);
   }
 
   @Test
@@ -401,7 +420,12 @@ class ComicScrapingControllerTest {
             controller.scrapeMultiBookComic(
                 session,
                 new ScrapeComicRequest(
-                    TEST_ISSUE_ID, TEST_SKIP_CACHE, TEST_PAGE_SIZE, TEST_PAGE_NUMBER),
+                    TEST_ISSUE_ID,
+                    TEST_SKIP_CACHE,
+                    TEST_PAGE_SIZE,
+                    TEST_PAGE_NUMBER,
+                    TEST_SORT_FIELD,
+                    TEST_SORT_DIRECTION),
                 TEST_METADATA_SOURCE_ID,
                 TEST_COMIC_ID));
   }
@@ -420,12 +444,15 @@ class ComicScrapingControllerTest {
     when(comicSelectionService.encodeSelections(anySet())).thenReturn(TEST_REENCODED_MULTI_BOOKS);
 
     final StartMultiBookScrapingResponse result =
-        controller.removeMultiBookComic(session, TEST_COMIC_ID, TEST_PAGE_SIZE);
+        controller.removeMultiBookComic(
+            session, TEST_COMIC_ID, TEST_PAGE_SIZE, TEST_SORT_FIELD, TEST_SORT_DIRECTION);
 
     assertNotNull(result);
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_MULTI_BOOKS);
-    verify(displayableComicService).loadComicsById(TEST_PAGE_SIZE, 0, "", "", localMultiBookIdList);
+    verify(displayableComicService)
+        .loadComicsById(
+            TEST_PAGE_SIZE, 0, TEST_SORT_FIELD, TEST_SORT_DIRECTION, localMultiBookIdList);
     verify(comicSelectionService).encodeSelections(localMultiBookIdList);
     verify(session).setAttribute(MULTI_BOOK_SCRAPING_SELECTIONS, TEST_REENCODED_MULTI_BOOKS);
   }
@@ -437,7 +464,9 @@ class ComicScrapingControllerTest {
 
     assertThrows(
         MetadataException.class,
-        () -> controller.removeMultiBookComic(session, TEST_COMIC_ID, TEST_PAGE_SIZE));
+        () ->
+            controller.removeMultiBookComic(
+                session, TEST_COMIC_ID, TEST_PAGE_SIZE, TEST_SORT_FIELD, TEST_SORT_DIRECTION));
   }
 
   @Test
@@ -473,14 +502,21 @@ class ComicScrapingControllerTest {
         controller.scrapeMultiBookComic(
             session,
             new ScrapeComicRequest(
-                TEST_ISSUE_ID, TEST_SKIP_CACHE, TEST_PAGE_SIZE, TEST_PAGE_NUMBER),
+                TEST_ISSUE_ID,
+                TEST_SKIP_CACHE,
+                TEST_PAGE_SIZE,
+                TEST_PAGE_NUMBER,
+                TEST_SORT_FIELD,
+                TEST_SORT_DIRECTION),
             TEST_METADATA_SOURCE_ID,
             TEST_COMIC_ID);
 
     assertNotNull(result);
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_MULTI_BOOKS);
-    verify(displayableComicService).loadComicsById(TEST_PAGE_SIZE, 0, "", "", localMultiBookIdList);
+    verify(displayableComicService)
+        .loadComicsById(
+            TEST_PAGE_SIZE, 0, TEST_SORT_FIELD, TEST_SORT_DIRECTION, localMultiBookIdList);
     verify(comicSelectionService).encodeSelections(localMultiBookIdList);
     verify(session).setAttribute(MULTI_BOOK_SCRAPING_SELECTIONS, TEST_REENCODED_MULTI_BOOKS);
   }

@@ -21,4 +21,6 @@ export interface ScrapeSingleIssueRequest {
   skipCache: boolean;
   pageSize: number;
   pageNumber: number;
+  sortBy: string;
+  sortDirection: string;
 }

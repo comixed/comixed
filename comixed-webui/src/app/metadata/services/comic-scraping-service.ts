@@ -100,6 +100,8 @@ export class ComicScrapingService {
     issueId: string;
     comic: Comic;
     skipCache: boolean;
+    sortBy: string;
+    sortDirection: string;
   }): Observable<void> {
     this.logger.debug('Scraping comic:', args);
     return this.http.put<void>(
@@ -111,7 +113,9 @@ export class ComicScrapingService {
         issueId: args.issueId,
         skipCache: args.skipCache,
         pageNumber: 0,
-        pageSize: 10
+        pageSize: 10,
+        sortBy: args.sortBy,
+        sortDirection: args.sortDirection
       } as ScrapeSingleIssueRequest
     );
   }
@@ -143,13 +147,17 @@ export class ComicScrapingService {
   loadMultiComicScraping(args: {
     index: number;
     size: number;
+    sortBy: string;
+    sortDirection: string;
   }): Observable<LoadMultiComicScrapingResponse> {
     this.logger.debug('Loading multi-comic scraping entries:', args);
     return this.http.post<LoadMultiComicScrapingResponse>(
       interpolate(LOAD_MULTI_COMIC_SCRAPING_ENTRIES_URL),
       {
         pageNumber: args.index,
-        pageSize: args.size
+        pageSize: args.size,
+        sortBy: args.sortBy,
+        sortDirection: args.sortDirection
       } as LoadMultiComicScrapingRequest
     );
   }
@@ -157,12 +165,16 @@ export class ComicScrapingService {
   removeMultiComicScraping(args: {
     comic: Comic;
     size: number;
+    sortBy: string;
+    sortDirection: string;
   }): Observable<RemoveMultiComicScrapingResponse> {
     this.logger.debug('Removing comic from multi-comic scraping:', args);
     return this.http.delete<RemoveMultiComicScrapingResponse>(
       interpolate(REMOVE_MULTI_COMIC_ENTRY_URL, {
         comicId: args.comic.comicId,
-        size: args.size
+        size: args.size,
+        sortBy: args.sortBy,
+        sortDirection: args.sortDirection
       })
     );
   }

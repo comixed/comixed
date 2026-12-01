@@ -48,6 +48,8 @@ describe('MultiComicScrapingEffects', () => {
   const TEST_METADATA_SOURCE = METADATA_SOURCE_1;
   const TEST_SCRAPING_ISSUE = SCRAPING_ISSUE_1;
   const TEST_SKIP_CACHE = Math.random() > 0.5;
+  const TEST_SORT_FIELD = 'publisher';
+  const TEST_SORT_DIRECTION = 'asc';
 
   let actions$: Observable<unknown>;
   let effects: MultiComicScrapingEffects;
@@ -160,7 +162,9 @@ describe('MultiComicScrapingEffects', () => {
       } as StartMultiComicScrapingResponse;
       const action = MultiComicScrapingActions.loadComics({
         index: TEST_INDEX,
-        size: TEST_SIZE
+        size: TEST_SIZE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = MultiComicScrapingActions.loadComicsSuccess({
         entries: TEST_COMIC_LIST,
@@ -184,7 +188,9 @@ describe('MultiComicScrapingEffects', () => {
       const serviceResponse = new HttpErrorResponse({});
       const action = MultiComicScrapingActions.loadComics({
         index: TEST_INDEX,
-        size: TEST_SIZE
+        size: TEST_SIZE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = MultiComicScrapingActions.loadComicsFailure();
 
@@ -204,7 +210,9 @@ describe('MultiComicScrapingEffects', () => {
     it('should fire an action on general failure', async () => {
       const action = MultiComicScrapingActions.loadComics({
         index: TEST_INDEX,
-        size: TEST_SIZE
+        size: TEST_SIZE,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = MultiComicScrapingActions.loadComicsFailure();
 
@@ -231,7 +239,9 @@ describe('MultiComicScrapingEffects', () => {
         pageSize: TEST_SIZE
       } as RemoveMultiComicScrapingResponse;
       const action = MultiComicScrapingActions.removeComic({
-        entry: TEST_COMIC
+        entry: TEST_COMIC,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = MultiComicScrapingActions.removeComicSuccess({
         entries: TEST_COMIC_LIST,
@@ -255,7 +265,9 @@ describe('MultiComicScrapingEffects', () => {
     it('should fire an action on service failure', async () => {
       const serviceResponse = new HttpErrorResponse({});
       const action = MultiComicScrapingActions.removeComic({
-        entry: TEST_COMIC
+        entry: TEST_COMIC,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = MultiComicScrapingActions.removeComicFailure();
 
@@ -274,7 +286,9 @@ describe('MultiComicScrapingEffects', () => {
 
     it('should fire an action on general failure', async () => {
       const action = MultiComicScrapingActions.removeComic({
-        entry: TEST_COMIC
+        entry: TEST_COMIC,
+        sortBy: TEST_SORT_FIELD,
+        sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = MultiComicScrapingActions.removeComicFailure();
 

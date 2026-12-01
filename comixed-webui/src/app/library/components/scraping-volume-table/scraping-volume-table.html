@@ -24,10 +24,22 @@
     >
       <ng-template #header>
         <tr>
-          <th>{{ "scraping-volume-table.label.publisher" | translate }}</th>
-          <th>{{ "scraping-volume-table.label.series" | translate }}</th>
-          <th>{{ "scraping-volume-table.label.start-year" | translate }}</th>
-          <th>{{ "scraping-volume-table.label.issue-count" | translate }}</th>
+          <th pSortableColumn="publisher">
+            {{ "scraping-volume-table.label.publisher" | translate }}
+            <p-sortIcon field="publisher" />
+          </th>
+          <th pSortableColumn="name">
+            {{ "scraping-volume-table.label.series" | translate }}
+            <p-sortIcon field="name" />
+          </th>
+          <th pSortableColumn="startYear">
+            {{ "scraping-volume-table.label.start-year" | translate }}
+            <p-sortIcon field="startYear" />
+          </th>
+          <th pSortableColumn="issueCount">
+            {{ "scraping-volume-table.label.issue-count" | translate }}
+            <p-sortIcon field="issueCount" />
+          </th>
         </tr>
       </ng-template>
 

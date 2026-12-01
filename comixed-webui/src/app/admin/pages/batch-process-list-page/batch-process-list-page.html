@@ -23,25 +23,51 @@
 
   <p-table
     [value]="batchProcessStatusRowEntries()"
+    (onSort)="onSort($event)"
     dataKey="jobId"
     [paginator]="true"
     stripedRows
+    sortMode="single"
     paginatorPosition="both"
     [rows]="batchProcessListRows()"
     [totalRecords]="batchProcessStatusRowEntries().length"
+    [sortField]="batchProcessListSortField()"
+    [sortOrder]="sortOrder"
   >
     <ng-template #header>
       <tr>
-        <th>{{ "batch-process-list-page.label.job-id" | translate }}</th>
-        <th>{{ "batch-process-list-page.label.job-name" | translate }}</th>
-        <th>{{ "batch-process-list-page.label.status" | translate }}</th>
-        <th>{{ "batch-process-list-page.label.create-time" | translate }}</th>
-        <th>{{ "batch-process-list-page.label.start-time" | translate }}</th>
-        <th>{{ "batch-process-list-page.label.end-time" | translate }}</th>
-        <th>
+        <th pSortableColumn="process.jobId">
+          {{ "batch-process-list-page.label.job-id" | translate }}
+          <p-sortIcon field="process.jobName" />
+        </th>
+        <th pSortableColumn="process.jobName">
+          {{ "batch-process-list-page.label.job-name" | translate }}
+          <p-sortIcon field="process.jobName" />
+        </th>
+        <th pSortableColumn="process.status">
+          {{ "batch-process-list-page.label.status" | translate }}
+          <p-sortIcon field="process.status" />
+        </th>
+        <th pSortableColumn="process.createTime">
+          {{ "batch-process-list-page.label.create-time" | translate }}
+          <p-sortIcon field="process.createTime" />
+        </th>
+        <th pSortableColumn="process.startTime">
+          {{ "batch-process-list-page.label.start-time" | translate }}
+          <p-sortIcon field="process.startTime" />
+        </th>
+        <th pSortableColumn="process.endTime">
+          {{ "batch-process-list-page.label.end-time" | translate }}
+          <p-sortIcon field="process.endTime" />
+        </th>
+        <th pSortableColumn="process.lastUpdateTime">
+          <p-sortIcon field="process.lastUpdateTime" />
           {{ "batch-process-list-page.label.last-update-time" | translate }}
         </th>
-        <th>{{ "batch-process-list-page.label.exit-status" | translate }}</th>
+        <th pSortableColumn="process.exitStatus">
+          {{ "batch-process-list-page.label.exit-status" | translate }}
+          <p-sortIcon field="process.exitStatus" />
+        </th>
         <th>{{ "batch-process-list-page.label.errors" | translate }}</th>
       </tr>
     </ng-template>

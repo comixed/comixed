@@ -32,8 +32,7 @@ export interface DuplicateComicState extends EntityState<Comic> {
 
 export const duplicateComicAdapter: EntityAdapter<Comic> =
   createEntityAdapter<Comic>({
-    selectId: comic => comic.comicId,
-    sortComparer: (left, right) => left.comicId - right.comicId
+    selectId: comic => comic.comicId
   });
 
 export const initialDuplicateComicState: DuplicateComicState =

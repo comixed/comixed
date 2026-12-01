@@ -19,4 +19,6 @@
 export interface LoadMultiComicScrapingRequest {
   pageNumber: number;
   pageSize: number;
+  sortBy: string;
+  sortDirection: string;
 }

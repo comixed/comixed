@@ -49,6 +49,8 @@ export const SingleComicScrapingActions = createActionGroup({
       issueId: string;
       comic: Comic;
       skipCache: boolean;
+      sortBy: string;
+      sortDirection: string;
     }>(),
     ScrapeComicSuccess: emptyProps(),
     ScrapeComicFailure: emptyProps()

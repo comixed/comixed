@@ -31,7 +31,12 @@ export const MultiComicScrapingActions = createActionGroup({
       total: number;
     }>(),
     StartScrapingFailure: emptyProps(),
-    LoadComics: props<{ index: number; size: number }>(),
+    LoadComics: props<{
+      index: number;
+      size: number;
+      sortBy: string;
+      sortDirection: string;
+    }>(),
     LoadComicsSuccess: props<{
       entries: Comic[];
       index: number;
@@ -40,7 +45,11 @@ export const MultiComicScrapingActions = createActionGroup({
     }>(),
     LoadComicsFailure: emptyProps(),
     SetCurrentComic: props<{ entry: Comic | null }>(),
-    RemoveComic: props<{ entry: Comic }>(),
+    RemoveComic: props<{
+      entry: Comic;
+      sortBy: string;
+      sortDirection: string;
+    }>(),
     RemoveComicSuccess: props<{
       entries: Comic[];
       index: number;

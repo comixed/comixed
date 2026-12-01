@@ -38,6 +38,8 @@ describe('SingleComicScraping Reducer', () => {
   const TEST_SERIES = 'The Series';
   const TEST_MATCH_PUBLISHER = Math.random() > 0.5;
   const TEST_SKIP_CACHE = Math.random() > 0.5;
+  const TEST_SORT_FIELD = 'issue-number';
+  const TEST_SORT_DIRECTION = 'desc';
   const TEST_MAX_RECORDS = 0;
   const TEST_METADATA_SOURCE = METADATA_SOURCE_1;
   const TEST_SCRAPING_VOLUME_LIST = [SCRAPING_VOLUME_1, SCRAPING_VOLUME_2];
@@ -235,7 +237,9 @@ describe('SingleComicScraping Reducer', () => {
           metadataSource: TEST_METADATA_SOURCE,
           issueId: TEST_ISSUE_ID,
           comic: TEST_COMIC,
-          skipCache: TEST_SKIP_CACHE
+          skipCache: TEST_SKIP_CACHE,
+          sortBy: TEST_SORT_FIELD,
+          sortDirection: TEST_SORT_DIRECTION
         })
       );
     });
