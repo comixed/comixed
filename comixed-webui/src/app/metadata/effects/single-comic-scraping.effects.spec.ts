@@ -18,7 +18,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { firstValueFrom, Observable, of, throwError } from 'rxjs';
+import { firstValueFrom, Observable, of, throwError, toArray } from 'rxjs';
 import { SingleComicScrapingEffects } from './single-comic-scraping.effects';
 import { expect, vi } from 'vitest';
 import {
@@ -35,6 +35,12 @@ import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
 import { MessageService } from '@openng/optimus-ui/api';
 import { provideTranslateService } from '@ngx-translate/core';
 import { COMIC_1 } from '@app/library/library-fixtures';
+import { UserActions } from '@app/account/actions/user.actions';
+import {
+  MATCH_PUBLISHER_PREFERENCE,
+  MAXIMUM_SCRAPING_RESULTS_PREFERENCE,
+  SKIP_CACHE_PREFERENCE
+} from '@app/account/account-constants';
 
 describe('SingleComicScrapingEffects', () => {
   const TEST_PUBLISHER = 'The Publisher';
@@ -89,8 +95,20 @@ describe('SingleComicScrapingEffects', () => {
         maximumRecords: TEST_MAX_RECORDS,
         skipCache: TEST_SKIP_CACHE
       });
-      const outcome = SingleComicScrapingActions.loadVolumesSuccess({
+      const outcome1 = SingleComicScrapingActions.loadVolumesSuccess({
         volumes: TEST_SCRAPING_VOLUME_LIST
+      });
+      const outcome2 = UserActions.savePreference({
+        name: MAXIMUM_SCRAPING_RESULTS_PREFERENCE,
+        value: `${TEST_MAX_RECORDS}`
+      });
+      const outcome3 = UserActions.savePreference({
+        name: SKIP_CACHE_PREFERENCE,
+        value: `${TEST_SKIP_CACHE}`
+      });
+      const outcome4 = UserActions.savePreference({
+        name: MATCH_PUBLISHER_PREFERENCE,
+        value: `${TEST_MATCH_PUBLISHER}`
       });
 
       const loadSpy = vi
@@ -98,9 +116,9 @@ describe('SingleComicScrapingEffects', () => {
         .mockReturnValue(of(serviceResponse));
 
       actions$ = of(action);
-      await expect(firstValueFrom(effects.loadVolumes$)).resolves.toEqual(
-        outcome
-      );
+      await expect(
+        firstValueFrom(effects.loadVolumes$.pipe(toArray()))
+      ).resolves.toEqual([outcome1, outcome2, outcome3, outcome4]);
       expect(loadSpy).toHaveBeenCalled();
     });
 

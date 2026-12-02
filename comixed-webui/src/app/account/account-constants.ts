@@ -40,3 +40,9 @@ export const UNMARK_SELECTED_COMICS_READ_STATE_URL = `${API_ROOT_URL}/user/read/
 // messaging
 export const ACCOUNT_UPDATES_TOPIC = `/secured/user/\${email}/user/current`;
 export const COMIC_SELECTION_UPDATE_TOPIC = `${SECURED_MESSAGING_PREFIX}/\${email}/topic/comic-book-selection.update`;
+
+// preferences
+export const MAXIMUM_SCRAPING_RESULTS_PREFERENCE =
+  'preference.import.maximum-results';
+export const SKIP_CACHE_PREFERENCE = 'preference.scraping.skip-cache';
+export const MATCH_PUBLISHER_PREFERENCE = 'preference.scraping.match-publisher';
