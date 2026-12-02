@@ -22,8 +22,8 @@ export interface LoadDuplicateComicRequest {
   volume: string;
   issueNumber: string;
   coverDate: number;
-  pageIndex: number;
-  pageSize: number;
+  index: number;
+  size: number;
   sortBy: string;
   sortDirection: string;
 }

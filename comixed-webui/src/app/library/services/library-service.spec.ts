@@ -138,8 +138,8 @@ describe('LibraryService', () => {
 
     service
       .loadComicListByFilter({
-        pageSize: TEST_PAGE_SIZE,
-        pageIndex: TEST_PAGE_INDEX,
+        index: TEST_PAGE_INDEX,
+        size: TEST_PAGE_SIZE,
         coverYear: TEST_COVER_YEAR,
         coverMonth: TEST_COVER_MONTH,
         archiveType: TEST_ARCHIVE_TYPE,
@@ -165,8 +165,8 @@ describe('LibraryService', () => {
     );
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
-      pageSize: TEST_PAGE_SIZE,
-      pageIndex: TEST_PAGE_INDEX,
+      index: TEST_PAGE_INDEX,
+      size: TEST_PAGE_SIZE,
       coverYear: TEST_COVER_YEAR,
       coverMonth: TEST_COVER_MONTH,
       archiveType: TEST_ARCHIVE_TYPE,
@@ -191,8 +191,8 @@ describe('LibraryService', () => {
 
     service
       .loadComicListByFilter({
-        pageSize: TEST_PAGE_SIZE,
-        pageIndex: TEST_PAGE_INDEX,
+        index: TEST_PAGE_INDEX,
+        size: TEST_PAGE_SIZE,
         coverYear: TEST_COVER_YEAR,
         coverMonth: TEST_COVER_MONTH,
         archiveType: TEST_ARCHIVE_TYPE,
@@ -216,8 +216,8 @@ describe('LibraryService', () => {
     const req = httpController.expectOne(interpolate(LOAD_SELECTED_COMICS_URL));
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
-      pageSize: TEST_PAGE_SIZE,
-      pageIndex: TEST_PAGE_INDEX,
+      index: TEST_PAGE_INDEX,
+      size: TEST_PAGE_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadSelectedComicsRequest);
@@ -231,8 +231,8 @@ describe('LibraryService', () => {
     service
       .loadByReadState({
         unreadOnly: false,
-        pageSize: TEST_PAGE_SIZE,
-        pageIndex: TEST_PAGE_INDEX,
+        index: TEST_PAGE_INDEX,
+        size: TEST_PAGE_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       })
@@ -243,8 +243,8 @@ describe('LibraryService', () => {
     const req = httpController.expectOne(interpolate(LOAD_READ_COMICS_URL));
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
-      pageSize: TEST_PAGE_SIZE,
-      pageIndex: TEST_PAGE_INDEX,
+      index: TEST_PAGE_INDEX,
+      size: TEST_PAGE_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadSelectedComicsRequest);
@@ -258,8 +258,8 @@ describe('LibraryService', () => {
     service
       .loadByReadState({
         unreadOnly: true,
-        pageSize: TEST_PAGE_SIZE,
-        pageIndex: TEST_PAGE_INDEX,
+        index: TEST_PAGE_INDEX,
+        size: TEST_PAGE_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       })
@@ -270,8 +270,8 @@ describe('LibraryService', () => {
     const req = httpController.expectOne(interpolate(LOAD_UNREAD_COMICS_URL));
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
-      pageSize: TEST_PAGE_SIZE,
-      pageIndex: TEST_PAGE_INDEX,
+      index: TEST_PAGE_INDEX,
+      size: TEST_PAGE_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadSelectedComicsRequest);
@@ -286,8 +286,8 @@ describe('LibraryService', () => {
       .loadByTagTypeAndValue({
         tagType: TEST_TAG_TYPE,
         tagValue: TEST_TAG_VALUE,
-        pageSize: TEST_PAGE_SIZE,
-        pageIndex: TEST_PAGE_INDEX,
+        size: TEST_PAGE_SIZE,
+        index: TEST_PAGE_INDEX,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       })
@@ -303,8 +303,8 @@ describe('LibraryService', () => {
     );
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
-      pageSize: TEST_PAGE_SIZE,
-      pageIndex: TEST_PAGE_INDEX,
+      index: TEST_PAGE_INDEX,
+      size: TEST_PAGE_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadComicsByTagTypeAndValueRequest);

@@ -49,13 +49,13 @@ public class LoadComicsResponse {
   @Getter
   private List<Integer> coverMonths;
 
-  @JsonProperty("totalCount")
+  @JsonProperty("total")
   @JsonView(View.ComicView.class)
   @Getter
-  private long totalCount;
+  private long total;
 
-  @JsonProperty("filteredCount")
+  @JsonProperty("filterTotal")
   @JsonView(View.ComicView.class)
   @Getter
-  private long filteredCount;
+  private long filterTotal;
 }

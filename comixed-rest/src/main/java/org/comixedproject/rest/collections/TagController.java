@@ -22,8 +22,8 @@ import com.fasterxml.jackson.annotation.JsonView;
 import io.micrometer.core.annotation.Timed;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicbooks.ComicTagType;
-import org.comixedproject.model.net.collections.LoadComicsForCollectionRequest;
-import org.comixedproject.model.net.collections.LoadComicsForCollectionResponse;
+import org.comixedproject.model.net.collections.LoadCollectionEntriesRequest;
+import org.comixedproject.model.net.collections.LoadCollectionEntriesResponse;
 import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.views.View;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,16 +58,16 @@ public class TagController {
   @PreAuthorize("hasRole('READER')")
   @Timed(value = "comixed.collection.load-collection-list")
   @JsonView(View.CollectionEntryListView.class)
-  public LoadComicsForCollectionResponse loadCollectionList(
-      @RequestBody final LoadComicsForCollectionRequest request,
+  public LoadCollectionEntriesResponse loadCollectionList(
+      @RequestBody final LoadCollectionEntriesRequest request,
       @PathVariable("tagType") final ComicTagType tagType) {
     log.info("Loading collection list entries: type={}", tagType);
-    return new LoadComicsForCollectionResponse(
+    return new LoadCollectionEntriesResponse(
         this.comicService.loadCollectionEntries(
             tagType,
             request.getSearchText(),
-            request.getPageSize(),
-            request.getPageIndex(),
+            request.getSize(),
+            request.getIndex(),
             request.getSortBy(),
             request.getSortDirection()),
         this.comicService.loadCollectionTotalEntries(tagType, request.getSearchText()));

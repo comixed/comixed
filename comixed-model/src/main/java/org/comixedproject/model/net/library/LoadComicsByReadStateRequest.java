@@ -32,13 +32,13 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LoadComicsByReadStateRequest {
-  @JsonProperty("pageSize")
+  @JsonProperty("size")
   @Getter
-  private int pageSize;
+  private int size;
 
-  @JsonProperty("pageIndex")
+  @JsonProperty("index")
   @Getter
-  private int pageIndex;
+  private int index;
 
   @JsonProperty("sortBy")
   @Getter
@@ -47,20 +47,4 @@ public class LoadComicsByReadStateRequest {
   @JsonProperty("sortDirection")
   @Getter
   private String sortDirection;
-
-  @Override
-  public String toString() {
-    return "LoadComicsByReadStateRequest{"
-        + "pageSize="
-        + pageSize
-        + ", pageIndex="
-        + pageIndex
-        + ", sortBy='"
-        + sortBy
-        + '\''
-        + ", sortDirection='"
-        + sortDirection
-        + '\''
-        + '}';
-  }
 }

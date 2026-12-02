@@ -114,8 +114,8 @@ class DisplayableComicControllerTest {
 
   @BeforeEach
   void setUp() throws ComicSelectionException, ComiXedUserException {
-    when(filteredRequest.getPageSize()).thenReturn(TEST_PAGE_SIZE);
-    when(filteredRequest.getPageIndex()).thenReturn(TEST_PAGE_INDEX);
+    when(filteredRequest.getSize()).thenReturn(TEST_PAGE_SIZE);
+    when(filteredRequest.getIndex()).thenReturn(TEST_PAGE_INDEX);
     when(filteredRequest.getCoverYear()).thenReturn(TEST_COVER_YEAR);
     when(filteredRequest.getCoverMonth()).thenReturn(TEST_COVER_MONTH);
     when(filteredRequest.getArchiveType()).thenReturn(TEST_ARCHIVE_TYPE);
@@ -131,8 +131,8 @@ class DisplayableComicControllerTest {
     when(filteredRequest.getSortBy()).thenReturn(TEST_SORT_BY);
     when(filteredRequest.getSortDirection()).thenReturn(TEST_SORT_DIRECTION);
 
-    when(selectedRequest.getPageSize()).thenReturn(TEST_PAGE_SIZE);
-    when(selectedRequest.getPageIndex()).thenReturn(TEST_PAGE_INDEX);
+    when(selectedRequest.getSize()).thenReturn(TEST_PAGE_SIZE);
+    when(selectedRequest.getIndex()).thenReturn(TEST_PAGE_INDEX);
     when(selectedRequest.getSortBy()).thenReturn(TEST_SORT_BY);
     when(selectedRequest.getSortDirection()).thenReturn(TEST_SORT_DIRECTION);
 
@@ -232,8 +232,8 @@ class DisplayableComicControllerTest {
     assertSame(comicList, result.getComics());
     assertSame(coverYears, result.getCoverYears());
     assertSame(coverMonths, result.getCoverMonths());
-    assertEquals(TEST_FILTERED_COUNT, result.getFilteredCount());
-    assertEquals(TEST_COMIC_COUNT, result.getTotalCount());
+    assertEquals(TEST_FILTERED_COUNT, result.getFilterTotal());
+    assertEquals(TEST_COMIC_COUNT, result.getTotal());
 
     verify(displayableComicService)
         .loadComicsByFilter(
@@ -283,8 +283,8 @@ class DisplayableComicControllerTest {
     assertSame(comicList, result.getComics());
     assertSame(Collections.emptyList(), result.getCoverYears());
     assertSame(Collections.emptyList(), result.getCoverMonths());
-    assertEquals(TEST_SELECTED_SIZE, result.getFilteredCount());
-    assertEquals(TEST_SELECTED_SIZE, result.getTotalCount());
+    assertEquals(TEST_SELECTED_SIZE, result.getFilterTotal());
+    assertEquals(TEST_SELECTED_SIZE, result.getTotal());
 
     verify(displayableComicService)
         .loadComicsById(
@@ -308,7 +308,7 @@ class DisplayableComicControllerTest {
 
     final LoadComicsResponse result =
         controller.loadComicsByTagTypeAndValue(
-            new LoadComicsForCollectionRequest(
+            new LoadComicsByTagTypeAndValueRequest(
                 TEST_PAGE_SIZE, TEST_PAGE_INDEX, TEST_SORT_BY, TEST_SORT_DIRECTION),
             TEST_TAG_TYPE,
             TEST_TAG_VALUE);
@@ -317,8 +317,8 @@ class DisplayableComicControllerTest {
     assertSame(comicList, result.getComics());
     assertSame(coverYears, result.getCoverYears());
     assertSame(coverMonths, result.getCoverMonths());
-    assertEquals(TEST_FILTERED_COUNT, result.getFilteredCount());
-    assertEquals(TEST_FILTERED_COUNT, result.getTotalCount());
+    assertEquals(TEST_FILTERED_COUNT, result.getFilterTotal());
+    assertEquals(TEST_FILTERED_COUNT, result.getTotal());
 
     verify(displayableComicService)
         .loadComicsByTagTypeAndValue(
@@ -339,7 +339,7 @@ class DisplayableComicControllerTest {
 
     final LoadComicsResponse result =
         controller.loadComicsByTagTypeAndValue(
-            new LoadComicsForCollectionRequest(
+            new LoadComicsByTagTypeAndValueRequest(
                 TEST_PAGE_SIZE, TEST_PAGE_INDEX, TEST_SORT_BY, TEST_SORT_DIRECTION),
             TEST_TAG_TYPE,
             TEST_TAG_VALUE);
@@ -370,8 +370,8 @@ class DisplayableComicControllerTest {
     assertSame(comicList, result.getComics());
     assertSame(Collections.emptyList(), result.getCoverYears());
     assertSame(Collections.emptyList(), result.getCoverMonths());
-    assertEquals(TEST_COMIC_COUNT - TEST_READ_COMIC_COUNT, result.getFilteredCount());
-    assertEquals(TEST_COMIC_COUNT - TEST_READ_COMIC_COUNT, result.getTotalCount());
+    assertEquals(TEST_COMIC_COUNT - TEST_READ_COMIC_COUNT, result.getFilterTotal());
+    assertEquals(TEST_COMIC_COUNT - TEST_READ_COMIC_COUNT, result.getTotal());
 
     verify(userService).findByEmail(TEST_EMAIL);
     verify(displayableComicService)
@@ -407,8 +407,8 @@ class DisplayableComicControllerTest {
     assertSame(comicList, result.getComics());
     assertSame(Collections.emptyList(), result.getCoverYears());
     assertSame(Collections.emptyList(), result.getCoverMonths());
-    assertEquals(TEST_READ_COMIC_COUNT, result.getFilteredCount());
-    assertEquals(TEST_READ_COMIC_COUNT, result.getTotalCount());
+    assertEquals(TEST_READ_COMIC_COUNT, result.getFilterTotal());
+    assertEquals(TEST_READ_COMIC_COUNT, result.getTotal());
 
     verify(userService).findByEmail(TEST_EMAIL);
     verify(displayableComicService)
@@ -458,8 +458,8 @@ class DisplayableComicControllerTest {
 
     assertNotNull(result);
     assertSame(comicList, result.getComics());
-    assertEquals(TEST_FILTERED_COUNT, result.getFilteredCount());
-    assertEquals(TEST_FILTERED_COUNT, result.getTotalCount());
+    assertEquals(TEST_FILTERED_COUNT, result.getFilterTotal());
+    assertEquals(TEST_FILTERED_COUNT, result.getTotal());
 
     verify(displayableComicService)
         .loadComicsForList(

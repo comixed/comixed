@@ -110,8 +110,8 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
     }
     final List<DisplayableComic> comics =
         this.displayableComicService.loadComicsByFilter(
-            request.getPageSize(),
-            request.getPageIndex(),
+            request.getSize(),
+            request.getIndex(),
             request.getCoverYear(),
             request.getCoverMonth(),
             request.getArchiveType(),
@@ -194,8 +194,8 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
         this.comicSelectionService.decodeSelections(session.getAttribute(LIBRARY_SELECTIONS));
     final List<DisplayableComic> comics =
         this.displayableComicService.loadComicsById(
-            request.getPageSize(),
-            request.getPageIndex(),
+            request.getSize(),
+            request.getIndex(),
             request.getSortBy(),
             request.getSortDirection(),
             selectedIds);
@@ -221,23 +221,23 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsByTagTypeAndValue(
-      @RequestBody() final LoadComicsForCollectionRequest request,
+      @RequestBody() final LoadComicsByTagTypeAndValueRequest request,
       @PathVariable("tagType") final ComicTagType tagType,
       @PathVariable("tagValue") final String tagValue) {
     log.info("Loading comics for collection: {}", request);
-    final int pageSize = request.getPageSize();
-    final int pageIndex = request.getPageIndex();
+    final int index = request.getIndex();
+    final int size = request.getSize();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     final TagTypeAndValue key =
-        new TagTypeAndValue(tagType, tagValue, pageSize, pageIndex, sortBy, sortDirection);
+        new TagTypeAndValue(tagType, tagValue, size, index, sortBy, sortDirection);
     if (this.tagAndValueCache.containsKey(key)) {
       log.info("Cache hit for tag: {}={}", tagType, tagValue);
       return this.tagAndValueCache.get(key);
     }
     final List<DisplayableComic> comics =
         this.displayableComicService.loadComicsByTagTypeAndValue(
-            pageSize, pageIndex, tagType, tagValue, sortBy, sortDirection);
+            size, index, tagType, tagValue, sortBy, sortDirection);
     final long filteredComics =
         this.displayableComicService.getComicCountForTagTypeAndValue(tagType, tagValue);
     final LoadComicsResponse result =
@@ -269,8 +269,8 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       final Principal principal, @RequestBody() final LoadComicsByReadStateRequest request)
       throws ComiXedUserException {
     final String email = principal.getName();
-    final int pageSize = request.getPageSize();
-    final int pageIndex = request.getPageIndex();
+    final int pageSize = request.getSize();
+    final int pageIndex = request.getIndex();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     log.info("Load unread comics: {}", request);
@@ -302,15 +302,14 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       final Principal principal, @RequestBody() final LoadComicsByReadStateRequest request)
       throws ComiXedUserException {
     final String email = principal.getName();
-    final int pageSize = request.getPageSize();
-    final int pageIndex = request.getPageIndex();
+    final int index = request.getIndex();
+    final int size = request.getSize();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     log.info("Loading read comics: {}", request);
     final ComiXedUser user = this.userService.findByEmail(email);
     final List<DisplayableComic> comics =
-        this.displayableComicService.loadReadComics(
-            user, pageSize, pageIndex, sortBy, sortDirection);
+        this.displayableComicService.loadReadComics(user, size, index, sortBy, sortDirection);
     final long filteredCount = user.getReadComics().size();
     return new LoadComicsResponse(
         comics, Collections.emptyList(), Collections.emptyList(), filteredCount, filteredCount);
@@ -339,15 +338,15 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       @PathVariable("readingListId") final long readingListId)
       throws ReadingListException, LibraryException {
     final String email = principal.getName();
-    final int pageSize = request.getPageSize();
-    final int pageIndex = request.getPageIndex();
+    final int index = request.getIndex();
+    final int size = request.getSize();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     log.info("Loading comics for a list: id={} {}", readingListId, request);
 
     final List<DisplayableComic> comics =
         this.displayableComicService.loadComicsForList(
-            email, readingListId, pageSize, pageIndex, sortBy, sortDirection);
+            email, readingListId, size, index, sortBy, sortDirection);
 
     final long filterCount = this.readingListService.getEntryCount(readingListId);
     return new LoadComicsResponse(
@@ -358,8 +357,8 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   static class TagTypeAndValue {
     @Getter private ComicTagType tagType;
     @Getter private String value;
-    @Getter private int pageSize;
-    @Getter private int pageIndex;
+    @Getter private int size;
+    @Getter private int index;
     @Getter private String sortBy;
     @Getter private String sortDirection;
 
@@ -367,8 +366,8 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
     public boolean equals(final Object o) {
       if (o == null || getClass() != o.getClass()) return false;
       final TagTypeAndValue that = (TagTypeAndValue) o;
-      return getPageSize() == that.getPageSize()
-          && getPageIndex() == that.getPageIndex()
+      return getSize() == that.getSize()
+          && getIndex() == that.getIndex()
           && getTagType() == that.getTagType()
           && Objects.equals(getValue(), that.getValue())
           && Objects.equals(getSortBy(), that.getSortBy())
@@ -378,7 +377,7 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
     @Override
     public int hashCode() {
       return Objects.hash(
-          getTagType(), getValue(), getPageSize(), getPageIndex(), getSortBy(), getSortDirection());
+          getTagType(), getValue(), getSize(), getIndex(), getSortBy(), getSortDirection());
     }
   }
 }

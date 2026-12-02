@@ -18,8 +18,8 @@
 
 export interface LoadSeriesListRequest {
   searchText: string;
-  pageIndex: number;
-  pageSize: number;
+  index: number;
+  size: number;
   sortBy: string;
   sortDirection: string;
 }

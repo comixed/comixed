@@ -54,10 +54,10 @@ export class DuplicateComicEffects {
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
               DuplicateComicActions.loadSuccess({
-                entries: response.comics,
+                comics: response.comics,
                 coverMonths: response.coverMonths,
                 coverYears: response.coverYears,
-                total: response.totalCount
+                total: response.total
               })
             ),
             catchError(error => {

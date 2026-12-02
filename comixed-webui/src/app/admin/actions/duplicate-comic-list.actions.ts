@@ -28,7 +28,7 @@ export const DuplicateComicListActions = createActionGroup({
       sortBy: string;
       sortDirection: string;
     }>(),
-    LoadSuccess: props<{ entries: DuplicateComic[]; total: number }>(),
+    LoadSuccess: props<{ comics: DuplicateComic[]; total: number }>(),
     LoadFailure: emptyProps()
   }
 });

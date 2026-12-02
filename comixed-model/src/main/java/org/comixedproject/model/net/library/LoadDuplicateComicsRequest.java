@@ -35,13 +35,13 @@ public class LoadDuplicateComicsRequest {
   @Getter
   private Date coverDate;
 
-  @JsonProperty("pageIndex")
+  @JsonProperty("index")
   @Getter
-  private int pageIndex;
+  private int index;
 
-  @JsonProperty("pageSize")
+  @JsonProperty("size")
   @Getter
-  private int pageSize;
+  private int size;
 
   @JsonProperty("sortBy")
   @Getter

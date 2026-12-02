@@ -17,8 +17,8 @@
  */
 
 export interface LoadCollectionEntriesRequest {
-  pageSize: number;
-  pageIndex: number;
+  index: number;
+  size: number;
   searchText: string;
   sortBy: string;
   sortDirection: string;

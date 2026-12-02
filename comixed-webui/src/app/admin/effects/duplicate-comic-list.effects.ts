@@ -49,8 +49,8 @@ export class DuplicateComicListEffects {
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
               DuplicateComicListActions.loadSuccess({
-                entries: response.comics,
-                total: response.totalCount
+                comics: response.comics,
+                total: response.total
               })
             ),
             catchError(error => {

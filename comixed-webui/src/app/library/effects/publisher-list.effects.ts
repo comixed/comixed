@@ -40,7 +40,7 @@ export class PublisherListEffects {
         this.collectionService
           .loadPublisherList({
             searchText: action.searchText,
-            page: action.page,
+            page: action.index,
             size: action.size,
             sortBy: action.sortBy,
             sortDirection: action.sortDirection

@@ -71,7 +71,7 @@ describe('DuplicateComicListEffects', () => {
     it('should dispatch an action on success', async () => {
       const serviceResponse = {
         comics: TEST_DUPLICATE_COMIC_LIST,
-        totalCount: TEST_TOTAL
+        total: TEST_TOTAL
       } as LoadDuplicateComicListResponse;
       const action = DuplicateComicListActions.load({
         index: TEST_PAGE,
@@ -80,7 +80,7 @@ describe('DuplicateComicListEffects', () => {
         sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = DuplicateComicListActions.loadSuccess({
-        entries: TEST_DUPLICATE_COMIC_LIST,
+        comics: TEST_DUPLICATE_COMIC_LIST,
         total: TEST_TOTAL
       });
 
@@ -101,7 +101,7 @@ describe('DuplicateComicListEffects', () => {
     it('should dispatch an action on service failure', async () => {
       const serviceResponse = {
         comics: TEST_DUPLICATE_COMIC_LIST,
-        totalCount: TEST_TOTAL
+        total: TEST_TOTAL
       } as LoadDuplicateComicListResponse;
       const action = DuplicateComicListActions.load({
         index: TEST_PAGE,

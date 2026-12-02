@@ -36,7 +36,7 @@ public class LoadSeriesListResponse {
   @Getter
   private List<SeriesDetail> seriesDetails;
 
-  @JsonProperty("totalSeries")
+  @JsonProperty("total")
   @Getter
-  private int totalSeries;
+  private int total;
 }

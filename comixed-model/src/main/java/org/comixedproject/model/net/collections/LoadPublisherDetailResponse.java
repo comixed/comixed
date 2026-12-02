@@ -32,11 +32,11 @@ import org.comixedproject.model.collections.SeriesDetail;
  */
 @AllArgsConstructor
 public class LoadPublisherDetailResponse {
-  @JsonProperty("totalSeries")
+  @JsonProperty("series")
   @Getter
-  private long totalSeries;
+  private List<SeriesDetail> series;
 
-  @JsonProperty("entries")
+  @JsonProperty("total")
   @Getter
-  private List<SeriesDetail> entries;
+  private long total;
 }

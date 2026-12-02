@@ -26,10 +26,10 @@ import { AlertService } from '@app/services/alert-service';
 import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
 import { MessageService } from '@openng/optimus-ui/api';
 import { provideTranslateService } from '@ngx-translate/core';
-import { LoadDuplicateComicResponse } from '@app/library/models/net/load-duplicate-comic-response';
 import { COMIC_1, COMIC_2 } from '@app/library/library-fixtures';
 import { DuplicateComicActions } from '@app/admin/actions/duplicate-comic.actions';
 import { HttpErrorResponse } from '@angular/common/http';
+import { LoadComicListResponse } from '@app/library/models/net/load-comic-list-response';
 
 describe('DuplicateComicEffects', () => {
   const TEST_COMIC_LIST = [COMIC_1, COMIC_2];
@@ -79,9 +79,9 @@ describe('DuplicateComicEffects', () => {
         comics: TEST_COMIC_LIST,
         coverMonths: TEST_COVER_MONTHS,
         coverYears: TEST_COVER_YEARS,
-        totalCount: TEST_TOTAL,
-        filteredCount: TEST_FILTER_COUNT
-      } as LoadDuplicateComicResponse;
+        total: TEST_TOTAL,
+        filterTotal: TEST_FILTER_COUNT
+      } as LoadComicListResponse;
       const action = DuplicateComicActions.load({
         publisher: TEST_PUBLISHER,
         series: TEST_SERIES,
@@ -94,7 +94,7 @@ describe('DuplicateComicEffects', () => {
         sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = DuplicateComicActions.loadSuccess({
-        entries: TEST_COMIC_LIST,
+        comics: TEST_COMIC_LIST,
         coverMonths: TEST_COVER_MONTHS,
         coverYears: TEST_COVER_YEARS,
         total: TEST_TOTAL

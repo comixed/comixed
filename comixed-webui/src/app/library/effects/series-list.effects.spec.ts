@@ -70,7 +70,7 @@ describe('SeriesListEffects', () => {
     it('should dispatch an action on success', async () => {
       const serviceResponse = {
         series: TEST_SERIES_LIST,
-        totalSeries: TEST_TOTAL
+        total: TEST_TOTAL
       } as LoadSeriesListResponse;
       const action = SeriesListActions.load({
         searchText: TEST_SEARCH_TEXT,
@@ -80,7 +80,7 @@ describe('SeriesListEffects', () => {
         sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = SeriesListActions.loadSuccess({
-        entries: TEST_SERIES_LIST,
+        series: TEST_SERIES_LIST,
         total: TEST_TOTAL
       });
 

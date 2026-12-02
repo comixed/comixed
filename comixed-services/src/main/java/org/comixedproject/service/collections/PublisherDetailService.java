@@ -38,8 +38,8 @@ public class PublisherDetailService {
    * Returns the list of all publishers.
    *
    * @param filterText optional filter text
-   * @param pageIndex the page index
-   * @param pageSize the page size
+   * @param index the page index
+   * @param size the page size
    * @param sortBy the optional sort field
    * @param sortDirection the optional sort direction
    * @return the publisher list
@@ -47,11 +47,11 @@ public class PublisherDetailService {
   @Transactional(readOnly = true)
   public List<PublisherDetail> getAllPublishers(
       final String filterText,
-      final int pageIndex,
-      final int pageSize,
+      final int index,
+      final int size,
       final String sortBy,
       final String sortDirection) {
-    var pageRequest = PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection));
+    var pageRequest = PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection));
     if (StringUtils.hasLength(filterText)) {
       return this.publisherDetailRepository
           .findAllFiltered(String.format("%%%s%%", filterText), pageRequest)

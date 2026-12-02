@@ -82,8 +82,8 @@ describe('ComicList Reducer', () => {
       state = comicListReducer(
         { ...state, busy: false },
         ComicListActions.loadByFilters({
-          pageSize: 10,
-          pageIndex: 5,
+          size: 10,
+          index: 5,
           coverYear: null,
           coverMonth: null,
           archiveType: null,
@@ -114,8 +114,8 @@ describe('ComicList Reducer', () => {
         { ...state, busy: false },
         ComicListActions.loadByReadState({
           unreadOnly: true,
-          pageSize: 10,
-          pageIndex: 5,
+          size: 10,
+          index: 5,
           sortBy: '',
           sortDirection: ''
         })
@@ -134,8 +134,8 @@ describe('ComicList Reducer', () => {
         ComicListActions.loadByTagTypeAndValue({
           tagType: TEST_TAG_TYPE,
           tagValue: TEST_TAG_VALUE,
-          pageSize: 10,
-          pageIndex: 5,
+          size: 10,
+          index: 5,
           sortBy: '',
           sortDirection: ''
         })
@@ -159,7 +159,7 @@ describe('ComicList Reducer', () => {
           coverYearList: []
         }),
         ComicListActions.loadSuccess({
-          comicList: TEST_COMIC_LIST,
+          comics: TEST_COMIC_LIST,
           totalCount: TEST_TOTAL_COUNT,
           filterCount: TEST_FILTER_COUNT,
           coverMonthList: TEST_COVER_MONTH_LIST,

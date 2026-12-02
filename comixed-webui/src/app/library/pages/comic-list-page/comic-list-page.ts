@@ -142,8 +142,8 @@ export class ComicListPage {
           this.store.dispatch(
             ComicListActions.loadByReadState({
               unreadOnly: this.readFlag() === false,
-              pageIndex: page,
-              pageSize: size,
+              index: page,
+              size: size,
               sortBy: this.comicSortField(),
               sortDirection: this.comicSortDirection()
             })
@@ -153,8 +153,8 @@ export class ComicListPage {
             ComicListActions.loadByTagTypeAndValue({
               tagType: this.tagType()!,
               tagValue: this.tagValue(),
-              pageIndex: page,
-              pageSize: size,
+              index: page,
+              size: size,
               sortBy: this.comicSortField(),
               sortDirection: this.comicSortDirection()
             })
@@ -162,8 +162,8 @@ export class ComicListPage {
         } else {
           this.store.dispatch(
             ComicListActions.loadByFilters({
-              pageIndex: page,
-              pageSize: size,
+              index: page,
+              size: size,
               coverYear: null,
               coverMonth: null,
               archiveType: null,

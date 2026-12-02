@@ -44,7 +44,7 @@ export const duplicateComicListReducer = createReducer(
   initialDuplicateComicListState,
   on(DuplicateComicListActions.load, state => ({ ...state, busy: true })),
   on(DuplicateComicListActions.loadSuccess, (state, action) => {
-    return duplicateComicListAdapter.setAll(action.entries, {
+    return duplicateComicListAdapter.setAll(action.comics, {
       ...state,
       busy: false,
       total: action.total

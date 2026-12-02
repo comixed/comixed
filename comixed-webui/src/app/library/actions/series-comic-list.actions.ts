@@ -27,7 +27,7 @@ export const SeriesComicListActions = createActionGroup({
       seriesName: string;
       volume: string;
     }>(),
-    LoadSuccess: props<{ entries: Issue[] }>(),
+    LoadSuccess: props<{ issues: Issue[] }>(),
     LoadFailure: emptyProps()
   }
 });

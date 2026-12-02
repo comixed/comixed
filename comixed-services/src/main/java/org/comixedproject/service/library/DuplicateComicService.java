@@ -44,23 +44,23 @@ public class DuplicateComicService {
   /**
    * Loads duplicate comics to display.
    *
-   * @param pageSize the page size
-   * @param pageIndex the page index
+   * @param size the page size
+   * @param index the page index
    * @param sortBy the sort field
    * @param sortDirection the sort direction
    * @return the comics
    */
   @Transactional
   public List<DuplicateComic> loadDuplicateComicsList(
-      final int pageSize, final int pageIndex, final String sortBy, final String sortDirection) {
+      final int size, final int index, final String sortBy, final String sortDirection) {
     log.debug(
         "Loading a page of duplicate comics: index={} size={} sort by={} direction={}",
-        pageIndex,
-        pageSize,
+        index,
+        size,
         sortBy,
         sortDirection);
     return this.duplicateComicRepository
-        .findAll(PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)))
+        .findAll(PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)))
         .stream()
         .toList();
   }

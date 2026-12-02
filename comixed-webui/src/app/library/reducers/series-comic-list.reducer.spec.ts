@@ -75,7 +75,7 @@ describe('SeriesComicList Reducer', () => {
             ...state,
             busy: true
           }),
-          SeriesComicListActions.loadSuccess({ entries: TEST_ISSUE_LIST })
+          SeriesComicListActions.loadSuccess({ issues: TEST_ISSUE_LIST })
         );
       });
 

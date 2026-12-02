@@ -66,14 +66,13 @@ public class DuplicateComicController {
   @JsonView(View.DuplicateComicListView.class)
   public LoadDuplicateComicsListResponse loadDuplicateComicsList(
       @RequestBody() final LoadDuplicateComicsListRequest request) {
-    final int pageSize = request.getPageSize();
-    final int pageIndex = request.getPageIndex();
+    final int index = request.getIndex();
+    final int size = request.getSize();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     log.info("Loading duplicate comic books list: {}", request);
     final List<DuplicateComic> comics =
-        this.duplicateComicService.loadDuplicateComicsList(
-            pageSize, pageIndex, sortBy, sortDirection);
+        this.duplicateComicService.loadDuplicateComicsList(size, index, sortBy, sortDirection);
 
     final long filterCount = this.duplicateComicService.getDuplicateComicCount();
     return new LoadDuplicateComicsListResponse(comics, filterCount);
@@ -99,8 +98,8 @@ public class DuplicateComicController {
     final String volume = request.getVolume();
     final String issueNumber = request.getIssueNumber();
     final Date coverDate = request.getCoverDate();
-    final int pageIndex = request.getPageIndex();
-    final int pageSize = request.getPageSize();
+    final int pageIndex = request.getIndex();
+    final int pageSize = request.getSize();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     log.info("Loading duplicate comic book details: {}", request);

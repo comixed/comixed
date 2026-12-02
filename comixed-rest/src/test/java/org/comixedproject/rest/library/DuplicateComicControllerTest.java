@@ -72,7 +72,7 @@ class DuplicateComicControllerTest {
 
     assertNotNull(result);
     assertSame(duplicateComicList, result.getComics());
-    assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getTotalCount());
+    assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getTotal());
 
     Mockito.verify(duplicateComicService, Mockito.times(1))
         .loadDuplicateComicsList(
@@ -118,8 +118,8 @@ class DuplicateComicControllerTest {
 
     assertNotNull(result);
     assertSame(displayableComicList, result.getComics());
-    assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getTotalCount());
-    assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getFilteredCount());
+    assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getTotal());
+    assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getFilterTotal());
 
     Mockito.verify(displayableComicService, Mockito.times(1))
         .loadComics(

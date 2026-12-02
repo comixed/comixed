@@ -50,7 +50,7 @@ export const publisherComicListReducer = createReducer(
   initialPublisherComicListState,
   on(PublisherComicListActions.load, state => ({ ...state, busy: true })),
   on(PublisherComicListActions.loadSuccess, (state, action) => {
-    return publisherComicListAdapter.setAll(action.entries, {
+    return publisherComicListAdapter.setAll(action.comics, {
       ...state,
       busy: false,
       coverMonthList: action.coverMonthList,

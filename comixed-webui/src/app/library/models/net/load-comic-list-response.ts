@@ -22,6 +22,6 @@ export interface LoadComicListResponse {
   comics: Comic[];
   coverYears: number[];
   coverMonths: number[];
-  totalCount: number;
-  filteredCount: number;
+  total: number;
+  filterTotal: number;
 }

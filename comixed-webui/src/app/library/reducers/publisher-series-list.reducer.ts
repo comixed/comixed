@@ -43,7 +43,7 @@ export const publisherSeriesListReducer = createReducer(
   initialPublisherSeriesListState,
   on(PublisherSeriesListActions.load, state => ({ ...state, busy: true })),
   on(PublisherSeriesListActions.loadSuccess, (state, action) => {
-    return publisherSeriesListAdapter.setAll(action.entries, {
+    return publisherSeriesListAdapter.setAll(action.series, {
       ...state,
       busy: false,
       total: action.total

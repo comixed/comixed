@@ -29,7 +29,10 @@ import org.comixedproject.service.collections.PublisherDetailService;
 import org.comixedproject.service.comicbooks.ComicService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * <code>PublisherDetailController</code> provides web endpoints for working with {@link
@@ -84,19 +87,19 @@ public class PublisherDetailController {
   public LoadPublisherDetailResponse getPublisherDetail(
       @PathVariable("name") final String name,
       @RequestBody final LoadPublisherDetailRequest request) {
-    final Integer pageIndex = request.getPageIndex();
-    final Integer pageSize = request.getPageSize();
+    final Integer index = request.getIndex();
+    final Integer size = request.getSize();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     log.info(
         "Getting publisher detail: name={} page index={} size={} sort by={} direction={}",
         name,
-        pageIndex,
-        pageSize,
+        index,
+        size,
         sortBy,
         sortDirection);
     return new LoadPublisherDetailResponse(
-        this.comicService.getSeriesCountForPublisher(name),
-        this.comicService.getPublisherDetail(name, pageIndex, pageSize, sortBy, sortDirection));
+        this.comicService.getPublisherDetail(name, index, size, sortBy, sortDirection),
+        this.comicService.getSeriesCountForPublisher(name));
   }
 }

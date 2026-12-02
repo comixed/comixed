@@ -58,13 +58,12 @@ public class SeriesDetailController {
   public LoadSeriesListResponse loadSeriesList(@RequestBody final LoadSeriesListRequest request) {
     log.info("Loading series: {}", request);
     final String searchText = request.getSearchText();
-    final int pageIndex = request.getPageIndex();
-    final int pageSize = request.getPageSize();
+    final int index = request.getIndex();
+    final int size = request.getSize();
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     return new LoadSeriesListResponse(
-        this.seriesDetailService.getSeriesList(
-            searchText, pageIndex, pageSize, sortBy, sortDirection),
+        this.seriesDetailService.getSeriesList(searchText, index, size, sortBy, sortDirection),
         this.seriesDetailService.getSeriesCount(searchText));
   }
 

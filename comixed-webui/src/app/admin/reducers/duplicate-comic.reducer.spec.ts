@@ -103,7 +103,7 @@ describe('DuplicateComicDetail Reducer', () => {
             total: 0
           }),
           DuplicateComicActions.loadSuccess({
-            entries: TEST_COMIC_LIST,
+            comics: TEST_COMIC_LIST,
             coverMonths: TEST_COVER_MONTHS,
             coverYears: TEST_COVER_YEARS,
             total: TEST_TOTAL

@@ -80,7 +80,7 @@ describe('TagListEffects', () => {
     it('should dispatch an action on success', async () => {
       const serviceResponse = {
         entries: TEST_COLLECTION_ENTRIES,
-        totalEntries: TEST_TOTAL
+        total: TEST_TOTAL
       } as LoadCollectionEntriesResponse;
       const action = TagListActions.load({
         tagType: TEST_TAG_TYPE,

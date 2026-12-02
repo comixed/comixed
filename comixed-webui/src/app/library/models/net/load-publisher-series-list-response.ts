@@ -19,6 +19,6 @@
 import { Series } from '@app/library/models/series';
 
 export interface LoadPublisherSeriesListResponse {
-  totalSeries: number;
-  entries: Series[];
+  total: number;
+  series: Series[];
 }

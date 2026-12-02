@@ -74,7 +74,7 @@ describe('PublisherListEffects', () => {
       } as LoadPublisherListResponse;
       const action = PublisherListActions.load({
         searchText: TEST_SEARCH_TEXT,
-        page: TEST_PAGE,
+        index: TEST_PAGE,
         size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
@@ -103,7 +103,7 @@ describe('PublisherListEffects', () => {
       const serviceResponse = new Error('Service failure');
       const action = PublisherListActions.load({
         searchText: TEST_SEARCH_TEXT,
-        page: TEST_PAGE,
+        index: TEST_PAGE,
         size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
@@ -130,7 +130,7 @@ describe('PublisherListEffects', () => {
     it('should dispatch an action on general failure', async () => {
       const action = PublisherListActions.load({
         searchText: TEST_SEARCH_TEXT,
-        page: TEST_PAGE,
+        index: TEST_PAGE,
         size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION

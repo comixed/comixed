@@ -91,8 +91,8 @@ class PublisherDetailControllerTest {
                 TEST_PAGE_NUMBER, TEST_PAGE_SIZE, TEST_SORT_BY, TEST_SORT_DIRECTION));
 
     assertNotNull(result);
-    assertEquals(TEST_SERIES_COUNT, result.getTotalSeries());
-    assertSame(seriesDetailList, result.getEntries());
+    assertEquals(TEST_SERIES_COUNT, result.getTotal());
+    assertSame(seriesDetailList, result.getSeries());
 
     verify(comicService).getSeriesCountForPublisher(TEST_PUBLISHER_NAME);
     verify(comicService)

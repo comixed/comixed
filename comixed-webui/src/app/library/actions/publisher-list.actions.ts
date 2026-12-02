@@ -24,7 +24,7 @@ export const PublisherListActions = createActionGroup({
   events: {
     Load: props<{
       searchText: string;
-      page: number;
+      index: number;
       size: number;
       sortBy: string;
       sortDirection: string;

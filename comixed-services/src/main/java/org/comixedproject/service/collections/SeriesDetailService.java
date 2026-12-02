@@ -46,8 +46,8 @@ public class SeriesDetailService {
    * Returns the list of all series and volumes.
    *
    * @param searchText optional search text
-   * @param pageIndex the page index
-   * @param pageSize the page size
+   * @param index the page index
+   * @param size the page size
    * @param sortBy the optional sort field
    * @param sortDirection the optional sort direction
    * @return the list of series
@@ -55,8 +55,8 @@ public class SeriesDetailService {
   @Transactional(readOnly = true)
   public List<SeriesDetail> getSeriesList(
       final String searchText,
-      final int pageIndex,
-      final int pageSize,
+      final int index,
+      final int size,
       final String sortBy,
       final String sortDirection) {
     if (StringUtils.hasLength(searchText)) {
@@ -64,13 +64,13 @@ public class SeriesDetailService {
       return this.seriesDetailsRepository
           .findAllFiltered(
               String.format("%%%s%%", searchText),
-              PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)))
+              PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)))
           .stream()
           .toList();
     } else {
       log.debug("Loading series list");
       return this.seriesDetailsRepository
-          .findAll(PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)))
+          .findAll(PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)))
           .stream()
           .toList();
     }
