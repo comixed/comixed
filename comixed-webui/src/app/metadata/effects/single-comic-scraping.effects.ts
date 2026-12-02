@@ -23,7 +23,13 @@ import { LoggerService } from '@angular-ru/cdk/logger';
 import { ComicScrapingService } from '@app/metadata/services/comic-scraping-service';
 import { AlertService } from '@app/services/alert-service';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, map, of, switchMap, tap } from 'rxjs';
+import { catchError, map, mergeMap, of, switchMap, tap } from 'rxjs';
+import { UserActions } from '@app/account/actions/user.actions';
+import {
+  MATCH_PUBLISHER_PREFERENCE,
+  MAXIMUM_SCRAPING_RESULTS_PREFERENCE,
+  SKIP_CACHE_PREFERENCE
+} from '@app/account/account-constants';
 
 @Injectable()
 export class SingleComicScrapingEffects {
@@ -49,11 +55,23 @@ export class SingleComicScrapingEffects {
           })
           .pipe(
             tap(response => this.logger.debug('Response received:', response)),
-            map(response =>
+            mergeMap(response => [
               SingleComicScrapingActions.loadVolumesSuccess({
                 volumes: response
+              }),
+              UserActions.savePreference({
+                name: MAXIMUM_SCRAPING_RESULTS_PREFERENCE,
+                value: `${action.maximumRecords}`
+              }),
+              UserActions.savePreference({
+                name: SKIP_CACHE_PREFERENCE,
+                value: `${action.skipCache}`
+              }),
+              UserActions.savePreference({
+                name: MATCH_PUBLISHER_PREFERENCE,
+                value: `${action.matchPublisher}`
               })
-            ),
+            ]),
             catchError(error => {
               this.logger.error('Service failure:', error);
               this.alertService.error(

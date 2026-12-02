@@ -18,7 +18,7 @@
 
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, mergeMap, of, switchMap, tap } from 'rxjs';
+import { catchError, concatMap, map, mergeMap, of, switchMap, tap } from 'rxjs';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { AccountService } from '@app/account/services/account-service';
 import { TokenService } from '@app/account/services/token-service';
@@ -106,7 +106,7 @@ export class UserEffects {
     return this.actions$.pipe(
       ofType(UserActions.savePreference),
       tap(action => this.logger.debug('Saving user preference:', action)),
-      switchMap(action =>
+      concatMap(action =>
         this.accountService
           .saveUserPreference({ name: action.name, value: action.value })
           .pipe(

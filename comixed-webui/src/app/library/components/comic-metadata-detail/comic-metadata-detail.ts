@@ -66,6 +66,13 @@ import { ComicMetadataSource } from '@app/library/models/comic-metadata-source';
 import { InputGroup } from '@openng/optimus-ui/inputgroup';
 import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
+import {
+  MATCH_PUBLISHER_PREFERENCE,
+  MAXIMUM_SCRAPING_RESULTS_PREFERENCE,
+  SKIP_CACHE_PREFERENCE
+} from '@app/account/account-constants';
+import selectUserState from '@app/account/selectors/user.selectors';
+import { getUserPreference } from '@app/account/account-functions';
 
 @Component({
   imports: [
@@ -150,6 +157,41 @@ export class ComicMetadataDetail implements OnInit {
       }),
       skipCache: new FormControl(false)
     });
+    this.logger.debug('Subscribing to user updates');
+    this.store
+      .select(selectUserState)
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: state => {
+          if (state.user !== null) {
+            this.scrapingForm.controls['maximumRecords'].setValue(
+              parseInt(
+                getUserPreference(
+                  state.user,
+                  MAXIMUM_SCRAPING_RESULTS_PREFERENCE,
+                  '0'
+                ),
+                10
+              )
+            );
+            this.scrapingForm.controls['matchPublisher'].setValue(
+              getUserPreference(
+                state.user,
+                MATCH_PUBLISHER_PREFERENCE,
+                `${false}`
+              ) === `${true}`
+            );
+            this.scrapingForm.controls['skipCache'].setValue(
+              getUserPreference(
+                state.user,
+                SKIP_CACHE_PREFERENCE,
+                `${false}`
+              ) === `${true}`
+            );
+          }
+        }
+      });
+    this.logger.trace('Subscribing to metadata source selected updates');
     this.store
       .select(selectMetadataSourceListSelected)
       .pipe(takeUntilDestroyed())
@@ -161,6 +203,7 @@ export class ComicMetadataDetail implements OnInit {
           );
         }
       });
+    this.logger.trace('Subscribing to filename scraping data updates');
     this.store
       .select(selectScrapeFilenameData)
       .pipe(takeUntilDestroyed())
@@ -266,7 +309,7 @@ export class ComicMetadataDetail implements OnInit {
     const matchPublisher = this.matchPublisher;
     const maximumRecords = this.maximumRecords;
     const skipCache = this.skipCache;
-
+    this.logger.debug('Loading scraping volumes');
     this.store.dispatch(
       SingleComicScrapingActions.loadVolumes({
         metadataSource,

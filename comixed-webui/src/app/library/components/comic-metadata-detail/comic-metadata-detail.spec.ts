@@ -25,11 +25,7 @@ import {
   SINGLE_COMIC_SCRAPING_FEATURE_KEY,
   singleComicScrapingAdapter
 } from '@app/metadata/reducers/single-comic-scraping.reducer';
-import {
-  METADATA_SOURCE_1,
-  SCRAPING_VOLUME_1,
-  SCRAPING_VOLUME_2
-} from '@app/metadata/metadata-fixtures';
+import { METADATA_SOURCE_1, SCRAPING_VOLUME_1, SCRAPING_VOLUME_2 } from '@app/metadata/metadata-fixtures';
 import { provideTranslateService } from '@ngx-translate/core';
 import {
   initialMetadataSourceListState,
@@ -46,6 +42,8 @@ import {
 } from '@app/metadata/reducers/scrape-filename.reducer';
 import { By } from '@angular/platform-browser';
 import { ScrapingVolumeTable } from '@app/library/components/scraping-volume-table/scraping-volume-table';
+import { initialUserState, USER_FEATURE_KEY } from '@app/account/reducers/user.reducer';
+import { USER_ADMIN } from '@app/account/account-fixtures';
 
 describe('ComicMetadataDetail', () => {
   const TEST_SCRAPING_VOLUME_LIST = [SCRAPING_VOLUME_1, SCRAPING_VOLUME_2];
@@ -57,6 +55,7 @@ describe('ComicMetadataDetail', () => {
   const TEST_SORT_FIELD = 'publisher';
   const TEST_SORT_DIRECTION = 'asc';
   const initialState = {
+    [USER_FEATURE_KEY]: { ...initialUserState, current: USER_ADMIN },
     [SINGLE_COMIC_SCRAPING_FEATURE_KEY]: initialSingleComicScrapingState,
     [SCRAPE_FILENAME_FEATURE_KEY]: initialScrapeFilenameState,
     [METADATA_SOURCE_LIST_FEATURE_KEY]: {
