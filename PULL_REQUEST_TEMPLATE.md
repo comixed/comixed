@@ -2,9 +2,11 @@
 
 <!-- Describe what this pull request changes and why. -->
 
+<!-- If this is a UI change then paste a screenshot of the changes made -->
+
 Fixes #
 
-## Pull Request Title Convention
+## Pull Request Title Convention (DELETE THIS SECTION BEFORE OPENING YOUR PR)
 
 This repository uses **Conventional Commits** and **Squash Merging** to automate releases and versioning. Please ensure your **Pull Request Title** follows the format `<type>(<optional-scope>): <lowercase description>`:
 
@@ -28,5 +30,6 @@ This repository uses **Conventional Commits** and **Squash Merging** to automate
 ## Checklist
 
 - [ ] My PR title follows the Conventional Commits format above
+- [ ] I have written unit tests to verify my changes.
 - [ ] I have run `./mvnw test` locally and all tests pass
 - [ ] I have updated documentation (`README.md`, `CONFIGURATION.md`, etc.) where applicable
