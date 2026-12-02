@@ -28,8 +28,8 @@ import {
   UserState
 } from '@app/account/reducers/user.reducer';
 
-const selectUserState = createFeatureSelector<UserState>(USER_FEATURE_KEY);
-export default selectUserState;
+export const selectUserState =
+  createFeatureSelector<UserState>(USER_FEATURE_KEY);
 
 export const selectUserLoading = createSelector(
   selectUserState,

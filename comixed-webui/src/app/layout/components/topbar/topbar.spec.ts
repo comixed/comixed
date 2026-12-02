@@ -54,6 +54,8 @@ import { LibraryOrganizationActions } from '@app/library/actions/library-organiz
 import { ComicRemovalActions } from '@app/library/actions/comic-removal.actions';
 import { RescanComicsActions } from '@app/library/actions/rescan-comics.actions';
 import { MultiComicScrapingActions } from '@app/metadata/actions/multi-comic-scraping.actions';
+import { UserActions } from '@app/account/actions/user.actions';
+import { DARK_MODE_PREFERENCE } from '@app/account/account-constants';
 
 @Component({ template: '<h1>Test Component</h1>' })
 class TestComponent {}
@@ -148,6 +150,28 @@ describe('Topbar', () => {
 
     it('should show the menu bar', () => {
       expect(fixture.debugElement.query(By.css('#top-menubar'))).not.toBeNull();
+    });
+
+    it('should show the dark mode toggle button', () => {
+      expect(
+        fixture.debugElement.query(By.css('#dark-mode-toggle-button'))
+      ).not.toBeNull();
+    });
+
+    it('should toggle dark mode', () => {
+      const currentMode = component.darkMode();
+      const dispatchSpy = vi.spyOn(store, 'dispatch');
+      const toggleButton: HTMLButtonElement =
+        fixture.nativeElement.querySelector('#dark-mode-toggle-button button');
+      expect(toggleButton).not.toBeNull();
+      toggleButton.click();
+      fixture.detectChanges();
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        UserActions.savePreference({
+          name: DARK_MODE_PREFERENCE,
+          value: `${currentMode === false}`
+        })
+      );
     });
 
     it('should show the logout button', () => {

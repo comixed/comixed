@@ -46,12 +46,12 @@ import {
   selectComicFileList,
   selectComicFileSelectedCount
 } from '@app/library/selectors/comic-file-list.selectors';
-import selectUserState from '@app/account/selectors/user.selectors';
 import {
   IMPORT_ROOT_DIRECTORY_DEFAULT,
   IMPORT_ROOT_DIRECTORY_PREFERENCE
 } from '@app/account/user-preferences';
 import { getUserPreference } from '@app/account/account-functions';
+import { selectUserState } from '@app/account/selectors/user.selectors';
 
 interface MaximumOption {
   label: string;
