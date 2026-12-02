@@ -29,7 +29,7 @@ export const PublisherSeriesListActions = createActionGroup({
       sortBy: string;
       sortDirection: string;
     }>(),
-    LoadSuccess: props<{ entries: Series[]; total: number }>(),
+    LoadSuccess: props<{ series: Series[]; total: number }>(),
     LoadFailure: emptyProps()
   }
 });

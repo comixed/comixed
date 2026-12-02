@@ -49,8 +49,8 @@ export class SeriesListEffects {
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
               SeriesListActions.loadSuccess({
-                entries: response.series,
-                total: response.totalSeries
+                series: response.series,
+                total: response.total
               })
             ),
             catchError(error => {

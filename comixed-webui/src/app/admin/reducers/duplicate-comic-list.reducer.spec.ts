@@ -80,7 +80,7 @@ describe('DuplicateComic Reducer', () => {
             total: 0
           }),
           DuplicateComicListActions.loadSuccess({
-            entries: TEST_DUPLICATE_COMIC_LIST,
+            comics: TEST_DUPLICATE_COMIC_LIST,
             total: TEST_TOTAL
           })
         );

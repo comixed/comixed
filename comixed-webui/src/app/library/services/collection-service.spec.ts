@@ -122,8 +122,8 @@ describe('CollectionService', () => {
 
   it('should load the publisher series list', () => {
     const serverResponse = {
-      entries: TEST_SERIES_LIST,
-      totalSeries: TEST_COLLECTION_TOTAL_COUNT
+      series: TEST_SERIES_LIST,
+      total: TEST_COLLECTION_TOTAL_COUNT
     } as LoadPublisherSeriesListResponse;
 
     service
@@ -145,8 +145,8 @@ describe('CollectionService', () => {
     );
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
-      pageIndex: TEST_INDEX,
-      pageSize: TEST_SIZE,
+      index: TEST_INDEX,
+      size: TEST_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadPublisherSeriesListRequest);
@@ -157,7 +157,7 @@ describe('CollectionService', () => {
   it('should load the series list', () => {
     const serverResponse = {
       series: TEST_SERIES_LIST,
-      totalSeries: TEST_COLLECTION_TOTAL_COUNT
+      total: TEST_COLLECTION_TOTAL_COUNT
     } as LoadSeriesListResponse;
 
     service
@@ -176,8 +176,8 @@ describe('CollectionService', () => {
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
       searchText: TEST_SEARCH_TEXT,
-      pageIndex: TEST_INDEX,
-      pageSize: TEST_SIZE,
+      index: TEST_INDEX,
+      size: TEST_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadSeriesListRequest);
@@ -212,7 +212,7 @@ describe('CollectionService', () => {
   it('should load the collection entry list', () => {
     const serverResponse = {
       entries: TEST_COLLECTION_ENTRY_LIST,
-      totalEntries: TEST_COLLECTION_TOTAL_COUNT
+      total: TEST_COLLECTION_TOTAL_COUNT
     } as LoadCollectionEntriesResponse;
 
     service
@@ -236,8 +236,8 @@ describe('CollectionService', () => {
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({
       searchText: TEST_SEARCH_TEXT,
-      pageIndex: TEST_INDEX,
-      pageSize: TEST_SIZE,
+      index: TEST_INDEX,
+      size: TEST_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadCollectionEntriesRequest);

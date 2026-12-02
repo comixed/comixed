@@ -30,7 +30,7 @@ export const PublisherComicListActions = createActionGroup({
       sortDirection: string;
     }>(),
     LoadSuccess: props<{
-      entries: Comic[];
+      comics: Comic[];
       coverMonthList: number[];
       coverYearList: number[];
       total: number;

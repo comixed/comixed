@@ -17,8 +17,8 @@
  */
 
 export interface LoadDuplicateComicListRequest {
-  pageSize: number;
-  pageIndex: number;
+  index: number;
+  size: number;
   sortBy: string;
   sortDirection: string;
 }

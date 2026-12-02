@@ -36,13 +36,13 @@ import org.comixedproject.model.comicbooks.ComicType;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LoadComicsByFilterRequest {
-  @JsonProperty("pageSize")
+  @JsonProperty("size")
   @Getter
-  private int pageSize;
+  private int size;
 
-  @JsonProperty("pageIndex")
+  @JsonProperty("index")
   @Getter
-  private int pageIndex;
+  private int index;
 
   @JsonProperty("coverYear")
   @Getter
@@ -104,8 +104,8 @@ public class LoadComicsByFilterRequest {
   public boolean equals(final Object o) {
     if (o == null || getClass() != o.getClass()) return false;
     final LoadComicsByFilterRequest that = (LoadComicsByFilterRequest) o;
-    return getPageSize() == that.getPageSize()
-        && getPageIndex() == that.getPageIndex()
+    return getSize() == that.getSize()
+        && getIndex() == that.getIndex()
         && Objects.equals(getCoverYear(), that.getCoverYear())
         && Objects.equals(getCoverMonth(), that.getCoverMonth())
         && getArchiveType() == that.getArchiveType()
@@ -125,8 +125,8 @@ public class LoadComicsByFilterRequest {
   @Override
   public int hashCode() {
     return Objects.hash(
-        getPageSize(),
-        getPageIndex(),
+        getSize(),
+        getIndex(),
         getCoverYear(),
         getCoverMonth(),
         getArchiveType(),
@@ -141,49 +141,5 @@ public class LoadComicsByFilterRequest {
         getPageCount(),
         getSortBy(),
         getSortDirection());
-  }
-
-  @Override
-  public String toString() {
-    return "LoadComicsByFilterRequest{"
-        + "pageSize="
-        + pageSize
-        + ", pageIndex="
-        + pageIndex
-        + ", coverYear="
-        + coverYear
-        + ", coverMonth="
-        + coverMonth
-        + ", archiveType="
-        + archiveType
-        + ", comicType="
-        + comicType
-        + ", comicState="
-        + comicState
-        + ", unscrapedState="
-        + unscrapedState
-        + ", missing="
-        + missing
-        + ", searchText='"
-        + searchText
-        + '\''
-        + ", publisher='"
-        + publisher
-        + '\''
-        + ", series='"
-        + series
-        + '\''
-        + ", volume='"
-        + volume
-        + '\''
-        + ", pageCount="
-        + pageCount
-        + ", sortBy='"
-        + sortBy
-        + '\''
-        + ", sortDirection='"
-        + sortDirection
-        + '\''
-        + '}';
   }
 }

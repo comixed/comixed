@@ -485,8 +485,8 @@ public class ComicService {
    * Loads a page of tag values for a given tag type.
    *
    * @param tagType the tag type
-   * @param pageSize the number of records to return
-   * @param pageIndex the page number
+   * @param size the number of records to return
+   * @param index the page number
    * @param sortBy the sort field
    * @param sortDirection the sort direction
    * @return the entries
@@ -495,19 +495,18 @@ public class ComicService {
   public List<CollectionEntry> loadCollectionEntries(
       final ComicTagType tagType,
       final String filterText,
-      final int pageSize,
-      final int pageIndex,
+      final int size,
+      final int index,
       final String sortBy,
       final String sortDirection) {
     if (StringUtils.hasLength(filterText)) {
       return this.comicRepository.loadCollectionEntriesWithFiltering(
           tagType,
           "%" + filterText + "%",
-          PageRequest.of(pageIndex, pageSize, this.doCreateCollectionSort(sortBy, sortDirection)));
+          PageRequest.of(index, size, this.doCreateCollectionSort(sortBy, sortDirection)));
     } else {
       return this.comicRepository.loadCollectionEntries(
-          tagType,
-          PageRequest.of(pageIndex, pageSize, this.doCreateCollectionSort(sortBy, sortDirection)));
+          tagType, PageRequest.of(index, size, this.doCreateCollectionSort(sortBy, sortDirection)));
     }
   }
 

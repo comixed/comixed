@@ -97,7 +97,7 @@ describe('PublisherComicList Reducer', () => {
             filteredTotal: 0
           }),
           PublisherComicListActions.loadSuccess({
-            entries: TEST_COMIC_LIST,
+            comics: TEST_COMIC_LIST,
             coverMonthList: TEST_COVER_MONTH_LIST,
             coverYearList: TEST_COVER_YEAR_LIST,
             total: TEST_TOTAL,

@@ -75,8 +75,8 @@ public class DisplayableComicService {
   /**
    * Loads comics filtered by the optional fields values provided.
    *
-   * @param pageSize the page size
-   * @param pageIndex the page index
+   * @param size the page size
+   * @param index the page index
    * @param coverYear the optional cover year
    * @param coverMonth the optional cover month
    * @param archiveType the optional archive type
@@ -95,8 +95,8 @@ public class DisplayableComicService {
    */
   @Transactional
   public List<DisplayableComic> loadComicsByFilter(
-      final Integer pageSize,
-      final Integer pageIndex,
+      final Integer size,
+      final Integer index,
       final Integer coverYear,
       final Integer coverMonth,
       final ArchiveType archiveType,
@@ -127,11 +127,11 @@ public class DisplayableComicService {
             volume,
             pageCount);
 
-    if (Objects.nonNull(pageSize) && Objects.nonNull(pageIndex)) {
+    if (Objects.nonNull(size) && Objects.nonNull(index)) {
       return this.displayableComicRepository
           .findAll(
               displayableComicExample,
-              PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)))
+              PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)))
           .stream()
           .toList();
     } else {
@@ -335,8 +335,8 @@ public class DisplayableComicService {
   /**
    * Loads a displayable page worth of comics whose ids are in the provided list.
    *
-   * @param pageSize the page size
-   * @param pageIndex the page index
+   * @param size the page size
+   * @param index the page index
    * @param sortBy the optional sort field
    * @param sortDirection the optional sort direction
    * @param comicidList the id list
@@ -344,20 +344,20 @@ public class DisplayableComicService {
    */
   @Transactional(readOnly = true)
   public List<DisplayableComic> loadComicsById(
-      final Integer pageSize,
-      final Integer pageIndex,
+      final Integer size,
+      final Integer index,
       final String sortBy,
       final String sortDirection,
       final Set<Long> comicidList) {
     return this.displayableComicRepository.loadComicsById(
-        comicidList, PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+        comicidList, PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
   }
 
   /**
    * Loads a set of comics for the given tag type and value.
    *
-   * @param pageSize the page size
-   * @param pageIndex the page index
+   * @param size the page size
+   * @param index the page index
    * @param tagType the tag type
    * @param tagValue the tag value
    * @param sortBy the sort field
@@ -366,16 +366,14 @@ public class DisplayableComicService {
    */
   @Transactional
   public List<DisplayableComic> loadComicsByTagTypeAndValue(
-      final int pageSize,
-      final int pageIndex,
+      final int size,
+      final int index,
       final ComicTagType tagType,
       final String tagValue,
       final String sortBy,
       final String sortDirection) {
     return this.displayableComicRepository.loadComicsByTagTypeAndValue(
-        tagType,
-        tagValue,
-        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+        tagType, tagValue, PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
   }
 
   /**
@@ -458,8 +456,8 @@ public class DisplayableComicService {
    * Returns comics not read by the given user.
    *
    * @param user the user
-   * @param pageSize the page size
-   * @param pageIndex the page index
+   * @param size the page size
+   * @param index the page index
    * @param sortBy the sort field
    * @param sortDirection the sort direction
    * @return the comics
@@ -467,21 +465,21 @@ public class DisplayableComicService {
   @Transactional
   public List<DisplayableComic> loadUnreadComics(
       final ComiXedUser user,
-      final int pageSize,
-      final int pageIndex,
+      final int size,
+      final int index,
       final String sortBy,
       final String sortDirection) {
     return this.displayableComicRepository.loadUnreadComics(
         user.getReadComics(),
-        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+        PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
   }
 
   /**
    * Returns comics read by the given user.
    *
    * @param user the user
-   * @param pageSize the page size
-   * @param pageIndex the page index
+   * @param size the page size
+   * @param index the page index
    * @param sortBy the sort field
    * @param sortDirection the sort direction
    * @return the comics
@@ -489,13 +487,13 @@ public class DisplayableComicService {
   @Transactional
   public List<DisplayableComic> loadReadComics(
       final ComiXedUser user,
-      final int pageSize,
-      final int pageIndex,
+      final int size,
+      final int index,
       final String sortBy,
       final String sortDirection) {
     return this.displayableComicRepository.loadReadComics(
         user.getReadComics(),
-        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+        PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
   }
 
   /**
@@ -503,8 +501,8 @@ public class DisplayableComicService {
    *
    * @param email the user's email
    * @param readingListId the reading list id
-   * @param pageSize the page size
-   * @param pageIndex the page index
+   * @param size the page size
+   * @param index the page index
    * @param sortBy the sort field
    * @param sortDirection the sort direction
    * @return the comics
@@ -514,8 +512,8 @@ public class DisplayableComicService {
   public List<DisplayableComic> loadComicsForList(
       final String email,
       final long readingListId,
-      final int pageSize,
-      final int pageIndex,
+      final int size,
+      final int index,
       final String sortBy,
       final String sortDirection)
       throws LibraryException {
@@ -525,7 +523,7 @@ public class DisplayableComicService {
           this.readingListService.loadReadingListForUser(email, readingListId);
       return this.displayableComicRepository.loadComicsForList(
           readingList.getReadingListId(),
-          PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+          PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
     } catch (ReadingListException error) {
       throw new LibraryException("Failed to load entries for reading list", error);
     }
@@ -586,8 +584,8 @@ public class DisplayableComicService {
    * @param volume the volume
    * @param issueNumber the issue number
    * @param coverDate the cover date
-   * @param pageIndex the page number
-   * @param pageSize the page size
+   * @param index the page number
+   * @param size the page size
    * @param sortBy the sort field
    * @param sortDirection the sort direction
    * @return the comics
@@ -599,8 +597,8 @@ public class DisplayableComicService {
       @NonNull final String volume,
       @NonNull final String issueNumber,
       @NonNull final Date coverDate,
-      final int pageIndex,
-      final int pageSize,
+      final int index,
+      final int size,
       final String sortBy,
       final String sortDirection) {
     return this.displayableComicRepository.loadComics(
@@ -608,7 +606,7 @@ public class DisplayableComicService {
         series,
         volume,
         issueNumber,
-        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+        PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
   }
 
   /**

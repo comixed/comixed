@@ -39,8 +39,8 @@ public class LoadDuplicateComicsListResponse {
   @Getter
   private List<DuplicateComic> comics;
 
-  @JsonProperty("totalCount")
+  @JsonProperty("total")
   @JsonView(View.DuplicateComicListView.class)
   @Getter
-  private long totalCount;
+  private long total;
 }

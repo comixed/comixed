@@ -30,13 +30,13 @@ public class LoadSeriesListRequest {
   @Getter
   private String searchText;
 
-  @JsonProperty("pageIndex")
+  @JsonProperty("index")
   @Getter
-  private int pageIndex;
+  private int index;
 
-  @JsonProperty("pageSize")
+  @JsonProperty("size")
   @Getter
-  private int pageSize;
+  private int size;
 
   @JsonProperty("sortBy")
   @Getter
@@ -45,20 +45,4 @@ public class LoadSeriesListRequest {
   @JsonProperty("sortDirection")
   @Getter
   private String sortDirection;
-
-  @Override
-  public String toString() {
-    return "LoadSeriesListRequest{"
-        + "pageIndex="
-        + pageIndex
-        + ", pageSize="
-        + pageSize
-        + ", sortBy='"
-        + sortBy
-        + '\''
-        + ", sortDirection='"
-        + sortDirection
-        + '\''
-        + '}';
-  }
 }

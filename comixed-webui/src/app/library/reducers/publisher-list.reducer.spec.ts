@@ -63,7 +63,7 @@ describe('PublisherList Reducer', () => {
         { ...state, busy: false },
         PublisherListActions.load({
           searchText: '',
-          page: 0,
+          index: 0,
           size: 10,
           sortBy: '',
           sortDirection: ''

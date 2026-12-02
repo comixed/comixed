@@ -88,7 +88,7 @@ export class PublisherListPage {
         this.store.dispatch(
           PublisherListActions.load({
             searchText: '',
-            page,
+            index: page,
             size,
             sortBy: this.publisherListSortField(),
             sortDirection: this.publisherListSortDirection()

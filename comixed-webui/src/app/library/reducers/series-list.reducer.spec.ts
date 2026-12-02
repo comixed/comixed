@@ -80,7 +80,7 @@ describe('SeriesList Reducer', () => {
         state = seriesListReducer(
           seriesListAdapter.setAll([], { ...state, busy: true, total: 0 }),
           SeriesListActions.loadSuccess({
-            entries: TEST_SERIES_LIST,
+            series: TEST_SERIES_LIST,
             total: TEST_TOTAL
           })
         );

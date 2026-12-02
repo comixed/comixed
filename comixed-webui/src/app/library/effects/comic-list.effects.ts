@@ -40,8 +40,8 @@ export class ComicListEffects {
       switchMap(action =>
         this.libraryService
           .loadComicListByFilter({
-            pageSize: action.pageSize,
-            pageIndex: action.pageIndex,
+            index: action.index,
+            size: action.size,
             coverYear: action.coverYear,
             coverMonth: action.coverMonth,
             archiveType: action.archiveType,
@@ -62,11 +62,11 @@ export class ComicListEffects {
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
               ComicListActions.loadSuccess({
-                comicList: response.comics,
+                comics: response.comics,
                 coverMonthList: response.coverMonths,
                 coverYearList: response.coverYears,
-                totalCount: response.totalCount,
-                filterCount: response.filteredCount
+                totalCount: response.total,
+                filterCount: response.filterTotal
               })
             ),
             catchError(error => {
@@ -98,8 +98,8 @@ export class ComicListEffects {
         this.libraryService
           .loadByReadState({
             unreadOnly: action.unreadOnly,
-            pageSize: action.pageSize,
-            pageIndex: action.pageIndex,
+            size: action.size,
+            index: action.index,
             sortBy: action.sortBy,
             sortDirection: action.sortDirection
           })
@@ -107,9 +107,9 @@ export class ComicListEffects {
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
               ComicListActions.loadSuccess({
-                comicList: response.comics,
-                totalCount: response.totalCount,
-                filterCount: response.filteredCount,
+                comics: response.comics,
+                totalCount: response.total,
+                filterCount: response.filterTotal,
                 coverMonthList: response.coverMonths,
                 coverYearList: response.coverYears
               })
@@ -146,8 +146,8 @@ export class ComicListEffects {
           .loadByTagTypeAndValue({
             tagType: action.tagType,
             tagValue: action.tagValue,
-            pageSize: action.pageSize,
-            pageIndex: action.pageIndex,
+            size: action.size,
+            index: action.index,
             sortBy: action.sortBy,
             sortDirection: action.sortDirection
           })
@@ -155,9 +155,9 @@ export class ComicListEffects {
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
               ComicListActions.loadSuccess({
-                comicList: response.comics,
-                totalCount: response.totalCount,
-                filterCount: response.filteredCount,
+                comics: response.comics,
+                totalCount: response.total,
+                filterCount: response.filterTotal,
                 coverMonthList: response.coverMonths,
                 coverYearList: response.coverYears
               })

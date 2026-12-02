@@ -54,7 +54,7 @@ export const comicListReducer = createReducer(
     busy: true
   })),
   on(ComicListActions.loadSuccess, (state, action) => {
-    return comicListAdapter.setAll(action.comicList, {
+    return comicListAdapter.setAll(action.comics, {
       ...state,
       busy: false,
       totalCount: action.totalCount,

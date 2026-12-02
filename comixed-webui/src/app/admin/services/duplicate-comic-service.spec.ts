@@ -27,7 +27,6 @@ import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
 import { COMIC_1, COMIC_2 } from '@app/library/library-fixtures';
 import { LoadDuplicateComicListRequest } from '@app/library/models/net/load-duplicate-comic-list-request';
 import { interpolate } from '@app/app-functions';
-import { LoadDuplicateComicResponse } from '@app/library/models/net/load-duplicate-comic-response';
 import { LoadDuplicateComicRequest } from '@app/library/models/net/load-duplicate-comic-request';
 import {
   LOAD_DUPLICATE_COMIC_LIST_URL,
@@ -37,6 +36,7 @@ import {
   DUPLICATE_COMIC_1,
   DUPLICATE_COMIC_2
 } from '@app/admin/admin-fixtures';
+import { LoadComicListResponse } from '@app/library/models/net/load-comic-list-response';
 
 describe('DuplicateComicService', () => {
   const TEST_COMIC_LIST = [COMIC_1, COMIC_2];
@@ -94,8 +94,8 @@ describe('DuplicateComicService', () => {
     );
     expect(req.request.method).toStrictEqual('POST');
     expect(req.request.body).toStrictEqual({
-      pageIndex: TEST_INDEX,
-      pageSize: TEST_SIZE,
+      index: TEST_INDEX,
+      size: TEST_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadDuplicateComicListRequest);
@@ -108,9 +108,9 @@ describe('DuplicateComicService', () => {
       comics: TEST_COMIC_LIST,
       coverMonths: TEST_COVER_MONTHS,
       coverYears: TEST_COVER_YEARS,
-      totalCount: TEST_TOTAL,
-      filteredCount: TEST_FILTER_COUNT
-    } as LoadDuplicateComicResponse;
+      total: TEST_TOTAL,
+      filterTotal: TEST_FILTER_COUNT
+    } as LoadComicListResponse;
 
     service
       .loadOne({
@@ -136,8 +136,8 @@ describe('DuplicateComicService', () => {
       volume: TEST_VOLUME,
       issueNumber: TEST_ISSUE_NUMBER,
       coverDate: TEST_COVER_DATE,
-      pageIndex: TEST_INDEX,
-      pageSize: TEST_SIZE,
+      index: TEST_INDEX,
+      size: TEST_SIZE,
       sortBy: TEST_SORT_BY,
       sortDirection: TEST_SORT_DIRECTION
     } as LoadDuplicateComicRequest);

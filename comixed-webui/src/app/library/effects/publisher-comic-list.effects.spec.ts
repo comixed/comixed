@@ -82,8 +82,8 @@ describe('PublisherComicListEffects', () => {
         comics: TEST_COMIC_LIST,
         coverMonths: TEST_COVER_MONTH_LIST,
         coverYears: TEST_COVER_YEAR_LIST,
-        totalCount: TEST_TOTAL,
-        filteredCount: TEST_FILTERED_TOTAL
+        total: TEST_TOTAL,
+        filterTotal: TEST_FILTERED_TOTAL
       } as LoadComicListResponse;
       const action = PublisherComicListActions.load({
         publisherName: TEST_PUBLISHER_NAME,
@@ -93,7 +93,7 @@ describe('PublisherComicListEffects', () => {
         sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = PublisherComicListActions.loadSuccess({
-        entries: TEST_COMIC_LIST,
+        comics: TEST_COMIC_LIST,
         coverMonthList: TEST_COVER_MONTH_LIST,
         coverYearList: TEST_COVER_YEAR_LIST,
         total: TEST_TOTAL,
@@ -107,8 +107,8 @@ describe('PublisherComicListEffects', () => {
       actions$ = of(action);
       await expect(firstValueFrom(effects.load$)).resolves.toEqual(outcome);
       expect(loadSpy).toHaveBeenCalledWith({
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -146,8 +146,8 @@ describe('PublisherComicListEffects', () => {
       actions$ = of(action);
       await expect(firstValueFrom(effects.load$)).resolves.toEqual(outcome);
       expect(loadSpy).toHaveBeenCalledWith({
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -185,8 +185,8 @@ describe('PublisherComicListEffects', () => {
       actions$ = of(action);
       await expect(firstValueFrom(effects.load$)).resolves.toEqual(outcome);
       expect(loadSpy).toHaveBeenCalledWith({
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,

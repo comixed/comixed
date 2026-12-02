@@ -84,7 +84,7 @@ describe('PublisherSeriesList Reducer', () => {
             total: 0
           }),
           PublisherSeriesListActions.loadSuccess({
-            entries: TEST_SERIES_LIST,
+            series: TEST_SERIES_LIST,
             total: TEST_SERIES_TOTAL
           })
         );

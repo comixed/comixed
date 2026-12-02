@@ -71,7 +71,7 @@ describe('SeriesComicListEffects', () => {
         volume: TEST_VOLUME
       });
       const outcome = SeriesComicListActions.loadSuccess({
-        entries: TEST_ISSUE_LIST
+        issues: TEST_ISSUE_LIST
       });
 
       const loadSpy = vi

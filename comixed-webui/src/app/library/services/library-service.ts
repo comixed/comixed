@@ -91,8 +91,8 @@ export class LibraryService {
   }
 
   loadComicListByFilter(args: {
-    pageSize: number;
-    pageIndex: number;
+    index: number;
+    size: number;
     coverYear: number | null;
     coverMonth: number | null;
     archiveType: ArchiveType | null;
@@ -114,8 +114,8 @@ export class LibraryService {
       return this.http.post<LoadComicListResponse>(
         interpolate(LOAD_SELECTED_COMICS_URL),
         {
-          pageSize: args.pageSize,
-          pageIndex: args.pageIndex,
+          index: args.index,
+          size: args.size,
           sortBy: args.sortBy,
           sortDirection: args.sortDirection
         } as LoadSelectedComicsRequest
@@ -125,8 +125,8 @@ export class LibraryService {
       return this.http.post<LoadComicListResponse>(
         interpolate(LOAD_COMICS_BY_FILTER_URL),
         {
-          pageSize: args.pageSize,
-          pageIndex: args.pageIndex,
+          index: args.index,
+          size: args.size,
           coverYear: args.coverYear,
           coverMonth: args.coverMonth,
           archiveType: args.archiveType,
@@ -148,8 +148,8 @@ export class LibraryService {
 
   loadByReadState(args: {
     unreadOnly: boolean;
-    pageSize: number;
-    pageIndex: number;
+    index: number;
+    size: number;
     sortBy: string;
     sortDirection: string;
   }): Observable<LoadComicListResponse> {
@@ -158,8 +158,8 @@ export class LibraryService {
       return this.http.post<LoadComicListResponse>(
         interpolate(LOAD_UNREAD_COMICS_URL),
         {
-          pageSize: args.pageSize,
-          pageIndex: args.pageIndex,
+          size: args.size,
+          index: args.index,
           sortBy: args.sortBy,
           sortDirection: args.sortDirection
         } as LoadSelectedComicsRequest
@@ -169,8 +169,8 @@ export class LibraryService {
       return this.http.post<LoadComicListResponse>(
         interpolate(LOAD_READ_COMICS_URL),
         {
-          pageSize: args.pageSize,
-          pageIndex: args.pageIndex,
+          size: args.size,
+          index: args.index,
           sortBy: args.sortBy,
           sortDirection: args.sortDirection
         } as LoadSelectedComicsRequest
@@ -181,8 +181,8 @@ export class LibraryService {
   loadByTagTypeAndValue(args: {
     tagType: ComicTagType;
     tagValue: string;
-    pageSize: number;
-    pageIndex: number;
+    index: number;
+    size: number;
     sortBy: string;
     sortDirection: string;
   }): Observable<LoadComicListResponse> {
@@ -193,8 +193,8 @@ export class LibraryService {
         tagValue: args.tagValue
       }),
       {
-        pageSize: args.pageSize,
-        pageIndex: args.pageIndex,
+        size: args.size,
+        index: args.index,
         sortBy: args.sortBy,
         sortDirection: args.sortDirection
       } as LoadSelectedComicsRequest

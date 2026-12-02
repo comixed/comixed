@@ -19,27 +19,36 @@
 package org.comixedproject.model.net.collections;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonView;
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.comixedproject.model.collections.CollectionEntry;
-import org.comixedproject.views.View;
+import lombok.NoArgsConstructor;
 
 /**
- * <code>LoadComicsForCollectionResponse</code> represents the response body when loading collection
+ * <code>LoadCollectionEntriesRequest</code> represents the request body when loading collection
  * entries.
  *
  * @author Darryl L. Pierce
  */
+@NoArgsConstructor
 @AllArgsConstructor
-@JsonView(View.CollectionEntryListView.class)
-public class LoadComicsForCollectionResponse {
-  @JsonProperty("entries")
+public class LoadCollectionEntriesRequest {
+  @JsonProperty("searchText")
   @Getter
-  private List<CollectionEntry> entries;
+  String searchText;
 
-  @JsonProperty("totalEntries")
+  @JsonProperty("size")
   @Getter
-  private long totalEntries;
+  int size;
+
+  @JsonProperty("index")
+  @Getter
+  int index;
+
+  @JsonProperty("sortBy")
+  @Getter
+  private String sortBy;
+
+  @JsonProperty("sortDirection")
+  @Getter
+  private String sortDirection;
 }

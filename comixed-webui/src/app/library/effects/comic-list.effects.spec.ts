@@ -85,12 +85,12 @@ describe('ComicListEffects', () => {
         comics: TEST_COMIC_LIST,
         coverMonths: TEST_COVER_MONTH_LIST,
         coverYears: TEST_COVER_YEAR_LIST,
-        totalCount: TEST_TOTAL_COUNT,
-        filteredCount: TEST_FILTER_COUNT
+        total: TEST_TOTAL_COUNT,
+        filterTotal: TEST_FILTER_COUNT
       } as LoadComicListResponse;
       const action = ComicListActions.loadByFilters({
-        pageSize: 10,
-        pageIndex: 5,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -108,7 +108,7 @@ describe('ComicListEffects', () => {
         sortDirection: ''
       });
       const outcome = ComicListActions.loadSuccess({
-        comicList: TEST_COMIC_LIST,
+        comics: TEST_COMIC_LIST,
         coverMonthList: TEST_COVER_MONTH_LIST,
         coverYearList: TEST_COVER_YEAR_LIST,
         totalCount: TEST_TOTAL_COUNT,
@@ -124,8 +124,8 @@ describe('ComicListEffects', () => {
         outcome
       );
       expect(loadSpy).toHaveBeenCalledWith({
-        pageSize: 10,
-        pageIndex: 5,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -147,8 +147,8 @@ describe('ComicListEffects', () => {
     it('should dispatch an action on service failure', async () => {
       const serviceResponse = new Error('Service failure');
       const action = ComicListActions.loadByFilters({
-        pageSize: 10,
-        pageIndex: 5,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -177,8 +177,8 @@ describe('ComicListEffects', () => {
         outcome
       );
       expect(loadSpy).toHaveBeenCalledWith({
-        pageSize: 10,
-        pageIndex: 5,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -200,8 +200,8 @@ describe('ComicListEffects', () => {
 
     it('should dispatch an action on general failure', async () => {
       const action = ComicListActions.loadByFilters({
-        pageSize: 10,
-        pageIndex: 5,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -230,8 +230,8 @@ describe('ComicListEffects', () => {
         outcome
       );
       expect(loadSpy).toHaveBeenCalledWith({
-        pageSize: 10,
-        pageIndex: 5,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         coverYear: null,
         coverMonth: null,
         archiveType: null,
@@ -258,18 +258,18 @@ describe('ComicListEffects', () => {
         comics: TEST_COMIC_LIST,
         coverMonths: TEST_COVER_MONTH_LIST,
         coverYears: TEST_COVER_YEAR_LIST,
-        totalCount: TEST_TOTAL_COUNT,
-        filteredCount: TEST_FILTER_COUNT
+        total: TEST_TOTAL_COUNT,
+        filterTotal: TEST_FILTER_COUNT
       } as LoadComicListResponse;
       const action = ComicListActions.loadByReadState({
         unreadOnly: true,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = ComicListActions.loadSuccess({
-        comicList: TEST_COMIC_LIST,
+        comics: TEST_COMIC_LIST,
         coverMonthList: TEST_COVER_MONTH_LIST,
         coverYearList: TEST_COVER_YEAR_LIST,
         totalCount: TEST_TOTAL_COUNT,
@@ -286,8 +286,8 @@ describe('ComicListEffects', () => {
       );
       expect(loadSpy).toHaveBeenCalledWith({
         unreadOnly: true,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -297,8 +297,8 @@ describe('ComicListEffects', () => {
       const serviceResponse = new Error('Service failure');
       const action = ComicListActions.loadByReadState({
         unreadOnly: true,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -315,8 +315,8 @@ describe('ComicListEffects', () => {
       );
       expect(loadSpy).toHaveBeenCalledWith({
         unreadOnly: true,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -326,8 +326,8 @@ describe('ComicListEffects', () => {
     it('should dispatch an action on general failure', async () => {
       const action = ComicListActions.loadByReadState({
         unreadOnly: true,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -344,8 +344,8 @@ describe('ComicListEffects', () => {
       );
       expect(loadSpy).toHaveBeenCalledWith({
         unreadOnly: true,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -359,19 +359,19 @@ describe('ComicListEffects', () => {
         comics: TEST_COMIC_LIST,
         coverMonths: TEST_COVER_MONTH_LIST,
         coverYears: TEST_COVER_YEAR_LIST,
-        totalCount: TEST_TOTAL_COUNT,
-        filteredCount: TEST_FILTER_COUNT
+        total: TEST_TOTAL_COUNT,
+        filterTotal: TEST_FILTER_COUNT
       } as LoadComicListResponse;
       const action = ComicListActions.loadByTagTypeAndValue({
         tagType: TEST_TAG_TYPE,
         tagValue: TEST_TAG_VALUE,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = ComicListActions.loadSuccess({
-        comicList: TEST_COMIC_LIST,
+        comics: TEST_COMIC_LIST,
         coverMonthList: TEST_COVER_MONTH_LIST,
         coverYearList: TEST_COVER_YEAR_LIST,
         totalCount: TEST_TOTAL_COUNT,
@@ -389,8 +389,8 @@ describe('ComicListEffects', () => {
       expect(loadSpy).toHaveBeenCalledWith({
         tagType: TEST_TAG_TYPE,
         tagValue: TEST_TAG_VALUE,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -401,8 +401,8 @@ describe('ComicListEffects', () => {
       const action = ComicListActions.loadByTagTypeAndValue({
         tagType: TEST_TAG_TYPE,
         tagValue: TEST_TAG_VALUE,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -420,8 +420,8 @@ describe('ComicListEffects', () => {
       expect(loadSpy).toHaveBeenCalledWith({
         tagType: TEST_TAG_TYPE,
         tagValue: TEST_TAG_VALUE,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -432,8 +432,8 @@ describe('ComicListEffects', () => {
       const action = ComicListActions.loadByTagTypeAndValue({
         tagType: TEST_TAG_TYPE,
         tagValue: TEST_TAG_VALUE,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });
@@ -451,8 +451,8 @@ describe('ComicListEffects', () => {
       expect(loadSpy).toHaveBeenCalledWith({
         tagType: TEST_TAG_TYPE,
         tagValue: TEST_TAG_VALUE,
-        pageIndex: TEST_INDEX,
-        pageSize: TEST_SIZE,
+        index: TEST_INDEX,
+        size: TEST_SIZE,
         sortBy: TEST_SORT_BY,
         sortDirection: TEST_SORT_DIRECTION
       });

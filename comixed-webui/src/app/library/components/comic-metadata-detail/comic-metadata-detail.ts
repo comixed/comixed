@@ -164,7 +164,6 @@ export class ComicMetadataDetail implements OnInit {
       .pipe(takeUntilDestroyed())
       .subscribe({
         next: state => {
-          console.log('*** state:', state);
           if (state.user !== null) {
             this.scrapingForm.controls['maximumRecords'].setValue(
               parseInt(

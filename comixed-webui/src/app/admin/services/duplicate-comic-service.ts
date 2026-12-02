@@ -23,12 +23,12 @@ import { Observable } from 'rxjs';
 import { LoadDuplicateComicListRequest } from '@app/library/models/net/load-duplicate-comic-list-request';
 import { interpolate } from '@app/app-functions';
 import { LoadDuplicateComicListResponse } from '@app/library/models/net/load-duplicate-comic-list-response';
-import { LoadDuplicateComicResponse } from '@app/library/models/net/load-duplicate-comic-response';
 import { LoadDuplicateComicRequest } from '@app/library/models/net/load-duplicate-comic-request';
 import {
   LOAD_DUPLICATE_COMIC_LIST_URL,
   LOAD_DUPLICATE_COMIC_URL
 } from '@app/admin/admin-constants';
+import { LoadComicListResponse } from '@app/library/models/net/load-comic-list-response';
 
 @Service()
 export class DuplicateComicService {
@@ -45,8 +45,8 @@ export class DuplicateComicService {
     return this.client.post<LoadDuplicateComicListResponse>(
       interpolate(LOAD_DUPLICATE_COMIC_LIST_URL),
       {
-        pageIndex: args.index,
-        pageSize: args.size,
+        index: args.index,
+        size: args.size,
         sortBy: args.sortBy,
         sortDirection: args.sortDirection
       } as LoadDuplicateComicListRequest
@@ -63,9 +63,9 @@ export class DuplicateComicService {
     size: number;
     sortBy: string;
     sortDirection: string;
-  }): Observable<LoadDuplicateComicResponse> {
+  }): Observable<LoadComicListResponse> {
     this.logger.trace('Loading duplicated comic:', args);
-    return this.client.post<LoadDuplicateComicResponse>(
+    return this.client.post<LoadComicListResponse>(
       interpolate(LOAD_DUPLICATE_COMIC_URL),
       {
         publisher: args.publisher,
@@ -73,8 +73,8 @@ export class DuplicateComicService {
         volume: args.volume,
         issueNumber: args.issueNumber,
         coverDate: args.coverDate,
-        pageIndex: args.index,
-        pageSize: args.size,
+        index: args.index,
+        size: args.size,
         sortBy: args.sortBy,
         sortDirection: args.sortDirection
       } as LoadDuplicateComicRequest

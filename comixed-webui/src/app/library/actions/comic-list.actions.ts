@@ -27,8 +27,8 @@ export const ComicListActions = createActionGroup({
   source: 'Comic List',
   events: {
     LoadByFilters: props<{
-      pageSize: number;
-      pageIndex: number;
+      index: number;
+      size: number;
       coverYear: number | null;
       coverMonth: number | null;
       archiveType: ArchiveType | null;
@@ -47,21 +47,21 @@ export const ComicListActions = createActionGroup({
     }>(),
     LoadByReadState: props<{
       unreadOnly: boolean;
-      pageSize: number;
-      pageIndex: number;
+      index: number;
+      size: number;
       sortBy: string;
       sortDirection: string;
     }>(),
     LoadByTagTypeAndValue: props<{
       tagType: ComicTagType;
       tagValue: string;
-      pageSize: number;
-      pageIndex: number;
+      index: number;
+      size: number;
       sortBy: string;
       sortDirection: string;
     }>(),
     LoadSuccess: props<{
-      comicList: Comic[];
+      comics: Comic[];
       totalCount: number;
       filterCount: number;
       coverMonthList: number[];

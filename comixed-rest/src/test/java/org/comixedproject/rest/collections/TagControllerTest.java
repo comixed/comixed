@@ -19,19 +19,21 @@
 package org.comixedproject.rest.collections;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import org.apache.commons.lang.math.RandomUtils;
 import org.comixedproject.model.collections.CollectionEntry;
 import org.comixedproject.model.comicbooks.ComicTagType;
-import org.comixedproject.model.net.collections.LoadComicsForCollectionRequest;
-import org.comixedproject.model.net.collections.LoadComicsForCollectionResponse;
+import org.comixedproject.model.net.collections.LoadCollectionEntriesRequest;
+import org.comixedproject.model.net.collections.LoadCollectionEntriesResponse;
 import org.comixedproject.service.comicbooks.ComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -51,23 +53,15 @@ class TagControllerTest {
 
   @Test
   void localCollection() {
-    Mockito.when(
-            comicService.loadCollectionEntries(
-                Mockito.any(ComicTagType.class),
-                Mockito.anyString(),
-                Mockito.anyInt(),
-                Mockito.anyInt(),
-                Mockito.anyString(),
-                Mockito.anyString()))
+    when(comicService.loadCollectionEntries(
+            any(ComicTagType.class), anyString(), anyInt(), anyInt(), anyString(), anyString()))
         .thenReturn(collectionEntryList);
-    Mockito.when(
-            comicService.loadCollectionTotalEntries(
-                Mockito.any(ComicTagType.class), Mockito.anyString()))
+    when(comicService.loadCollectionTotalEntries(any(ComicTagType.class), anyString()))
         .thenReturn(TEST_COMIC_COUNT);
 
-    final LoadComicsForCollectionResponse result =
+    final LoadCollectionEntriesResponse result =
         controller.loadCollectionList(
-            new LoadComicsForCollectionRequest(
+            new LoadCollectionEntriesRequest(
                 TEST_FILTER_TEXT,
                 TEST_PAGE_SIZE,
                 TEST_PAGE_INDEX,
@@ -77,9 +71,9 @@ class TagControllerTest {
 
     assertNotNull(result);
     assertSame(collectionEntryList, result.getEntries());
-    assertEquals(TEST_COMIC_COUNT, result.getTotalEntries());
+    assertEquals(TEST_COMIC_COUNT, result.getTotal());
 
-    Mockito.verify(comicService, Mockito.times(1))
+    verify(comicService)
         .loadCollectionEntries(
             TEST_TAG_TYPE,
             TEST_FILTER_TEXT,
@@ -87,7 +81,6 @@ class TagControllerTest {
             TEST_PAGE_INDEX,
             TEST_SORT_BY,
             TEST_SORT_DIRECTION);
-    Mockito.verify(comicService, Mockito.times(1))
-        .loadCollectionTotalEntries(TEST_TAG_TYPE, TEST_FILTER_TEXT);
+    verify(comicService).loadCollectionTotalEntries(TEST_TAG_TYPE, TEST_FILTER_TEXT);
   }
 }

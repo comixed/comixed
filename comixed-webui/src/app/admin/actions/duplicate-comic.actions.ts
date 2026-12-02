@@ -34,7 +34,7 @@ export const DuplicateComicActions = createActionGroup({
       sortDirection: string;
     }>(),
     LoadSuccess: props<{
-      entries: Comic[];
+      comics: Comic[];
       coverMonths: number[];
       coverYears: number[];
       total: number;

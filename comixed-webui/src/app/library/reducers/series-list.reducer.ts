@@ -43,7 +43,7 @@ export const seriesListReducer = createReducer(
   initialSeriesListState,
   on(SeriesListActions.load, state => ({ ...state, busy: true })),
   on(SeriesListActions.loadSuccess, (state, action) => {
-    return seriesListAdapter.setAll(action.entries, {
+    return seriesListAdapter.setAll(action.series, {
       ...state,
       busy: false,
       total: action.total

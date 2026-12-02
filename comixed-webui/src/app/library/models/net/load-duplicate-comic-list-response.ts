@@ -20,5 +20,5 @@ import { DuplicateComic } from '@app/library/models/duplicate-comic';
 
 export interface LoadDuplicateComicListResponse {
   comics: DuplicateComic[];
-  totalCount: number;
+  total: number;
 }

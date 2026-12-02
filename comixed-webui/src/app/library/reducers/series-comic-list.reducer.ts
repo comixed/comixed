@@ -30,7 +30,7 @@ export interface SeriesComicListState extends EntityState<Issue> {
 export const seriesComicListAdapter: EntityAdapter<Issue> =
   createEntityAdapter<Issue>({
     selectId: issue =>
-      `${issue.publisher}:${issue.series}:${issue.volume}:${issue.issueNumber}`
+      `${issue.comicId}:${issue.publisher}:${issue.series}:${issue.volume}:${issue.issueNumber}`
   });
 
 export const initialSeriesComicListState: SeriesComicListState =
@@ -42,7 +42,7 @@ export const seriesComicListReducer = createReducer(
   initialSeriesComicListState,
   on(SeriesComicListActions.load, state => ({ ...state, busy: true })),
   on(SeriesComicListActions.loadSuccess, (state, action) => {
-    return seriesComicListAdapter.setAll(action.entries, {
+    return seriesComicListAdapter.setAll(action.issues, {
       ...state,
       busy: false
     });

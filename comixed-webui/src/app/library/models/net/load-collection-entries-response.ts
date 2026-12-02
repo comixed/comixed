@@ -20,5 +20,5 @@ import { CollectionEntry } from '@app/library/models/collection-entry';
 
 export interface LoadCollectionEntriesResponse {
   entries: CollectionEntry[];
-  totalEntries: number;
+  total: number;
 }

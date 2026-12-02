@@ -33,13 +33,13 @@ import org.comixedproject.model.comicbooks.Comic;
 @NoArgsConstructor
 @AllArgsConstructor
 public class LoadDuplicateComicsListRequest {
-  @JsonProperty("pageSize")
+  @JsonProperty("size")
   @Getter
-  private int pageSize;
+  private int size;
 
-  @JsonProperty("pageIndex")
+  @JsonProperty("index")
   @Getter
-  private int pageIndex;
+  private int index;
 
   @JsonProperty("sortBy")
   @Getter
@@ -48,20 +48,4 @@ public class LoadDuplicateComicsListRequest {
   @JsonProperty("sortDirection")
   @Getter
   private String sortDirection;
-
-  @Override
-  public String toString() {
-    return "LoadDuplicateComicsListRequest{"
-        + "pageSize="
-        + pageSize
-        + ", pageIndex="
-        + pageIndex
-        + ", sortBy='"
-        + sortBy
-        + '\''
-        + ", sortDirection='"
-        + sortDirection
-        + '\''
-        + '}';
-  }
 }

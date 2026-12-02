@@ -77,8 +77,8 @@ export class CollectionService {
     return this.http.post<LoadPublisherSeriesListResponse>(
       interpolate(LOAD_PUBLISHER_SERIES_LIST_URL, { publisherName: args.name }),
       {
-        pageIndex: args.index,
-        pageSize: args.size,
+        index: args.index,
+        size: args.size,
         sortBy: args.sortBy,
         sortDirection: args.sortDirection
       } as LoadPublisherSeriesListRequest
@@ -97,8 +97,8 @@ export class CollectionService {
       interpolate(LOAD_SERIES_LIST_URL),
       {
         searchText: args.searchText,
-        pageIndex: args.index,
-        pageSize: args.size,
+        index: args.index,
+        size: args.size,
         sortBy: args.sortBy,
         sortDirection: args.sortDirection
       } as LoadSeriesListRequest
@@ -131,8 +131,8 @@ export class CollectionService {
       interpolate(LOAD_COLLECTION_ENTRIES_URL, { tagType: args.tagType }),
       {
         searchText: args.searchText,
-        pageIndex: args.index,
-        pageSize: args.size,
+        index: args.index,
+        size: args.size,
         sortBy: args.sortBy,
         sortDirection: args.sortDirection
       } as LoadCollectionEntriesRequest

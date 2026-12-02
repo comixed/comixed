@@ -1,6 +1,6 @@
 /*
  * ComiXed - A digital comic book library management application.
- * Copyright (C) 2023, The ComiXed Project
+ * Copyright (C) 2025, The ComiXed Project
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses>
  */
 
-package org.comixedproject.model.net.collections;
+package org.comixedproject.model.net.library;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -24,25 +24,20 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * <code>LoadComicsForCollectionRequest</code> represents the request body when loading collection
- * entries.
+ * <code>LoadCollectionEntriesRequest</code> represents a request to load comics for collection.
  *
  * @author Darryl L. Pierce
  */
 @NoArgsConstructor
 @AllArgsConstructor
-public class LoadComicsForCollectionRequest {
-  @JsonProperty("searchText")
+public class LoadComicsByTagTypeAndValueRequest {
+  @JsonProperty("size")
   @Getter
-  String searchText;
+  private int size;
 
-  @JsonProperty("pageSize")
+  @JsonProperty("index")
   @Getter
-  int pageSize;
-
-  @JsonProperty("pageIndex")
-  @Getter
-  int pageIndex;
+  private int index;
 
   @JsonProperty("sortBy")
   @Getter

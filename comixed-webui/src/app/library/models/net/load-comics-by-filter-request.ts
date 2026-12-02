@@ -21,8 +21,8 @@ import { ArchiveType } from '@app/library/models/archive-type';
 import { ComicType } from '@app/library/models/comic-type';
 
 export interface LoadComicsByFilterRequest {
-  pageSize: number;
-  pageIndex: number;
+  index: number;
+  size: number;
   coverYear: number | null;
   coverMonth: number | null;
   archiveType: ArchiveType | null;

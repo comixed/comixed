@@ -69,8 +69,8 @@ describe('PublisherSeriesListEffects', () => {
   describe('loading', () => {
     it('should dispatch an action on success', async () => {
       const serviceResponse = {
-        entries: TEST_SERIES_LIST,
-        totalSeries: TEST_TOTAL
+        series: TEST_SERIES_LIST,
+        total: TEST_TOTAL
       } as LoadPublisherSeriesListResponse;
       const action = PublisherSeriesListActions.load({
         name: TEST_PUBLISHER_NAME,
@@ -80,7 +80,7 @@ describe('PublisherSeriesListEffects', () => {
         sortDirection: TEST_SORT_DIRECTION
       });
       const outcome = PublisherSeriesListActions.loadSuccess({
-        entries: TEST_SERIES_LIST,
+        series: TEST_SERIES_LIST,
         total: TEST_TOTAL
       });
 

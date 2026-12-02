@@ -40,8 +40,8 @@ export class PublisherComicListEffects {
       switchMap(action =>
         this.libraryService
           .loadComicListByFilter({
-            pageIndex: action.index,
-            pageSize: action.size,
+            index: action.index,
+            size: action.size,
             coverYear: null,
             coverMonth: null,
             archiveType: null,
@@ -62,11 +62,11 @@ export class PublisherComicListEffects {
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
               PublisherComicListActions.loadSuccess({
-                entries: response.comics,
+                comics: response.comics,
                 coverMonthList: response.coverMonths,
                 coverYearList: response.coverYears,
-                total: response.totalCount,
-                filteredTotal: response.filteredCount
+                total: response.total,
+                filteredTotal: response.filterTotal
               })
             ),
             catchError(error => {

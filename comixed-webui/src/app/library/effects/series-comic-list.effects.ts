@@ -47,7 +47,7 @@ export class SeriesComicListEffects {
           .pipe(
             tap(response => this.logger.debug('Response received:', response)),
             map(response =>
-              SeriesComicListActions.loadSuccess({ entries: response })
+              SeriesComicListActions.loadSuccess({ issues: response })
             ),
             catchError(error => {
               this.logger.error('Service failure:', error);

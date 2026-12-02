@@ -51,7 +51,7 @@ export class TagListEffects {
             map(response =>
               TagListActions.loadSuccess({
                 entries: response.entries,
-                total: response.totalEntries
+                total: response.total
               })
             ),
             catchError(error => {

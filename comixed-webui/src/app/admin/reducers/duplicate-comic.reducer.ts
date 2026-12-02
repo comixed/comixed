@@ -47,7 +47,7 @@ export const duplicateComicReducer = createReducer(
   initialDuplicateComicState,
   on(DuplicateComicActions.load, state => ({ ...state, busy: true })),
   on(DuplicateComicActions.loadSuccess, (state, action) => {
-    return duplicateComicAdapter.setAll(action.entries, {
+    return duplicateComicAdapter.setAll(action.comics, {
       ...state,
       busy: false,
       coverMonths: action.coverMonths,

@@ -17,8 +17,8 @@
  */
 
 export interface LoadComicsByTagTypeAndValueRequest {
-  pageSize: number;
-  pageIndex: number;
+  size: number;
+  index: number;
   sortBy: string;
   sortDirection: string;
 }
