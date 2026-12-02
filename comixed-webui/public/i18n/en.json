@@ -766,9 +766,6 @@
     },
     "trail-title": "{tagType, select, CHARACTER{Characters} TEAM{Teams} LOCATION{Locations} STORY{Storys} other{Unknown}}"
   },
-  "tooltip": {
-    "view-details": "View details for {name}..."
-  },
   "topbar": {
     "menu": {
       "admin": {
@@ -842,7 +839,8 @@
       "confirmation-title": "Start Multi-Comic Scraping"
     },
     "tooltip": {
-      "logout-button": "Log out of the server..."
+      "logout-button": "Log out of the server...",
+      "toggle-dark-mode": "Toggle dark mode..."
     }
   },
   "user-effects": {

@@ -16,7 +16,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses>
  */
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { WebSocketService } from '@app/messaging/services/web-socket-service';
 import { Router, RouterOutlet } from '@angular/router';
@@ -28,12 +28,17 @@ import {
 } from '@app/account/selectors/existing-admin-account.selectors';
 import { ExistingAdminAccountActions } from '@app/account/actions/existing-admin-account.actions';
 import { UserActions } from '@app/account/actions/user.actions';
-import { selectUserAuthenticated } from '@app/account/selectors/user.selectors';
+import {
+  selectUserAuthenticated,
+  selectUserState
+} from '@app/account/selectors/user.selectors';
 import { Toast } from '@openng/optimus-ui/toast';
 import { RemoteLibraryActions } from '@app/library/actions/remote-library.actions';
 import { ConfirmDialog } from '@openng/optimus-ui/confirmdialog';
 import { SelectedComicListActions } from '@app/library/actions/selected-comic-list.actions';
 import { Footer } from '@app/layout/components/footer/footer';
+import { getUserPreference } from '@app/account/account-functions';
+import { DARK_MODE_PREFERENCE } from '@app/account/account-constants';
 
 @Component({
   imports: [Topbar, RouterOutlet, Toast, ConfirmDialog, Footer],
@@ -46,6 +51,7 @@ export class App {
   readonly store = inject(Store);
   readonly router = inject(Router);
   readonly webSocketService = inject(WebSocketService);
+  readonly useDarkMode = signal(false);
 
   constructor() {
     this.store.select(selectExistingAdminAccountChecked).subscribe({
@@ -64,6 +70,20 @@ export class App {
         } else {
           this.logger.trace('Loading current user');
           this.store.dispatch(UserActions.load());
+        }
+      }
+    });
+    this.store.select(selectUserState).subscribe({
+      next: state => {
+        if (state?.user !== null) {
+          this.useDarkMode.set(
+            getUserPreference(state.user, DARK_MODE_PREFERENCE, `${false}`) ===
+              `${true}`
+          );
+          document.documentElement.classList.toggle(
+            'cx-dark-mode',
+            this.useDarkMode()
+          );
         }
       }
     });

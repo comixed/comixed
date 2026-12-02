@@ -39,9 +39,9 @@ import { Store } from '@ngrx/store';
 import { selectMessagingStarted } from '@app/messaging/selectors/messaging.selectors';
 import { UserActions } from '@app/account/actions/user.actions';
 import { SaveUserPreferenceRequest } from '@app/account/models/net/save-user-preference-request';
-import selectUserState from '@app/account/selectors/user.selectors';
 import { SelectedComicListActions } from '@app/library/actions/selected-comic-list.actions';
 import { ReadComicListActions } from '@app/account/actions/read-comic-list.actions';
+import { selectUserState } from '@app/account/selectors/user.selectors';
 
 @Service()
 export class AccountService {

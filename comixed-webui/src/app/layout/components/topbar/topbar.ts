@@ -16,7 +16,7 @@
  * along with this program. If not, see <http://www.gnu.org/licenses>
  */
 
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, Input, signal } from '@angular/core';
 import { LoggerService } from '@angular-ru/cdk/logger';
 import { Button } from '@openng/optimus-ui/button';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -39,6 +39,8 @@ import { LibraryOrganizationActions } from '@app/library/actions/library-organiz
 import { ComicRemovalActions } from '@app/library/actions/comic-removal.actions';
 import { RescanComicsActions } from '@app/library/actions/rescan-comics.actions';
 import { MultiComicScrapingActions } from '@app/metadata/actions/multi-comic-scraping.actions';
+import { UserActions } from '@app/account/actions/user.actions';
+import { DARK_MODE_PREFERENCE } from '@app/account/account-constants';
 
 @Component({
   imports: [Button, TranslatePipe, Tooltip, Menubar],
@@ -53,6 +55,7 @@ export class Topbar {
   readonly store = inject(Store);
   readonly menuitems = signal<MenuItem[]>([]);
   readonly isAuthenticated = signal(false);
+  readonly darkMode = signal(false);
   private isAdmin = false;
   private selectedCount = 0;
 
@@ -88,6 +91,19 @@ export class Topbar {
       next: () => this.doLoadTranslations()
     });
     this.doLoadTranslations();
+  }
+
+  @Input() set useDarkMode(darkMode: boolean) {
+    this.darkMode.set(darkMode);
+  }
+
+  onToggleDarkModel(): void {
+    this.store.dispatch(
+      UserActions.savePreference({
+        name: DARK_MODE_PREFERENCE,
+        value: `${this.darkMode() === false}`
+      })
+    );
   }
 
   private doLoadTranslations() {

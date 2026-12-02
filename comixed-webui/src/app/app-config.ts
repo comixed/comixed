@@ -79,7 +79,9 @@ export const appConfig: ApplicationConfig = {
         throwOnError: true
       }
     },
-    provideOptimus({ theme: { preset: Aura } }),
+    provideOptimus({
+      theme: { preset: Aura, options: { darkModeSelector: '.cx-dark-mode' } }
+    }),
     ConfirmationService,
     DialogService,
     MessageService,

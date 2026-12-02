@@ -71,8 +71,9 @@ import {
   MAXIMUM_SCRAPING_RESULTS_PREFERENCE,
   SKIP_CACHE_PREFERENCE
 } from '@app/account/account-constants';
-import selectUserState from '@app/account/selectors/user.selectors';
 import { getUserPreference } from '@app/account/account-functions';
+import { UserState } from '@app/account/reducers/user.reducer';
+import { selectUserState } from '@app/account/selectors/user.selectors';
 
 @Component({
   imports: [
@@ -159,10 +160,11 @@ export class ComicMetadataDetail implements OnInit {
     });
     this.logger.debug('Subscribing to user updates');
     this.store
-      .select(selectUserState)
+      .select<UserState>(selectUserState)
       .pipe(takeUntilDestroyed())
       .subscribe({
         next: state => {
+          console.log('*** state:', state);
           if (state.user !== null) {
             this.scrapingForm.controls['maximumRecords'].setValue(
               parseInt(

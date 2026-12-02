@@ -5,6 +5,14 @@
 
       @if (isAuthenticated()) {
         <p-button
+          id="dark-mode-toggle-button"
+          severity="primary"
+          [icon]="this.darkMode() ? 'pi pi-moon' : 'pi pi-sun'"
+          [pTooltip]="'topbar.tooltip.toggle-dark-mode' | translate"
+          tooltipPosition="left"
+          (onClick)="onToggleDarkModel()"
+        />
+        <p-button
           id="logout-button"
           [pTooltip]="'topbar.tooltip.logout-button' | translate"
           icon="pi pi-sign-out"

@@ -25,7 +25,11 @@ import {
   SINGLE_COMIC_SCRAPING_FEATURE_KEY,
   singleComicScrapingAdapter
 } from '@app/metadata/reducers/single-comic-scraping.reducer';
-import { METADATA_SOURCE_1, SCRAPING_VOLUME_1, SCRAPING_VOLUME_2 } from '@app/metadata/metadata-fixtures';
+import {
+  METADATA_SOURCE_1,
+  SCRAPING_VOLUME_1,
+  SCRAPING_VOLUME_2
+} from '@app/metadata/metadata-fixtures';
 import { provideTranslateService } from '@ngx-translate/core';
 import {
   initialMetadataSourceListState,
@@ -42,7 +46,10 @@ import {
 } from '@app/metadata/reducers/scrape-filename.reducer';
 import { By } from '@angular/platform-browser';
 import { ScrapingVolumeTable } from '@app/library/components/scraping-volume-table/scraping-volume-table';
-import { initialUserState, USER_FEATURE_KEY } from '@app/account/reducers/user.reducer';
+import {
+  initialUserState,
+  USER_FEATURE_KEY
+} from '@app/account/reducers/user.reducer';
 import { USER_ADMIN } from '@app/account/account-fixtures';
 
 describe('ComicMetadataDetail', () => {

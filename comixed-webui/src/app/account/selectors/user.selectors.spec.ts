@@ -17,12 +17,13 @@
  */
 
 import { beforeEach } from 'vitest';
-import selectUserState, {
+import {
   selectUserAuthenticated,
   selectUserIsAdmin,
   selectUserIsReader,
   selectUserLoading,
-  selectUserReadComicIds
+  selectUserReadComicIds,
+  selectUserState
 } from '@app/account/selectors/user.selectors';
 import { USER_READER } from '@app/account/account-fixtures';
 import {
@@ -31,9 +32,9 @@ import {
 } from '@app/account/account-constants';
 import { RoleCheck } from '@app/account/guards/role-check';
 import {
+  initialUserState,
   USER_FEATURE_KEY,
-  UserState,
-  initialUserState
+  UserState
 } from '@app/account/reducers/user.reducer';
 
 describe('User Selectors', () => {
