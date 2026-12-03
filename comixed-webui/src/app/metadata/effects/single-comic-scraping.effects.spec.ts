@@ -45,6 +45,7 @@ import {
 describe('SingleComicScrapingEffects', () => {
   const TEST_PUBLISHER = 'The Publisher';
   const TEST_SERIES = 'The Series';
+  const TEST_VOLUME = '2026';
   const TEST_MATCH_PUBLISHER = Math.random() > 0.5;
   const TEST_SKIP_CACHE = Math.random() > 0.5;
   const TEST_MAX_RECORDS = 0;
@@ -91,6 +92,7 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         publisher: TEST_PUBLISHER,
         series: TEST_SERIES,
+        volume: TEST_VOLUME,
         matchPublisher: TEST_MATCH_PUBLISHER,
         maximumRecords: TEST_MAX_RECORDS,
         skipCache: TEST_SKIP_CACHE
@@ -128,6 +130,7 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         publisher: TEST_PUBLISHER,
         series: TEST_SERIES,
+        volume: TEST_VOLUME,
         matchPublisher: TEST_MATCH_PUBLISHER,
         maximumRecords: TEST_MAX_RECORDS,
         skipCache: TEST_SKIP_CACHE
@@ -152,6 +155,7 @@ describe('SingleComicScrapingEffects', () => {
         metadataSource: TEST_METADATA_SOURCE,
         publisher: TEST_PUBLISHER,
         series: TEST_SERIES,
+        volume: TEST_VOLUME,
         matchPublisher: TEST_MATCH_PUBLISHER,
         maximumRecords: TEST_MAX_RECORDS,
         skipCache: TEST_SKIP_CACHE

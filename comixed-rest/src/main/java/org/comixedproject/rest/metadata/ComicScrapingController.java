@@ -123,24 +123,26 @@ public class ComicScrapingController {
   @Timed(value = "comixed.metadata.load-volumes")
   public List<VolumeMetadata> loadScrapingVolumes(
       @PathVariable("sourceId") final Long sourceId,
-      @RequestBody() final LoadVolumeMetadataRequest request)
+      @RequestBody() final LoadScrapingVolumeRequest request)
       throws MetadataException {
-    String series = request.getSeries();
+    final String series = request.getSeries();
+    final String volume = request.getVolume();
     final int maxRecords = request.getMaxRecords();
     final String publisher = request.getPublisher().strip();
     boolean skipCache = request.isSkipCache();
     boolean matchPublisher = request.isMatchPublisher();
 
     log.info(
-        "Getting scraping volumes: sourceId={} publisher={} series={} maxRecords={} skipCache={} matchPublisher={}",
+        "Getting scraping volumes: sourceId={} publisher={} series={} volume={} issue number={} maxRecords={} skipCache={} matchPublisher={}",
         sourceId,
         series,
+        volume,
         maxRecords,
         skipCache,
         matchPublisher);
 
     return this.metadataService.getVolumes(
-        sourceId, publisher, series, maxRecords, skipCache, matchPublisher);
+        sourceId, publisher, series, volume, maxRecords, skipCache, matchPublisher);
   }
 
   /**

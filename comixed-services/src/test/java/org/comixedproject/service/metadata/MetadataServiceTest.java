@@ -18,12 +18,7 @@
 
 package org.comixedproject.service.metadata;
 
-import static junit.framework.TestCase.assertEquals;
-import static junit.framework.TestCase.assertFalse;
-import static junit.framework.TestCase.assertNotNull;
-import static junit.framework.TestCase.assertNull;
-import static junit.framework.TestCase.assertSame;
-import static junit.framework.TestCase.assertTrue;
+import static junit.framework.TestCase.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -105,6 +100,7 @@ class MetadataServiceTest {
   @Mock private IssueService issueService;
   @Mock private ScrapedStoryService scrapedStoryService;
   @Mock private MetadataAdaptor metadataAdaptor;
+  @Mock private MatchabilityAdaptor matchabilityAdaptor;
   @Mock private ProcessComicDescriptionAction processComicDescriptionAction;
   @Mock private ObjectMapper objectMapper;
   @Mock private VolumeMetadata volumeMetadata;
@@ -224,6 +220,7 @@ class MetadataServiceTest {
                 TEST_METADATA_SOURCE_ID,
                 TEST_PUBLISHER,
                 TEST_SERIES_NAME,
+                TEST_VOLUME,
                 TEST_MAX_RECORDS,
                 true,
                 true));
@@ -240,6 +237,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             true,
             true);
@@ -251,6 +249,7 @@ class MetadataServiceTest {
     verify(metadataAdaptor).getVolumes(TEST_SERIES_NAME, TEST_MAX_RECORDS, metadataSource);
     verify(metadataCacheService, never()).getFromCache(anyString(), anyString());
     verify(metadataCacheService, never()).saveToCache(anyString(), anyString(), anyList());
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -270,6 +269,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             true,
             false);
@@ -290,6 +290,7 @@ class MetadataServiceTest {
     verify(objectMapper, times(fetchedVolumeList.size())).writeValueAsString(volumeMetadata);
     verify(metadataCacheService)
         .saveToCache(TEST_CACHE_SOURCE, TEST_VOLUME_KEY, cacheEntryList.getValue());
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -311,6 +312,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             true,
             true);
@@ -330,6 +332,7 @@ class MetadataServiceTest {
     verify(objectMapper, times(fetchedVolumeList.size())).writeValueAsString(volumeMetadata);
     verify(metadataCacheService)
         .saveToCache(TEST_CACHE_SOURCE, TEST_VOLUME_KEY, cacheEntryList.getValue());
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -351,6 +354,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             true,
             true);
@@ -371,6 +375,7 @@ class MetadataServiceTest {
     verify(objectMapper, times(fetchedVolumeList.size())).writeValueAsString(volumeMetadata);
     verify(metadataCacheService)
         .saveToCache(TEST_CACHE_SOURCE, TEST_VOLUME_KEY, cacheEntryList.getValue());
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -391,6 +396,7 @@ class MetadataServiceTest {
                 TEST_METADATA_SOURCE_ID,
                 TEST_PUBLISHER,
                 TEST_SERIES_NAME,
+                TEST_VOLUME,
                 TEST_MAX_RECORDS,
                 true,
                 true));
@@ -415,6 +421,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             false,
             false);
@@ -434,6 +441,7 @@ class MetadataServiceTest {
     verify(objectMapper, times(fetchedVolumeList.size())).writeValueAsString(volumeMetadata);
     verify(metadataCacheService)
         .saveToCache(TEST_CACHE_SOURCE, TEST_VOLUME_KEY, cacheEntryList.getValue());
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -450,6 +458,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             false,
             true);
@@ -463,6 +472,7 @@ class MetadataServiceTest {
     verify(metadataAdaptor).getVolumes(anyString(), anyInt(), any(MetadataSource.class));
     verify(objectMapper, never()).writeValueAsString(volumeMetadata);
     verify(metadataCacheService, never()).saveToCache(anyString(), anyString(), anyList());
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -479,6 +489,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             false,
             false);
@@ -496,6 +507,7 @@ class MetadataServiceTest {
     verify(metadataAdaptor, never()).getVolumes(anyString(), anyInt(), any(MetadataSource.class));
     verify(metadataCacheService, never()).saveToCache(anyString(), anyString(), anyList());
     verify(objectMapper, never()).writeValueAsString(volumeMetadata);
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -513,6 +525,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             false,
             true);
@@ -527,6 +540,7 @@ class MetadataServiceTest {
     verify(metadataAdaptor, never()).getVolumes(anyString(), anyInt(), any(MetadataSource.class));
     verify(metadataCacheService, never()).saveToCache(anyString(), anyString(), anyList());
     verify(objectMapper, never()).writeValueAsString(volumeMetadata);
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test
@@ -544,6 +558,7 @@ class MetadataServiceTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             false,
             true);
@@ -559,6 +574,7 @@ class MetadataServiceTest {
     verify(metadataAdaptor, never()).getVolumes(anyString(), anyInt(), any(MetadataSource.class));
     verify(metadataCacheService, never()).saveToCache(anyString(), anyString(), anyList());
     verify(objectMapper, never()).writeValueAsString(volumeMetadata);
+    verify(matchabilityAdaptor).execute(result, TEST_PUBLISHER, TEST_SERIES_NAME, TEST_VOLUME);
   }
 
   @Test

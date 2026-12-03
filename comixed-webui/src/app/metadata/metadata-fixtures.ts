@@ -47,7 +47,8 @@ export const SCRAPING_VOLUME_1: ScrapingVolume = {
   startYear: '2026',
   issueCount: 73,
   imageUrl: 'http://localhost/scraping-volume-1',
-  metadataSource: METADATA_SOURCE_1
+  metadataSource: METADATA_SOURCE_1,
+  matchability: 0
 };
 
 export const SCRAPING_VOLUME_2: ScrapingVolume = {
@@ -57,7 +58,8 @@ export const SCRAPING_VOLUME_2: ScrapingVolume = {
   startYear: '2026',
   issueCount: 37,
   imageUrl: 'http://localhost/scraping-volume-2',
-  metadataSource: METADATA_SOURCE_2
+  metadataSource: METADATA_SOURCE_2,
+  matchability: 0
 };
 
 export const SCRAPING_ISSUE_1: ScrapingIssue = {

@@ -57,6 +57,7 @@ export class ComicScrapingService {
     metadataSource: MetadataSource;
     publisher: string;
     series: string;
+    volume: string;
     maxRecords: number;
     skipCache: boolean;
     matchPublisher: boolean;
@@ -69,6 +70,7 @@ export class ComicScrapingService {
       {
         publisher: args.publisher,
         series: args.series,
+        volume: args.volume,
         matchPublisher: args.matchPublisher,
         maxRecords: args.maxRecords,
         skipCache: args.skipCache

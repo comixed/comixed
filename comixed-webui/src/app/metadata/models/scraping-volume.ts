@@ -26,4 +26,5 @@ export interface ScrapingVolume {
   startYear: string;
   publisher: string;
   metadataSource: MetadataSource;
+  matchability: number;
 }

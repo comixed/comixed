@@ -49,6 +49,7 @@ export class SingleComicScrapingEffects {
             metadataSource: action.metadataSource,
             publisher: action.publisher,
             series: action.series,
+            volume: action.volume,
             matchPublisher: action.matchPublisher,
             maxRecords: action.maximumRecords,
             skipCache: action.skipCache

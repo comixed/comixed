@@ -24,14 +24,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 /**
- * <code>LoadVolumeMetadataRequest</code> represents the payload for requesting the volume metadata
+ * <code>LoadScrapingVolumeRequest</code> represents the payload for requesting the volume metadata
  * for a given series.
  *
  * @author Darryl L. Pierce
  */
 @AllArgsConstructor
 @NoArgsConstructor
-public class LoadVolumeMetadataRequest {
+public class LoadScrapingVolumeRequest {
   @JsonProperty("publisher")
   @Getter
   private String publisher;
@@ -39,6 +39,10 @@ public class LoadVolumeMetadataRequest {
   @JsonProperty("series")
   @Getter
   private String series;
+
+  @JsonProperty("volume")
+  @Getter
+  private String volume;
 
   @JsonProperty("maxRecords")
   @Getter
