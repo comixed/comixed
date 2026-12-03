@@ -104,6 +104,7 @@ describe('ComicScrapingService', () => {
         metadataSource: TEST_METADATA_SOURCE,
         publisher: TEST_PUBLISHER,
         series: TEST_SERIES,
+        volume: TEST_VOLUME,
         matchPublisher: TEST_MATCH_PUBLISHER,
         skipCache: TEST_SKIP_CACHE,
         maxRecords: TEST_MAX_RECORDS
@@ -121,6 +122,7 @@ describe('ComicScrapingService', () => {
     expect(req.request.body).toStrictEqual({
       publisher: TEST_PUBLISHER,
       series: TEST_SERIES,
+      volume: TEST_VOLUME,
       matchPublisher: TEST_MATCH_PUBLISHER,
       skipCache: TEST_SKIP_CACHE,
       maxRecords: TEST_MAX_RECORDS

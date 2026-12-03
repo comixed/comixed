@@ -19,6 +19,7 @@
 export interface LoadScrapingVolumesRequest {
   publisher: string;
   series: string;
+  volume: string;
   maxRecords: number;
   skipCache: boolean;
   matchPublisher: boolean;

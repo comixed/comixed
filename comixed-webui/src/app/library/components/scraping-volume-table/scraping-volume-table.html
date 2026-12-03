@@ -18,6 +18,8 @@
       paginatorPosition="both"
       stripedRows
       selectionMode="single"
+      sortField="matchability"
+      [sortOrder]="-1"
       [first]="scrapingVolumesFirst()"
       [rows]="scrapingVolumesRows()"
       [totalRecords]="scrapingVolumes().length"
@@ -48,6 +50,10 @@
 
       <ng-template #header>
         <tr>
+          <th pSortableColumn="matchability">
+            {{ "scraping-volume-table.label.matchability" | translate }}
+            <p-sortIcon field="matchability" />
+          </th>
           <th pSortableColumn="publisher">
             {{ "scraping-volume-table.label.publisher" | translate }}
             <p-sortIcon field="publisher" />
@@ -69,6 +75,7 @@
 
       <ng-template #body let-volume>
         <tr [id]="`scraping-volume-${volume.id}`" [pSelectableRow]="volume">
+          <td><i [class]="getIconForMatchability(volume.matchability)"></i></td>
           <td>{{ volume.publisher }}</td>
           <td>{{ volume.name }}</td>
           <td>{{ volume.startYear }}</td>

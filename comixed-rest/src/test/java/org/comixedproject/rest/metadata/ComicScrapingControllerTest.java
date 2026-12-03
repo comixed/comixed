@@ -125,7 +125,7 @@ class ComicScrapingControllerTest {
   @Test
   void loadScrapingVolumes_adaptorRaisesException() throws MetadataException {
     when(metadataService.getVolumes(
-            anyLong(), anyString(), anyString(), anyInt(), anyBoolean(), anyBoolean()))
+            anyLong(), anyString(), anyString(), anyString(), anyInt(), anyBoolean(), anyBoolean()))
         .thenThrow(MetadataException.class);
 
     assertThrows(
@@ -133,9 +133,10 @@ class ComicScrapingControllerTest {
         () ->
             controller.loadScrapingVolumes(
                 TEST_METADATA_SOURCE_ID,
-                new LoadVolumeMetadataRequest(
+                new LoadScrapingVolumeRequest(
                     TEST_PUBLISHER,
                     TEST_SERIES_NAME,
+                    TEST_VOLUME,
                     TEST_MAX_RECORDS,
                     false,
                     TEST_MATCH_PUBLISHER)));
@@ -144,14 +145,19 @@ class ComicScrapingControllerTest {
   @Test
   void loadScrapingVolumes() throws MetadataException {
     when(metadataService.getVolumes(
-            anyLong(), anyString(), anyString(), anyInt(), anyBoolean(), anyBoolean()))
+            anyLong(), anyString(), anyString(), anyString(), anyInt(), anyBoolean(), anyBoolean()))
         .thenReturn(comicVolumeList);
 
     final List<VolumeMetadata> response =
         controller.loadScrapingVolumes(
             TEST_METADATA_SOURCE_ID,
-            new LoadVolumeMetadataRequest(
-                TEST_PUBLISHER, TEST_SERIES_NAME, TEST_MAX_RECORDS, false, TEST_MATCH_PUBLISHER));
+            new LoadScrapingVolumeRequest(
+                TEST_PUBLISHER,
+                TEST_SERIES_NAME,
+                TEST_VOLUME,
+                TEST_MAX_RECORDS,
+                false,
+                TEST_MATCH_PUBLISHER));
 
     assertNotNull(response);
     assertSame(comicVolumeList, response);
@@ -161,6 +167,7 @@ class ComicScrapingControllerTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             false,
             TEST_MATCH_PUBLISHER);
@@ -169,14 +176,19 @@ class ComicScrapingControllerTest {
   @Test
   void loadScrapingVolumes_skipCache() throws MetadataException {
     when(metadataService.getVolumes(
-            anyLong(), anyString(), anyString(), anyInt(), anyBoolean(), anyBoolean()))
+            anyLong(), anyString(), anyString(), anyString(), anyInt(), anyBoolean(), anyBoolean()))
         .thenReturn(comicVolumeList);
 
     final List<VolumeMetadata> response =
         controller.loadScrapingVolumes(
             TEST_METADATA_SOURCE_ID,
-            new LoadVolumeMetadataRequest(
-                TEST_PUBLISHER, TEST_SERIES_NAME, TEST_MAX_RECORDS, true, TEST_MATCH_PUBLISHER));
+            new LoadScrapingVolumeRequest(
+                TEST_PUBLISHER,
+                TEST_SERIES_NAME,
+                TEST_VOLUME,
+                TEST_MAX_RECORDS,
+                true,
+                TEST_MATCH_PUBLISHER));
 
     assertNotNull(response);
     assertSame(comicVolumeList, response);
@@ -186,6 +198,7 @@ class ComicScrapingControllerTest {
             TEST_METADATA_SOURCE_ID,
             TEST_PUBLISHER,
             TEST_SERIES_NAME,
+            TEST_VOLUME,
             TEST_MAX_RECORDS,
             true,
             TEST_MATCH_PUBLISHER);

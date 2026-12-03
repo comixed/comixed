@@ -30,6 +30,7 @@ export const SingleComicScrapingActions = createActionGroup({
       metadataSource: MetadataSource;
       publisher: string;
       series: string;
+      volume: string;
       maximumRecords: number;
       skipCache: boolean;
       matchPublisher: boolean;

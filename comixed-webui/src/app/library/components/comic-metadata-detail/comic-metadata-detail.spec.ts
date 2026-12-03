@@ -301,6 +301,7 @@ describe('ComicMetadataDetail', () => {
           metadataSource: TEST_METADATA_SOURCE,
           publisher: TEST_COMIC.publisher,
           series: TEST_COMIC.series,
+          volume: TEST_COMIC.volume,
           matchPublisher: false,
           maximumRecords: 0,
           skipCache: false

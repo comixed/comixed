@@ -653,6 +653,7 @@
   "scraping-volume-table": {
     "label": {
       "issue-count": "# of Issues",
+      "matchability": "Match?",
       "publisher": "Publisher",
       "series": "Series",
       "start-year": "Start Year"

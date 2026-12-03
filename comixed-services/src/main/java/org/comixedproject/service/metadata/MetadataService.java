@@ -35,7 +35,10 @@ import org.comixedproject.model.batch.ScrapeMetadataEvent;
 import org.comixedproject.model.collections.Issue;
 import org.comixedproject.model.collections.ScrapedStory;
 import org.comixedproject.model.collections.ScrapedStoryEntry;
-import org.comixedproject.model.comicbooks.*;
+import org.comixedproject.model.comicbooks.Comic;
+import org.comixedproject.model.comicbooks.ComicMetadataSource;
+import org.comixedproject.model.comicbooks.ComicTag;
+import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.metadata.MetadataSource;
 import org.comixedproject.model.net.metadata.ScrapeSeriesResponse;
 import org.comixedproject.service.admin.ConfigurationService;
@@ -76,6 +79,7 @@ public class MetadataService {
   @Autowired private ConfigurationService configurationService;
   @Autowired private ProcessComicDescriptionAction processComicDescriptionAction;
   @Autowired private ApplicationEventPublisher applicationEventPublisher;
+  @Autowired private MatchabilityAdaptor matchabilityAdaptor;
 
   /**
    * Retrieves a list of volumes for the given series, up to the max records specified.
@@ -86,6 +90,7 @@ public class MetadataService {
    * @param sourceId the metadata source id
    * @param publisher the publisher
    * @param series the series name
+   * @param volume the volume
    * @param maxRecords the maximum records
    * @param skipCache the skip cache flag
    * @param matchPublisher the match publisher flag
@@ -96,6 +101,7 @@ public class MetadataService {
       final Long sourceId,
       final String publisher,
       final String series,
+      final String volume,
       final Integer maxRecords,
       final boolean skipCache,
       final boolean matchPublisher)
@@ -124,9 +130,9 @@ public class MetadataService {
         result.addAll(fetched);
         log.debug("Encoding fetched entries");
         final List<String> cacheEntries = new ArrayList<>();
-        for (VolumeMetadata volume : fetched) {
+        for (VolumeMetadata volumeMetadata : fetched) {
           try {
-            cacheEntries.add(this.objectMapper.writeValueAsString(volume));
+            cacheEntries.add(this.objectMapper.writeValueAsString(volumeMetadata));
           } catch (JacksonException error) {
             throw new MetadataException("Failed to encoded scraping volume", error);
           }
@@ -145,6 +151,8 @@ public class MetadataService {
               .filter(entry -> entry.getPublisher().toUpperCase().contains(comparablePublisher))
               .collect(Collectors.toList());
     }
+
+    this.matchabilityAdaptor.execute(result, publisher, series, volume);
 
     return result;
   }

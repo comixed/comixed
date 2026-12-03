@@ -24,7 +24,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * <code>ComicVolume</code> represents a comic volume.
+ * <code>ComicVolume</code> represents a volume from a metadata source.
  *
  * @author Darryl L. Pierce
  */
@@ -59,4 +59,13 @@ public class VolumeMetadata {
   @Getter
   @Setter
   private String publisher;
+
+  @JsonProperty(value = "matchability")
+  @Getter
+  @Setter
+  private int matchability;
+
+  public void addToMatchability(final int value) {
+    this.matchability += value;
+  }
 }

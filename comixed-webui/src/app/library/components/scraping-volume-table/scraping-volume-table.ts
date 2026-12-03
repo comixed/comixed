@@ -98,6 +98,23 @@ export class ScrapingVolumeTable {
     }
   }
 
+  getIconForMatchability(matchability: number): string {
+    switch (matchability) {
+      case 1:
+      case 2:
+      case 3:
+        return 'pi pi-thumbs-down';
+      case 4:
+      case 5:
+      case 6:
+        return 'pi pi-thumbs-up';
+      case 7:
+        return 'pi pi-thumbs-up-fill';
+      default:
+        return 'pi pi-thumbs-down-fill';
+    }
+  }
+
   onResetVolumes(): void {
     this.store.dispatch(SingleComicScrapingActions.resetVolumes());
   }
