@@ -230,6 +230,30 @@ describe('MultiComicScrapingEffects', () => {
     });
   });
 
+  describe('setting the current comic', () => {
+    it('fires an action when the comic is not null', async () => {
+      const action = MultiComicScrapingActions.setCurrentComic({
+        entry: TEST_COMIC
+      });
+      const outcome = SingleComicScrapingActions.resetVolumes();
+
+      actions$ = of(action);
+      await expect(firstValueFrom(effects.setCurrentComic$)).resolves.toEqual(
+        outcome
+      );
+    });
+
+    it('fires an action when the comic is null', async () => {
+      const action = MultiComicScrapingActions.setCurrentComic({ entry: null });
+      const outcome = SingleComicScrapingActions.resetVolumes();
+
+      actions$ = of(action);
+      await expect(firstValueFrom(effects.setCurrentComic$)).resolves.toEqual(
+        outcome
+      );
+    });
+  });
+
   describe('removing a comic', () => {
     it('should fire an action on success', async () => {
       const serviceResponse = {
