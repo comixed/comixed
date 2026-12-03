@@ -134,8 +134,15 @@
               id="series-input"
               class="cx-width-100p"
               pInputText
+              required
               formControlName="series"
+              [invalid]="isInvalid('series')"
             />
+            @if (isInvalid("series")) {
+              <p-message severity="error" size="small" variant="simple">
+                {{ "app.text.field-is-required" | translate }}
+              </p-message>
+            }
           </p-ifta-label>
         </div>
 
@@ -162,8 +169,15 @@
               id="series-input"
               class="cx-width-100p"
               pInputText
+              required
               formControlName="issueNumber"
+              [invalid]="isInvalid('series')"
             />
+            @if (isInvalid("issueNumber")) {
+              <p-message severity="error" size="small" variant="simple">
+                {{ "app.text.field-is-required" | translate }}
+              </p-message>
+            }
           </p-ifta-label>
         </div>
       </div>

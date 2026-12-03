@@ -13,6 +13,7 @@
     },
     "page-title": "ComiXed: {title}",
     "text": {
+      "field-is-required": "This field is required...",
       "issue": "[issue #]",
       "loading": "Loading, Please Wait...",
       "publisher": "[publisher]",
