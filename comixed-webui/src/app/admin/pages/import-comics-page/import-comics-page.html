@@ -42,6 +42,7 @@
             'import-comics-page.tooltip.import-comics-button'
               | translate: { selected: comicFileSelectedCount() }
           "
+          tooltipPosition="left"
           [disabled]="comicFileSelectedCount() === 0"
           (click)="onImportComicFiles()"
         />
