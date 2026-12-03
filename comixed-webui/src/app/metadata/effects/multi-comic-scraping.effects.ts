@@ -130,6 +130,16 @@ export class MultiComicScrapingEffects {
     );
   });
 
+  setCurrentComic$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(MultiComicScrapingActions.setCurrentComic),
+      tap(action =>
+        this.logger.debug('Setting the current multi-scraping comic:', action)
+      ),
+      switchMap(() => of(SingleComicScrapingActions.resetVolumes()))
+    );
+  });
+
   removeComic$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(MultiComicScrapingActions.removeComic),
