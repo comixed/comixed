@@ -51,6 +51,7 @@ import {
   USER_FEATURE_KEY
 } from '@app/account/reducers/user.reducer';
 import { USER_ADMIN } from '@app/account/account-fixtures';
+import { selectScrapeFilenameData } from '@app/metadata/selectors/scrape-filename.selectors';
 
 describe('ComicMetadataDetail', () => {
   const TEST_SCRAPING_VOLUME_LIST = [SCRAPING_VOLUME_1, SCRAPING_VOLUME_2];
@@ -61,6 +62,9 @@ describe('ComicMetadataDetail', () => {
   const TEST_SKIP_CACHE = Math.random() > 0.5;
   const TEST_SORT_FIELD = 'publisher';
   const TEST_SORT_DIRECTION = 'asc';
+  const TEST_SERIES = 'The Series';
+  const TEST_VOLUME = '2026';
+  const TEST_ISSUE_NUMBER = '717';
   const initialState = {
     [USER_FEATURE_KEY]: { ...initialUserState, current: USER_ADMIN },
     [SINGLE_COMIC_SCRAPING_FEATURE_KEY]: initialSingleComicScrapingState,
@@ -199,6 +203,42 @@ describe('ComicMetadataDetail', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(
         ScrapeFilenameActions.scrapeComic({ comic: TEST_COMIC })
       );
+    });
+  });
+
+  describe('when the filename was scraped', () => {
+    beforeEach(() => {
+      component.scrapingForm.controls['series'].setValue('');
+      component.scrapingForm.controls['volume'].setValue('');
+      component.scrapingForm.controls['issueNumber'].setValue('');
+      component.scrapingForm.markAsPristine();
+      fixture.detectChanges();
+      store.overrideSelector(selectScrapeFilenameData, {
+        ...initialScrapeFilenameState,
+        series: TEST_SERIES,
+        volume: TEST_VOLUME,
+        issueNumber: TEST_ISSUE_NUMBER
+      });
+      store.refreshState();
+      fixture.detectChanges();
+    });
+
+    it('should replace the series name', () => {
+      expect(component.scrapingForm.controls['series'].value).toStrictEqual(
+        TEST_SERIES
+      );
+    });
+
+    it('should replace the volume', () => {
+      expect(component.scrapingForm.controls['volume'].value).toStrictEqual(
+        TEST_VOLUME
+      );
+    });
+
+    it('should replace the issue number', () => {
+      expect(
+        component.scrapingForm.controls['issueNumber'].value
+      ).toStrictEqual(TEST_ISSUE_NUMBER);
     });
   });
 

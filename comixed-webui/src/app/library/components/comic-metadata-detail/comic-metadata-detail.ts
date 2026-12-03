@@ -74,6 +74,7 @@ import {
 import { getUserPreference } from '@app/account/account-functions';
 import { UserState } from '@app/account/reducers/user.reducer';
 import { selectUserState } from '@app/account/selectors/user.selectors';
+import { Message } from '@openng/optimus-ui/message';
 
 @Component({
   imports: [
@@ -88,7 +89,8 @@ import { selectUserState } from '@app/account/selectors/user.selectors';
     Checkbox,
     InputGroup,
     InputGroupAddon,
-    Tooltip
+    Tooltip,
+    Message
   ],
   selector: 'app-comic-metadata-detail',
   styleUrl: './comic-metadata-detail.scss',
@@ -138,10 +140,7 @@ export class ComicMetadataDetail implements OnInit {
         validators: [Validators.required]
       }),
       referenceId: new FormControl<string | null>(null),
-      publisher: new FormControl('', {
-        nonNullable: true,
-        validators: [Validators.required]
-      }),
+      publisher: new FormControl(''),
       series: new FormControl('', {
         nonNullable: true,
         validators: [Validators.required]
@@ -264,6 +263,11 @@ export class ComicMetadataDetail implements OnInit {
 
   @Input() set multiMode(mode: boolean) {
     this.multiScrapingMode.set(mode);
+  }
+
+  isInvalid(controlName: string): boolean {
+    const control = this.scrapingForm.get(controlName);
+    return !!(control && control.invalid && (control.dirty || control.touched));
   }
 
   onSelectMetadataSource(source: MetadataSource | null) {
