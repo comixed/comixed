@@ -1,6 +1,24 @@
 <p-card class="cx-width-100p cx-height-100p">
   <ng-template #title>
-    <p-breadcrumb [model]="trail()" [home]="home" />
+    <div class="cx-width-100p cx-justify-center">
+      <p-breadcrumb [model]="trail()" [home]="home" />
+      <div class="cx-spacer"></div>
+      <p-icon-field>
+        <p-inputicon
+          id="search-text-icon"
+          class="pi pi-search"
+          (click)="onSearchText(searchText.value)"
+        />
+        <input
+          id="search-text-input"
+          #searchText
+          type="text"
+          pInputText
+          [value]="publisherSearchText()"
+          [placeholder]="'app.placeholder.search' | translate"
+        />
+      </p-icon-field>
+    </div>
   </ng-template>
 
   <p-table

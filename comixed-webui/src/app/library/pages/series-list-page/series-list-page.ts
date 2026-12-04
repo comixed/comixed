@@ -36,13 +36,26 @@ import { QueryParameterService } from '@app/layout/services/query-parameter.serv
 import {
   QUERY_PARAM_PAGE_INDEX,
   QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SEARCH_TEXT,
   QUERY_PARAM_SORT_DIRECTION,
   QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
 import { sortDirectionFrom } from '@app/library/library-functions';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
 
 @Component({
-  imports: [TranslatePipe, Card, TableModule, RouterLink, Breadcrumb],
+  imports: [
+    TranslatePipe,
+    Card,
+    TableModule,
+    RouterLink,
+    Breadcrumb,
+    IconField,
+    InputIcon,
+    InputText
+  ],
   selector: 'app-series-list-page',
   styleUrl: './series-list-page.scss',
   templateUrl: './series-list-page.html'
@@ -58,6 +71,7 @@ export class SeriesListPage {
   readonly seriesListRows = signal(10);
   readonly seriesListSortField = signal('');
   readonly seriesListSortDirection = signal('');
+  readonly seriesListSearchText = signal('');
   readonly seriesListTotal = this.store.selectSignal(selectSeriesListTotal);
   readonly translateService = inject(TranslateService);
   readonly titleService = inject(TitleService);
@@ -76,9 +90,10 @@ export class SeriesListPage {
         this.seriesListSortDirection.set(
           params[QUERY_PARAM_SORT_DIRECTION] || ''
         );
+        this.seriesListSearchText.set(params[QUERY_PARAM_SEARCH_TEXT] || '');
         this.store.dispatch(
           SeriesListActions.load({
-            searchText: '',
+            searchText: this.seriesListSearchText(),
             index,
             size,
             sortBy: this.seriesListSortField(),
@@ -99,6 +114,15 @@ export class SeriesListPage {
     return sortDirectionFrom(this.seriesListSortDirection());
   }
 
+  onSearchText(searchText: string): void {
+    this.queryParameterService.updateQueryParam([
+      {
+        name: QUERY_PARAM_SEARCH_TEXT,
+        value: searchText.length > 0 ? searchText : null
+      }
+    ]);
+  }
+
   onLoad(event: TableLazyLoadEvent): void {
     this.queryParameterService.updateQueryParam([
       { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
@@ -115,19 +139,6 @@ export class SeriesListPage {
           event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
       }
     ]);
-  }
-
-  private doLoadSeries(args: { index: number; size: number }) {
-    this.logger.trace('Loading series list');
-    this.store.dispatch(
-      SeriesListActions.load({
-        searchText: '',
-        index: args.index,
-        size: args.size,
-        sortBy: '',
-        sortDirection: ''
-      })
-    );
   }
 
   private doLoadTranslations() {

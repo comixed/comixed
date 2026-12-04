@@ -88,4 +88,19 @@ describe('TagListPage', () => {
       expect(setTitleSpy).toHaveBeenCalled();
     });
   });
+
+  it('should update the search text when entered', () => {
+    const searchText = 'space adventure';
+    const onSearchTextSpy = vi.spyOn(component, 'onSearchText');
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector(
+      '#search-text-input'
+    ) as HTMLInputElement;
+    const icon = fixture.nativeElement.querySelector(
+      '#search-text-icon'
+    ) as HTMLElement;
+    input.value = searchText;
+    icon.click();
+    expect(onSearchTextSpy).toHaveBeenCalledWith(searchText);
+  });
 });

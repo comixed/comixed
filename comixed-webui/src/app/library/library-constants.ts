@@ -68,6 +68,7 @@ export const RESCAN_SELECTED_COMICS_URL = `${API_ROOT_URL}/library/rescan/select
 
 // query parameters
 export const QUERY_PARAM_COMIC_DETAIL_TAB = 'comic-detail-tab';
+export const QUERY_PARAM_SEARCH_TEXT = 'search-text';
 export const QUERY_PARAM_PAGE_INDEX = 'index';
 export const QUERY_PARAM_PAGE_SIZE = 'size';
 export const QUERY_PARAM_READ_ONLY = 'read-flag';
