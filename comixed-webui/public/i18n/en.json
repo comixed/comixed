@@ -98,6 +98,9 @@
   "comic-list-effects": {
     "load-by-filter": {
       "service-failure": "Unable to load comics..."
+    },
+    "load-by-read-state": {
+      "service-failure": "Failed to load comics by read state..."
     }
   },
   "comic-list-page": {
@@ -113,6 +116,8 @@
     "trail": {
       "CHARACTER": "Characters",
       "LOCATION": "Locations",
+      "PUBLISHER": "Publishers",
+      "SERIES": "Series",
       "STORY": "Stories",
       "TEAM": "Teams"
     }

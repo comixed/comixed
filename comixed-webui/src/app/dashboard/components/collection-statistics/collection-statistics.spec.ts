@@ -20,9 +20,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { CollectionStatistics } from '@app/dashboard/components/collection-statistics/collection-statistics';
 import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { beforeEach, Mock } from 'vitest';
 import { RemoteLibrarySegment } from '@app/library/models/net/remote-library-segment';
+import { By } from '@angular/platform-browser';
 
 describe('CollectionStatistics', () => {
   const TEST_REMOTE_LIBRARY_SEGMENT: RemoteLibrarySegment[] = [
@@ -34,6 +35,7 @@ describe('CollectionStatistics', () => {
 
   let component: CollectionStatistics;
   let fixture: ComponentFixture<CollectionStatistics>;
+  let router: Router;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -50,6 +52,7 @@ describe('CollectionStatistics', () => {
     component.title = TEST_TITLE;
     component.url = TEST_URL;
     component.data = TEST_REMOTE_LIBRARY_SEGMENT;
+    router = TestBed.inject(Router);
     await fixture.whenStable();
   });
 
@@ -70,6 +73,30 @@ describe('CollectionStatistics', () => {
 
     it('should emit an event', () => {
       expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('clicking on an entry', () => {
+    it('should navigate when a detail URL is provided', () => {
+      const event = { element: { index: 1 } };
+      component.detailUrl = 'some url';
+      fixture.detectChanges();
+      const navigateSpy = vi.spyOn(router, 'navigateByUrl');
+      const chart = fixture.debugElement.query(By.css('p-chart'));
+      chart.triggerEventHandler('onDataSelect', event);
+      fixture.detectChanges();
+      expect(navigateSpy).toHaveBeenCalled();
+    });
+
+    it('should ignore things when no detail URL is provided', () => {
+      const event = { element: { index: 1 } };
+      component.detailUrl = '';
+      fixture.detectChanges();
+      const navigateSpy = vi.spyOn(router, 'navigateByUrl');
+      const chart = fixture.debugElement.query(By.css('p-chart'));
+      chart.triggerEventHandler('onDataSelect', event);
+      fixture.detectChanges();
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
 });

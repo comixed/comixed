@@ -4,7 +4,12 @@
   </ng-template>
 
   <div class="chart-container">
-    <p-chart type="bar" [data]="chartData()" [options]="options" />
+    <p-chart
+      type="bar"
+      [data]="chartData()"
+      [options]="options"
+      (onDataSelect)="onDataSelect($event)"
+    />
   </div>
 
   <ng-template #footer class="cx-padding-15">

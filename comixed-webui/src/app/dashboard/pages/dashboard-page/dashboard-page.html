@@ -19,6 +19,7 @@
             "
             [data]="publishers()"
             [url]="'/library/publishers'"
+            [detailUrl]="'/library/publishers/${label}/comics'"
             (zoom)="
               onZoom(publishers(), 'dashboard.statistics.publishers.zoom-title')
             "
@@ -51,6 +52,7 @@
             "
             [data]="characters()"
             [url]="'/library/characters'"
+            [detailUrl]="'/library/characters/${label}'"
             (zoom)="
               onZoom(characters(), 'dashboard.statistics.characters.zoom-title')
             "
@@ -68,6 +70,7 @@
             "
             [data]="teams()"
             [url]="'/library/teams'"
+            [detailUrl]="'/library/teams/${label}'"
             (zoom)="onZoom(teams(), 'dashboard.statistics.teams.zoom-title')"
           ></app-collection-statistics>
         </div>
@@ -83,6 +86,7 @@
             "
             [data]="locations()"
             [url]="'/library/locations'"
+            [detailUrl]="'/library/locations/${label}'"
             (zoom)="
               onZoom(locations(), 'dashboard.statistics.locations.zoom-title')
             "
@@ -100,6 +104,7 @@
             "
             [data]="stories()"
             [url]="'/library/stories'"
+            [detailUrl]="'/library/stories/${label}'"
             (zoom)="
               onZoom(stories(), 'dashboard.statistics.stories.zoom-title')
             "
