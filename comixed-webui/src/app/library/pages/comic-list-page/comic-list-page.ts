@@ -40,6 +40,7 @@ import {
   QUERY_PARAM_PAGE_INDEX,
   QUERY_PARAM_PAGE_SIZE,
   QUERY_PARAM_READ_ONLY,
+  QUERY_PARAM_SEARCH_TEXT,
   QUERY_PARAM_SORT_DIRECTION,
   QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
@@ -54,6 +55,9 @@ import {
   ComicTagType,
   comicTagTypeFromString
 } from '@app/library/models/comic-tag-type';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
 
 @Component({
   imports: [
@@ -64,7 +68,10 @@ import {
     ToggleButton,
     FormsModule,
     TranslatePipe,
-    Tooltip
+    Tooltip,
+    IconField,
+    InputIcon,
+    InputText
   ],
   selector: 'app-comic-list-page',
   styleUrl: './comic-list-page.scss',
@@ -93,6 +100,7 @@ export class ComicListPage {
   readonly comicListRows = signal(10);
   readonly comicSortField = signal('');
   readonly comicSortDirection = signal('');
+  readonly comicSearchText = signal('');
   readonly readFlag = signal(true);
   readonly trail = signal<MenuItem[]>([]);
   readonly home: MenuItem = { icon: 'pi pi-home', routerLink: ['/'] };
@@ -138,6 +146,7 @@ export class ComicListPage {
         this.comicListRows.set(size);
         this.comicSortField.set(params[QUERY_PARAM_SORT_FIELD] || '');
         this.comicSortDirection.set(params[QUERY_PARAM_SORT_DIRECTION] || '');
+        this.comicSearchText.set(params[QUERY_PARAM_SEARCH_TEXT] || '');
         if (this.readComics()) {
           this.store.dispatch(
             ComicListActions.loadByReadState({
@@ -172,7 +181,7 @@ export class ComicListPage {
               selected: this.selectedComics(),
               missing: false,
               unscrapedState: this.unscrapedComics(),
-              searchText: null,
+              searchText: this.comicSearchText(),
               publisher: null,
               series: null,
               volume: null,
@@ -274,11 +283,20 @@ export class ComicListPage {
           comicType: null,
           comicState: this.targetComicState,
           unscrapedState: this.unscrapedComics(),
-          searchText: '',
+          searchText: this.comicSearchText(),
           selected
         })
       );
     }
+  }
+
+  onSearchText(searchText: string): void {
+    this.queryParameterService.updateQueryParam([
+      {
+        name: QUERY_PARAM_SEARCH_TEXT,
+        value: searchText.length > 0 ? searchText : null
+      }
+    ]);
   }
 
   private doLoadTranslations() {

@@ -12,6 +12,9 @@
       "general-failure": "A general failure occurred..."
     },
     "page-title": "ComiXed: {title}",
+    "placeholder": {
+      "search": "Search"
+    },
     "text": {
       "field-is-required": "This field is required...",
       "issue": "[issue #]",

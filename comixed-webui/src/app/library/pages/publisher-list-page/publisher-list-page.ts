@@ -36,13 +36,26 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   QUERY_PARAM_PAGE_INDEX,
   QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SEARCH_TEXT,
   QUERY_PARAM_SORT_DIRECTION,
   QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
 import { sortDirectionFrom } from '@app/library/library-functions';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
 
 @Component({
-  imports: [TranslatePipe, TableModule, Card, Breadcrumb, RouterLink],
+  imports: [
+    TranslatePipe,
+    TableModule,
+    Card,
+    Breadcrumb,
+    RouterLink,
+    IconField,
+    InputIcon,
+    InputText
+  ],
   selector: 'app-publisher-list-page',
   styleUrl: './publisher-list-page.scss',
   templateUrl: './publisher-list-page.html'
@@ -64,14 +77,10 @@ export class PublisherListPage {
   readonly publisherListRows = signal(10);
   readonly publisherListSortField = signal('');
   readonly publisherListSortDirection = signal('');
-
-  get sortOrder(): number {
-    return sortDirectionFrom(this.publisherListSortDirection());
-  }
+  readonly publisherSearchText = signal('');
   readonly publisherListTotal = this.store.selectSignal(
     selectPublisherListTotal
   );
-
   readonly home: MenuItem = { icon: 'pi pi-home', routerLink: ['/'] };
 
   constructor() {
@@ -85,9 +94,10 @@ export class PublisherListPage {
         this.publisherListSortDirection.set(
           params[QUERY_PARAM_SORT_DIRECTION] || ''
         );
+        this.publisherSearchText.set(params[QUERY_PARAM_SEARCH_TEXT] || '');
         this.store.dispatch(
           PublisherListActions.load({
-            searchText: '',
+            searchText: this.publisherSearchText(),
             index: page,
             size,
             sortBy: this.publisherListSortField(),
@@ -102,6 +112,19 @@ export class PublisherListPage {
       }
     });
     this.doLoadTranslations();
+  }
+
+  get sortOrder(): number {
+    return sortDirectionFrom(this.publisherListSortDirection());
+  }
+
+  onSearchText(searchText: string): void {
+    this.queryParameterService.updateQueryParam([
+      {
+        name: QUERY_PARAM_SEARCH_TEXT,
+        value: searchText.length > 0 ? searchText : null
+      }
+    ]);
   }
 
   onLoad(event: TableLazyLoadEvent): void {

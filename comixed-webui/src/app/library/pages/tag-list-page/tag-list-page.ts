@@ -39,14 +39,27 @@ import { TagListActions } from '@app/library/actions/tag-list.actions';
 import {
   QUERY_PARAM_PAGE_INDEX,
   QUERY_PARAM_PAGE_SIZE,
+  QUERY_PARAM_SEARCH_TEXT,
   QUERY_PARAM_SORT_DIRECTION,
   QUERY_PARAM_SORT_FIELD
 } from '@app/library/library-constants';
 import { QueryParameterService } from '@app/layout/services/query-parameter.service';
 import { sortDirectionFrom } from '@app/library/library-functions';
+import { IconField } from '@openng/optimus-ui/iconfield';
+import { InputIcon } from '@openng/optimus-ui/inputicon';
+import { InputText } from '@openng/optimus-ui/inputtext';
 
 @Component({
-  imports: [TranslatePipe, Card, TableModule, Breadcrumb, RouterLink],
+  imports: [
+    TranslatePipe,
+    Card,
+    TableModule,
+    Breadcrumb,
+    RouterLink,
+    IconField,
+    InputIcon,
+    InputText
+  ],
   selector: 'app-tag-list-page',
   styleUrl: './tag-list-page.scss',
   templateUrl: './tag-list-page.html'
@@ -67,6 +80,7 @@ export class TagListPage {
   readonly tagRoute = signal('stories');
   readonly tagListFirst = signal(0);
   readonly tagListRows = signal(10);
+  readonly tagListSearchText = signal('');
   readonly tagListSortField = signal('');
   readonly tagListSortDirection = signal('');
 
@@ -91,10 +105,11 @@ export class TagListPage {
         const size = +params[QUERY_PARAM_PAGE_SIZE] || 10;
         this.tagListSortField.set(params[QUERY_PARAM_SORT_FIELD] || '');
         this.tagListSortDirection.set(params[QUERY_PARAM_SORT_DIRECTION] || '');
+        this.tagListSearchText.set(params[QUERY_PARAM_SEARCH_TEXT] || '');
         this.store.dispatch(
           TagListActions.load({
             tagType: this.tagType(),
-            searchText: '',
+            searchText: this.tagListSearchText(),
             index,
             size,
             sortBy: this.tagListSortField(),
@@ -118,19 +133,29 @@ export class TagListPage {
   }
 
   onLoad(event: TableLazyLoadEvent): void {
+    const sortField = !Array.isArray(event.sortField)
+      ? (event.sortField as string)
+      : '';
     this.queryParameterService.updateQueryParam([
       { name: QUERY_PARAM_PAGE_INDEX, value: `${event.first! / event.rows!}` },
       { name: QUERY_PARAM_PAGE_SIZE, value: `${event.rows!}` },
       {
         name: QUERY_PARAM_SORT_FIELD,
-        value: !Array.isArray(event.sortField)
-          ? (event.sortField as string)
-          : null
+        value: sortField.length > 0 ? sortField : null
       },
       {
         name: QUERY_PARAM_SORT_DIRECTION,
         value:
           event.sortOrder === -1 ? 'desc' : event.sortOrder === 1 ? 'asc' : null
+      }
+    ]);
+  }
+
+  onSearchText(searchText: string): void {
+    this.queryParameterService.updateQueryParam([
+      {
+        name: QUERY_PARAM_SEARCH_TEXT,
+        value: searchText.length > 0 ? searchText : null
       }
     ]);
   }
