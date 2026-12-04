@@ -85,7 +85,7 @@
     "@types/sockjs-client": "^1.5.4",
     "@vitest/coverage-v8": "^5.1.1",
     "angular-eslint": "22.8.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "jsdom": "^31.0.1",
     "postcss": "^8.5.33",
     "prettier": "^3.10.1",
