@@ -16,7 +16,14 @@
  * along with this program. If not, see <http://www.gnu.org/licenses>
  */
 
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+  signal
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Card } from '@openng/optimus-ui/card';
 import { Tooltip } from '@openng/optimus-ui/tooltip';
@@ -24,12 +31,21 @@ import { Button } from '@openng/optimus-ui/button';
 import { RemoteLibrarySegment } from '@app/library/models/net/remote-library-segment';
 import { GraphData } from '@app/dashboard/models/graph-data';
 import { UIChart } from '@openng/optimus-ui/chart';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   BACKGROUND_COLORS,
   BORDER_COLORS
 } from '@app/dashboard/dashboard-constants';
 import { topEntries } from '@app/dashboard/dashboard-functions';
+import { LoggerService } from '@angular-ru/cdk/logger';
+import { interpolate } from '@app/app-functions';
+import { ActiveElement, ChartDataset } from 'chart.js';
+
+interface ChartDataSelectEvent {
+  originalEvent: MouseEvent;
+  element: ActiveElement;
+  dataset: ChartDataset<'bar'>;
+}
 
 @Component({
   imports: [TranslatePipe, Card, Tooltip, Button, UIChart, RouterLink],
@@ -39,6 +55,9 @@ import { topEntries } from '@app/dashboard/dashboard-functions';
 })
 export class CollectionStatistics {
   @Output() zoom = new EventEmitter<void>();
+
+  readonly logger = inject(LoggerService);
+  readonly router = inject(Router);
   readonly chartTitle = signal('');
   readonly chartData = signal<GraphData>({ labels: [], datasets: [] });
   readonly chartUrl = signal('');
@@ -66,6 +85,7 @@ export class CollectionStatistics {
       }
     }
   };
+  @Input() detailUrl = '';
 
   @Input() set url(url: string) {
     this.chartUrl.set(url);
@@ -85,6 +105,19 @@ export class CollectionStatistics {
   @Input() set data(data: RemoteLibrarySegment[]) {
     this._data = data;
     this.doLoadData();
+  }
+
+  onDataSelect(event: ChartDataSelectEvent): void {
+    if (this.detailUrl.length > 0) {
+      const index = event.element.index;
+      const labelSelected = this.chartData().labels[index];
+      this.logger.debug('Collection entry selected:', labelSelected);
+      this.router.navigateByUrl(
+        interpolate(this.detailUrl, { label: labelSelected })
+      );
+    } else {
+      this.logger.debug('No detail link defined');
+    }
   }
 
   private doLoadData() {
