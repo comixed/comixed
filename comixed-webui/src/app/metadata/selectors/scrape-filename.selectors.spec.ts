@@ -64,12 +64,7 @@ describe('ScrapeFilename Selectors', () => {
   it('should return comic filename data', () => {
     expect(
       selectScrapeFilenameData({
-        [SCRAPE_FILENAME_FEATURE_KEY]: {
-          ...state,
-          series: TEST_SERIES,
-          volume: TEST_VOLUME,
-          issueNumber: TEST_ISSUE_NUMBER
-        }
+        [SCRAPE_FILENAME_FEATURE_KEY]: state
       })
     ).toStrictEqual({
       series: TEST_SERIES,
