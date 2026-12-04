@@ -87,7 +87,7 @@
     "angular-eslint": "22.8.0",
     "eslint": "^10.16.0",
     "jsdom": "^31.0.1",
-    "postcss": "^8.5.33",
+    "postcss": "^8.5.34",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
