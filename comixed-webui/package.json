@@ -81,7 +81,7 @@
     "@ngrx/schematics": "^22.0.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/jasmine": "^7.0.0",
-    "@types/lodash": "^4.17.27",
+    "@types/lodash": "^4.17.28",
     "@types/sockjs-client": "^1.5.4",
     "@vitest/coverage-v8": "^5.1.1",
     "angular-eslint": "22.8.0",
