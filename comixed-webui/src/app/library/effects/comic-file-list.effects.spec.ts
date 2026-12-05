@@ -18,7 +18,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { firstValueFrom, Observable, of, throwError } from 'rxjs';
+import { firstValueFrom, Observable, of, throwError, toArray } from 'rxjs';
 import { ComicFileListEffects } from '@app/library/effects/comic-file-list.effects';
 import { expect, vi } from 'vitest';
 import { ComicFileService } from '@app/library/services/comic-file-service';
@@ -30,6 +30,11 @@ import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
 import { MessageService } from '@openng/optimus-ui/api';
 import { provideTranslateService } from '@ngx-translate/core';
 import { AlertService } from '@app/services/alert-service';
+import { UserActions } from '@app/account/actions/user.actions';
+import {
+  IMPORT_MAXIMUM_RESULTS_PREFERENCE,
+  IMPORT_ROOT_DIRECTORY_PREFERENCE
+} from '@app/account/user-preferences';
 
 describe('ComicFileListEffects', () => {
   const TEST_COMIC_FILE = COMIC_FILE_1;
@@ -138,8 +143,16 @@ describe('ComicFileListEffects', () => {
         directory: TEST_DIRECTORY,
         maximum: TEST_MAXIMUM
       });
-      const outcome = ComicFileListActions.loadFromDiskSuccess({
+      const outcome1 = ComicFileListActions.loadFromDiskSuccess({
         groups: TEST_GROUP_LIST
+      });
+      const outcome2 = UserActions.savePreference({
+        name: IMPORT_ROOT_DIRECTORY_PREFERENCE,
+        value: `${TEST_DIRECTORY}`
+      });
+      const outcome3 = UserActions.savePreference({
+        name: IMPORT_MAXIMUM_RESULTS_PREFERENCE,
+        value: `${TEST_MAXIMUM}`
       });
 
       const loadSpy = vi
@@ -147,9 +160,9 @@ describe('ComicFileListEffects', () => {
         .mockReturnValue(of(serviceResponse));
 
       actions$ = of(action);
-      await expect(firstValueFrom(effects.loadFromDisk$)).resolves.toEqual(
-        outcome
-      );
+      await expect(
+        firstValueFrom(effects.loadFromDisk$.pipe(toArray()))
+      ).resolves.toEqual([outcome1, outcome2, outcome3]);
       expect(loadSpy).toHaveBeenCalled();
     });
 
@@ -280,14 +293,14 @@ describe('ComicFileListEffects', () => {
     it('should dispatch an action on success', async () => {
       const serviceResponse = undefined;
       const action = ComicFileListActions.import();
-      const outcome = ComicFileListActions.importSuccess();
+      const outcome1 = ComicFileListActions.importSuccess();
 
       const importSpy = vi
         .spyOn(comicFileService, 'import')
         .mockReturnValue(of(serviceResponse));
 
       actions$ = of(action);
-      await expect(firstValueFrom(effects.import$)).resolves.toEqual(outcome);
+      await expect(firstValueFrom(effects.import$)).resolves.toEqual(outcome1);
       expect(importSpy).toHaveBeenCalled();
     });
 

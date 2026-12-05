@@ -24,7 +24,10 @@ import { ComicFileService } from '@app/library/services/comic-file-service';
 import { AlertService } from '@app/services/alert-service';
 import { TranslateService } from '@ngx-translate/core';
 import { UserActions } from '@app/account/actions/user.actions';
-import { IMPORT_ROOT_DIRECTORY_PREFERENCE } from '@app/account/user-preferences';
+import {
+  IMPORT_MAXIMUM_RESULTS_PREFERENCE,
+  IMPORT_ROOT_DIRECTORY_PREFERENCE
+} from '@app/account/user-preferences';
 import { ComicFileListActions } from '@app/library/actions/comic-file-list.actions';
 
 @Injectable()
@@ -88,6 +91,10 @@ export class ComicFileListEffects {
               UserActions.savePreference({
                 name: IMPORT_ROOT_DIRECTORY_PREFERENCE,
                 value: action.directory
+              }),
+              UserActions.savePreference({
+                name: IMPORT_MAXIMUM_RESULTS_PREFERENCE,
+                value: `${action.maximum}`
               })
             ]),
             catchError(error => {
