@@ -403,12 +403,13 @@
       "base-filename": "Filename",
       "directory-input": "Directory",
       "maximum-input": "Maximum Files To Return",
+      "root-directory": "Root Directory:",
       "selected": "#",
       "size": "File Size"
     },
     "page-title": "Import Comics",
     "placeholder": {
-      "directory-input": "The root directory to search...",
+      "directory-input": "The top-most directory to search...",
       "maximum-input": "Select an option..."
     },
     "text": {

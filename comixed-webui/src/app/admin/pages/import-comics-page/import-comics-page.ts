@@ -52,6 +52,8 @@ import {
 } from '@app/account/user-preferences';
 import { getUserPreference } from '@app/account/account-functions';
 import { selectUserState } from '@app/account/selectors/user.selectors';
+import { InputGroupAddon } from '@openng/optimus-ui/inputgroupaddon';
+import { IftaLabel } from '@openng/optimus-ui/iftalabel';
 
 interface MaximumOption {
   label: string;
@@ -72,7 +74,9 @@ interface MaximumOption {
     TableModule,
     DecimalPipe,
     Checkbox,
-    Tooltip
+    Tooltip,
+    InputGroupAddon,
+    IftaLabel
   ],
   selector: 'app-import-comics-page',
   styleUrl: './import-comics-page.scss',
