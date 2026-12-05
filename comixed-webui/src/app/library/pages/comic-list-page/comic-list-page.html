@@ -17,21 +17,24 @@
           (onChange)="onToggleUnreadOnly()"
         />
       }
-      <p-icon-field>
-        <p-inputicon
-          id="search-text-icon"
-          class="pi pi-search"
-          (click)="onSearchText(searchText.value)"
-        />
-        <input
-          id="search-text-input"
-          #searchText
-          type="text"
-          pInputText
-          [value]="comicSearchText()"
-          [placeholder]="'app.placeholder.search' | translate"
-        />
-      </p-icon-field>
+
+      @if (!taggedComics()) {
+        <p-icon-field>
+          <p-inputicon
+            id="search-text-icon"
+            class="pi pi-search"
+            (click)="onSearchText(searchText.value)"
+          />
+          <input
+            id="search-text-input"
+            #searchText
+            type="text"
+            pInputText
+            [value]="comicSearchText()"
+            [placeholder]="'app.placeholder.search' | translate"
+          />
+        </p-icon-field>
+      }
     </div>
   </ng-template>
 
