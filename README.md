@@ -5,6 +5,7 @@ An application for managing digital comics.
 [![Quality gate](https://sonarcloud.io/api/project_badges/quality_gate?project=comixed)](https://sonarcloud.io/dashboard?id=comixed)\
 [![Build and Release](https://github.com/comixed/comixed/actions/workflows/release.yml/badge.svg)](https://github.com/comixed/comixed/actions/workflows/release.yml)\
 [![Docker Release](https://github.com/comixed/comixed/actions/workflows/publish-to-docker-hub.yml/badge.svg)](https://actions-badge.atrox.dev/comixed/comixed/goto?ref=main)\
+[![CodeQL](https://github.com/comixed/comixed/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/comixed/comixed/actions/workflows/github-code-scanning/codeql)\
 [![Github All Releases](https://img.shields.io/github/downloads/comixed/comixed/total.svg)](https://github.com/comixed/comixed/releases)
 
 ## Project Roadmap And Vision Statement
