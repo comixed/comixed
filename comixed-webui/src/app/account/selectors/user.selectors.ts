@@ -41,6 +41,16 @@ export const selectUserAuthenticated = createSelector(
   state => state.checked && !!state.user
 );
 
+export const selectCurrentUser = createSelector(
+  selectUserState,
+  state => state.user
+);
+
+export const selectCurrentUserPreferences = createSelector(
+  selectUserState,
+  state => state.user?.preferences || []
+);
+
 export const selectUserIsAdmin = createSelector(selectUserState, state => {
   return {
     checked: state.checked,

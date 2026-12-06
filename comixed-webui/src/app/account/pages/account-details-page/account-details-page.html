@@ -1,0 +1,35 @@
+<p-card class="cx-width-100p">
+  <ng-template #title>
+    <p-breadcrumb [model]="trail()" [home]="home" />
+  </ng-template>
+
+  <p-table
+    [value]="currentUserPreferences()"
+    [stripedRows]="true"
+    dataKey="name"
+  >
+    <ng-template #header>
+      <tr>
+        <th>{{ "account-details-page.label.property-name" | translate }}</th>
+        <th>{{ "account-details-page.label.property-value" | translate }}</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-property>
+      <tr>
+        <td>
+          <p-inputgroup>
+            <p-button
+              [id]="`delete-preference-${property.name}`"
+              icon="pi pi-trash"
+              severity="danger"
+              (onClick)="onDeletePreference(property)"
+            />
+            {{ property.name }}
+          </p-inputgroup>
+        </td>
+        <td>{{ property.value }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>

@@ -31,6 +31,7 @@ import { AccountService } from '@app/account/services/account-service';
 import {
   CHECK_FOR_ADMIN_ACCOUNT_URL,
   CREATE_ADMIN_ACCOUNT_URL,
+  DELETE_USER_PREFERENCE_URL,
   LOAD_USER_URL,
   LOGIN_URL,
   SAVE_USER_PREFERENCE_URL
@@ -167,6 +168,28 @@ describe('AccountService', () => {
       })
     );
     expect(req.request.method).toBe('POST');
+    req.flush(serverResponse);
+    httpController.verify();
+  });
+
+  it('should delete a user preference', () => {
+    const serverResponse = TEST_USER;
+
+    service
+      .saveUserPreference({
+        name: TEST_PREFERENCE_NAME,
+        value: null
+      })
+      .subscribe({
+        next: response => expect(response).toStrictEqual(serverResponse)
+      });
+
+    const req = httpController.expectOne(
+      interpolate(DELETE_USER_PREFERENCE_URL, {
+        preferenceName: TEST_PREFERENCE_NAME
+      })
+    );
+    expect(req.request.method).toBe('DELETE');
     req.flush(serverResponse);
     httpController.verify();
   });

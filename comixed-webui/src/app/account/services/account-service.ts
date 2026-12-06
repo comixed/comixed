@@ -25,6 +25,7 @@ import {
   CHECK_FOR_ADMIN_ACCOUNT_URL,
   COMIC_SELECTION_UPDATE_TOPIC,
   CREATE_ADMIN_ACCOUNT_URL,
+  DELETE_USER_PREFERENCE_URL,
   LOAD_USER_URL,
   LOGIN_URL,
   SAVE_USER_PREFERENCE_URL
@@ -53,7 +54,7 @@ export class AccountService {
   email = '';
 
   constructor() {
-    this.logger.trace('Subscribing to user users');
+    this.logger.debug('Subscribing to user users');
     this.store.select(selectUserState).subscribe({
       next: state => {
         if (state.checked) {
@@ -61,7 +62,7 @@ export class AccountService {
         }
       }
     });
-    this.logger.trace('Subscribing to account updates');
+    this.logger.debug('Subscribing to account updates');
     this.store.select(selectMessagingStarted).subscribe({
       next: started => {
         if (started) {
@@ -103,7 +104,7 @@ export class AccountService {
   }
 
   checkForAdminAccount(): Observable<CheckForAdminResponse> {
-    this.logger.trace('Checking for existing admin account');
+    this.logger.debug('Checking for existing admin account');
     return this.client.get<CheckForAdminResponse>(
       interpolate(CHECK_FOR_ADMIN_ACCOUNT_URL)
     );
@@ -113,7 +114,7 @@ export class AccountService {
     email: string;
     password: string;
   }): Observable<void> {
-    this.logger.trace('Creating admin account');
+    this.logger.debug('Creating admin account');
     return this.client.post<void>(interpolate(CREATE_ADMIN_ACCOUNT_URL), {
       email: args.email,
       password: args.password
@@ -121,23 +122,33 @@ export class AccountService {
   }
 
   loadUser(): Observable<User | null> {
-    this.logger.trace('Loading current user');
+    this.logger.debug('Loading current user');
     return this.client.get<User>(interpolate(LOAD_USER_URL));
   }
 
   login(args: { email: string; password: string }): Observable<LoginResponse> {
-    this.logger.trace('Sending login credentials');
+    this.logger.debug('Sending login credentials');
     return this.client.post<LoginResponse>(
       interpolate(LOGIN_URL),
       new HttpParams().set('email', args.email).set('password', args.password)
     );
   }
 
-  saveUserPreference(args: { name: string; value: string }): Observable<User> {
-    this.logger.trace('Saving user preference:', args);
-    return this.client.post<User>(
-      interpolate(SAVE_USER_PREFERENCE_URL, { preferenceName: args.name }),
-      { value: args.value } as SaveUserPreferenceRequest
-    );
+  saveUserPreference(args: {
+    name: string;
+    value: string | null;
+  }): Observable<User> {
+    if (args.value !== null) {
+      this.logger.debug('Saving user preference:', args);
+      return this.client.post<User>(
+        interpolate(SAVE_USER_PREFERENCE_URL, { preferenceName: args.name }),
+        { value: args.value! } as SaveUserPreferenceRequest
+      );
+    } else {
+      this.logger.debug('Deleting user preference:', args);
+      return this.client.delete<User>(
+        interpolate(DELETE_USER_PREFERENCE_URL, { preferenceName: args.name })
+      );
+    }
   }
 }

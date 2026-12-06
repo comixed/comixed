@@ -29,7 +29,7 @@ export const UserActions = createActionGroup({
     LoadSuccess: props<{ user: User | null }>(),
     LoadFailure: emptyProps(),
     UserUpdate: props<{ user: User }>(),
-    SavePreference: props<{ name: string; value: string }>(),
+    SavePreference: props<{ name: string; value: string | null }>(),
     SavePreferenceSuccess: props<{ user: User }>(),
     SavePreferenceFailure: emptyProps
   }
