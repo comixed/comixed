@@ -44,6 +44,7 @@ import { ComicFileListActions } from '@app/library/actions/comic-file-list.actio
 import {
   selectComicFileCount,
   selectComicFileList,
+  selectComicFileListBusy,
   selectComicFileSelectedCount
 } from '@app/library/selectors/comic-file-list.selectors';
 import {
@@ -94,6 +95,7 @@ export class ImportComicsPage {
   readonly comicFileSelectedCount = this.store.selectSignal(
     selectComicFileSelectedCount
   );
+  readonly comicFileListBusy = this.store.selectSignal(selectComicFileListBusy);
   readonly formBuilder = inject(FormBuilder);
   readonly trail = signal<MenuItem[]>([]);
 

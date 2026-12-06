@@ -9,7 +9,7 @@
             id="load-comic-files-button"
             icon="pi pi-send"
             severity="primary"
-            [disabled]="!importComicsForm.valid"
+            [disabled]="!importComicsForm.valid || comicFileListBusy()"
             (click)="onLoadComicFiles()"
           />
 
@@ -39,7 +39,7 @@
                 | translate: { selected: comicFileSelectedCount() }
             "
             tooltipPosition="left"
-            [disabled]="comicFileSelectedCount() === 0"
+            [disabled]="comicFileSelectedCount() === 0 || comicFileListBusy()"
             (click)="onImportComicFiles()"
           />
         </p-inputgroup>
@@ -71,6 +71,7 @@
     [paginator]="true"
     paginatorPosition="both"
     [rows]="10"
+    [loading]="comicFileListBusy()"
   >
     <ng-template #header>
       <tr>
