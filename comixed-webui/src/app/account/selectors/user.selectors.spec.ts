@@ -18,6 +18,8 @@
 
 import { beforeEach } from 'vitest';
 import {
+  selectCurrentUser,
+  selectCurrentUserPreferences,
   selectUserAuthenticated,
   selectUserIsAdmin,
   selectUserIsReader,
@@ -96,6 +98,38 @@ describe('User Selectors', () => {
           [USER_FEATURE_KEY]: { ...state, checked: true, user: null }
         })
       ).toBeFalsy();
+    });
+  });
+
+  describe('the current user', () => {
+    it('should return the current user when present', () => {
+      expect(
+        selectCurrentUser({ [USER_FEATURE_KEY]: { ...state, user: TEST_USER } })
+      ).toStrictEqual(TEST_USER);
+    });
+
+    it('should return null when not present', () => {
+      expect(
+        selectCurrentUser({ [USER_FEATURE_KEY]: { ...state, user: null } })
+      ).toBeNull();
+    });
+  });
+
+  describe('the current user preferences', () => {
+    it('should return the current user when present', () => {
+      expect(
+        selectCurrentUserPreferences({
+          [USER_FEATURE_KEY]: { ...state, user: TEST_USER }
+        })
+      ).toStrictEqual(TEST_USER.preferences);
+    });
+
+    it('should return null when not present', () => {
+      expect(
+        selectCurrentUserPreferences({
+          [USER_FEATURE_KEY]: { ...state, user: null }
+        })
+      ).toStrictEqual([]);
     });
   });
 

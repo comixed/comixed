@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">ComiXed CX app icon</title>
+  <desc id="desc">A bold comic-book-inspired CX monogram over blue halftone comic panels.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0876e8"/><stop offset=".52" stop-color="#0753bd"/><stop offset="1" stop-color="#06358c"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="70%"><stop stop-color="#25b9ff"/><stop offset=".55" stop-color="#0875e6"/><stop offset="1" stop-color="#06358e"/></radialGradient>
+    <linearGradient id="gold" x1=".2" y1="0" x2=".75" y2="1"><stop stop-color="#fff45b"/><stop offset=".38" stop-color="#ffc900"/><stop offset="1" stop-color="#ff9b00"/></linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce5f1"/></linearGradient>
+    <linearGradient id="panelBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39c5ff"/><stop offset="1" stop-color="#0871d7"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6b24"/><stop offset="1" stop-color="#f12613"/></linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#003d9b" opacity=".42"/></pattern>
+    <pattern id="goldDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#e87500" opacity=".22"/></pattern>
+    <pattern id="whiteDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.2" fill="#9ca9bd" opacity=".2"/></pattern>
+    <clipPath id="round"><rect x="28" y="28" width="968" height="968" rx="92"/></clipPath>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="13"/><feOffset dx="10" dy="18" result="off"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect x="28" y="28" width="968" height="968" fill="url(#glow)"/>
+    <g fill="#003f9d" opacity=".32">
+      <path d="M512 512 0 0h145z"/><path d="M512 512 235 0h110z"/><path d="M512 512 450 0h90z"/><path d="M512 512 740 0h100z"/><path d="M512 512 1024 55v120z"/><path d="M512 512 1024 385v90z"/><path d="M512 512 1024 720v110z"/><path d="M512 512 810 1024H700z"/><path d="M512 512 480 1024h-90z"/><path d="M512 512 160 1024H45z"/><path d="M512 512 0 820V710z"/><path d="M512 512 0 450v-90z"/>
+    </g>
+    <rect x="28" y="28" width="968" height="968" fill="url(#dots)" opacity=".8"/>
+    <!-- offset comic-page stack -->
+    <g filter="url(#shadow)" stroke="#05070c" stroke-width="17" stroke-linejoin="miter">
+      <path d="M145 246 824 171 903 211 827 921 126 866Z" fill="#dce4ef"/>
+      <path d="M123 227 802 152 881 192 805 902 104 847Z" fill="#fff"/>
+      <path d="M180 260 494 226 455 407 151 440Z" fill="url(#panelBlue)"/>
+      <path d="M514 223 774 194 752 426 468 454Z" fill="url(#red)"/>
+      <path d="M160 462 466 430 420 835 119 807Z" fill="#0879d7"/>
+      <path d="M473 477 750 450 707 855 430 882Z" fill="url(#panelBlue)"/>
+    </g>
+    <!-- skyline in upper-left panel -->
+    <path d="M249 389 260 340 275 340 275 319 291 319 291 389 309 389 309 293 342 293 342 366 357 366 357 335 373 335 373 314 391 314 391 390 410 390 410 350 428 350 428 324 445 324 445 383 463 383 463 390Z" fill="#061b37"/>
+    <!-- explosion panel -->
+    <path d="m613 239 35 68 48-78 7 83 72-49-36 79 78-5-68 48 59 46-91-9-10 76-47-65-54 57 9-81-80-2 68-43-52-62 80 18Z" fill="#ffe33b" stroke="#090909" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M467 845q35-76 94-68l20 29 27-12 24 32 31 4 37 75H450Z" fill="#061b37"/>
+    <!-- stylized C: layered comic-outline strokes -->
+    <g filter="url(#shadow)">
+      <path d="M551 407C495 350 397 343 306 367 178 400 82 500 73 632c-9 132 67 219 194 226 112 6 207-45 271-122l-112-91c-39 42-82 63-132 61-58-2-88-38-83-95 5-59 46-103 104-115 44-9 79 1 108 27Z" fill="#05070b" stroke="#fff" stroke-width="13" stroke-linejoin="round"/>
+      <path d="M534 416C479 369 396 365 311 389 198 421 112 510 104 631c-8 115 59 195 166 202 101 7 185-39 245-110l-86-67c-37 39-79 59-126 57-68-3-104-48-98-112 6-67 53-116 119-129 48-10 91 2 124 34Z" fill="url(#gold)" stroke="#f13c18" stroke-width="15" stroke-linejoin="round"/>
+      <path d="M534 416C479 369 396 365 311 389 198 421 112 510 104 631c-8 115 59 195 166 202 101 7 185-39 245-110l-86-67c-37 39-79 59-126 57-68-3-104-48-98-112 6-67 53-116 119-129 48-10 91 2 124 34Z" fill="url(#goldDots)"/>
+      <path d="M162 532q58-121 185-143" fill="none" stroke="#fff58a" stroke-width="13" stroke-linecap="round" opacity=".85"/>
+    </g>
+    <!-- X: foreground monogram -->
+    <g filter="url(#shadow)">
+      <path d="M529 405 653 397 722 486 836 393 988 379 797 560 963 773 811 754 707 640 574 744 418 779 634 567 477 421Z" fill="#05070b" stroke="#fff" stroke-width="14" stroke-linejoin="miter"/>
+      <path d="M556 423 646 417 724 512 846 413 944 405 766 563 919 739 819 727 706 606 585 711 464 738 666 565Z" fill="url(#white)" stroke="#05070b" stroke-width="10" stroke-linejoin="miter"/>
+      <path d="M556 423 646 417 724 512 846 413 944 405 766 563 919 739 819 727 706 606 585 711 464 738 666 565Z" fill="url(#whiteDots)"/>
+      <path d="m558 435 78-5 86 105 136-110" fill="none" stroke="#fff" stroke-width="8" opacity=".8"/>
+    </g>
+  </g>
+  <rect x="28" y="28" width="968" height="968" rx="92" fill="none" stroke="#06142d" stroke-width="16"/>
+</svg>

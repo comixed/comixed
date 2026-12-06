@@ -1,3 +1,5 @@
+@use './variables' as *;
+
 #topbar-container {
   display: flex;
   flex-direction: row;
@@ -11,6 +13,11 @@
     display: inline-block;
     vertical-align: middle;
   }
+}
+
+#comixed-app-icon {
+  height: $cx-topbar-height;
+  width: auto;
 }
 
 #cx-logo {

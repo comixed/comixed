@@ -20,9 +20,16 @@ import { RouterModule, Routes } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { InitialAccountPage } from '@app/account/pages/initial-account-page/initial-account-page';
 import { LoginPage } from '@app/account/pages/login-page/login-page';
+import { AccountDetailsPage } from '@app/account/pages/account-details-page/account-details-page';
+import { readerGuard } from '@app/account/guards/reader-guard';
 
 const routes: Routes = [
   { path: 'accounts/initial', component: InitialAccountPage },
+  {
+    path: 'account/details',
+    component: AccountDetailsPage,
+    canActivate: [readerGuard]
+  },
   { path: 'login', component: LoginPage }
 ];
 

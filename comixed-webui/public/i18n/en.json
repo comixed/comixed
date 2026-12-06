@@ -1,4 +1,16 @@
 {
+  "account-details-page": {
+    "delete-preference": {
+      "confirmation-message": "Are you sure you want to delete your preference for \"{preferenceName}\"?",
+      "confirmation-title": "Delete Preference"
+    },
+    "label": {
+      "property-name": "Property Name",
+      "property-value": "Value"
+    },
+    "tab-title": "Account Details",
+    "trail-title": "Account Details"
+  },
   "app": {
     "button": {
       "cancel": "Cancel",
@@ -402,7 +414,7 @@
       "all-comics": "All Comics",
       "base-filename": "Filename",
       "directory-input": "Directory",
-      "maximum-input": "Maximum Files To Return",
+      "maximum-records": "Maximum Files",
       "root-directory": "Root Directory:",
       "selected": "#",
       "size": "File Size"
@@ -410,7 +422,7 @@
     "page-title": "Import Comics",
     "placeholder": {
       "directory-input": "The top-most directory to search...",
-      "maximum-input": "Select an option..."
+      "maximum-records": "Select an option..."
     },
     "text": {
       "size": "{size} Mb"
@@ -791,7 +803,7 @@
         }
       },
       "home": {
-        "item": "Home"
+        "item": "Dashboard"
       },
       "selected-comics": {
         "batch-scrape": "Batch scrape",
@@ -851,7 +863,8 @@
     },
     "tooltip": {
       "logout-button": "Log out of the server...",
-      "toggle-dark-mode": "Toggle dark mode..."
+      "toggle-dark-mode": "Toggle dark mode...",
+      "user-profile": "Account details..."
     }
   },
   "user-effects": {

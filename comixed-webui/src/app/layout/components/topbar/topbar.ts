@@ -41,9 +41,10 @@ import { RescanComicsActions } from '@app/library/actions/rescan-comics.actions'
 import { MultiComicScrapingActions } from '@app/metadata/actions/multi-comic-scraping.actions';
 import { UserActions } from '@app/account/actions/user.actions';
 import { DARK_MODE_PREFERENCE } from '@app/account/account-constants';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [Button, TranslatePipe, Tooltip, Menubar],
+  imports: [Button, TranslatePipe, Tooltip, Menubar, RouterLink],
   selector: 'app-topbar',
   styleUrl: './topbar.scss',
   templateUrl: './topbar.html'
@@ -110,7 +111,7 @@ export class Topbar {
     this.menuitems.set([
       {
         label: this.translateService.instant('topbar.menu.home.item'),
-        icon: 'pi pi-home',
+        icon: 'pi pi-chart-bar',
         routerLink: '/',
         visible: this.isAuthenticated()
       },

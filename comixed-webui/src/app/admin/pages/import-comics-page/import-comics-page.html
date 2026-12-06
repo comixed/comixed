@@ -3,17 +3,15 @@
     <p-breadcrumb [model]="trail()" [home]="home" />
 
     <form [formGroup]="importComicsForm">
-      <div class="cx-width-100p cx-justify-center">
+      <div class="cx-width-100p cx-justify-center cx-justify-center-vertical">
         <p-inputgroup>
-          <p-inputgroup-addon>
-            <p-button
-              id="load-comic-files-button"
-              icon="pi pi-send"
-              severity="primary"
-              [disabled]="!importComicsForm.valid"
-              (click)="onLoadComicFiles()"
-            />
-          </p-inputgroup-addon>
+          <p-button
+            id="load-comic-files-button"
+            icon="pi pi-send"
+            severity="primary"
+            [disabled]="!importComicsForm.valid"
+            (click)="onLoadComicFiles()"
+          />
 
           <p-ifta-label>
             <input
@@ -31,32 +29,36 @@
             </label>
           </p-ifta-label>
 
-          <p-inputgroup-addon>
-            <p-button
-              id="import-comic-files-button"
-              icon="pi pi-cloud-upload"
-              severity="secondary"
-              [label]="comicFileSelectedCount().toString()"
-              [pTooltip]="
-                'import-comics-page.tooltip.import-comics-button'
-                  | translate: { selected: comicFileSelectedCount() }
-              "
-              tooltipPosition="left"
-              [disabled]="comicFileSelectedCount() === 0"
-              (click)="onImportComicFiles()"
-            />
-          </p-inputgroup-addon>
+          <p-button
+            id="import-comic-files-button"
+            icon="pi pi-cloud-upload"
+            severity="primary"
+            [label]="comicFileSelectedCount().toString()"
+            [pTooltip]="
+              'import-comics-page.tooltip.import-comics-button'
+                | translate: { selected: comicFileSelectedCount() }
+            "
+            tooltipPosition="left"
+            [disabled]="comicFileSelectedCount() === 0"
+            (click)="onImportComicFiles()"
+          />
         </p-inputgroup>
 
-        <p-select
-          formControlName="maximum"
-          [options]="maximumOptions"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="
-            'import-comics-page.placeholder.maximum-input' | translate
-          "
-        />
+        <p-ifta-label>
+          <p-select
+            id="maximum-records-select"
+            formControlName="maximum"
+            [options]="maximumOptions"
+            optionLabel="label"
+            optionValue="value"
+            [placeholder]="
+              'import-comics-page.placeholder.maximum-records' | translate
+            "
+          />
+          <label for="maximum-records-select">
+            {{ "import-comics-page.label.maximum-records" | translate }}
+          </label>
+        </p-ifta-label>
       </div>
     </form>
   </ng-template>
