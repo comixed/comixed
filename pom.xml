@@ -81,7 +81,7 @@
           <plugin>
             <groupId>com.cosium.code</groupId>
             <artifactId>git-code-format-maven-plugin</artifactId>
-            <version>6.2</version>
+            <version>6.3</version>
             <executions>
               <execution>
                 <id>install-formatter-hook</id>
@@ -120,7 +120,7 @@
           <plugin>
             <groupId>com.cosium.code</groupId>
             <artifactId>git-code-format-maven-plugin</artifactId>
-            <version>6.2</version>
+            <version>6.3</version>
             <executions>
               <execution>
                 <id>install-formatter-hook</id>
