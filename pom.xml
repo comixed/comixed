@@ -44,8 +44,6 @@
   <properties>
     <revision>5.0-SNAPSHOT</revision>
     <assembly.name>local</assembly.name>
-    <maven-git-code-format.version>6.2</maven-git-code-format.version>
-    <git-code-format-maven-plugin.version>6.3</git-code-format-maven-plugin.version>
     <java.version>25</java.version>
     <jackson-bom.version>3.1.8</jackson-bom.version>
     <sonar.organization>comixed</sonar.organization>
@@ -83,7 +81,7 @@
           <plugin>
             <groupId>com.cosium.code</groupId>
             <artifactId>git-code-format-maven-plugin</artifactId>
-            <version>${maven-git-code-format.version}</version>
+            <version>6.2</version>
             <executions>
               <execution>
                 <id>install-formatter-hook</id>
@@ -122,7 +120,7 @@
           <plugin>
             <groupId>com.cosium.code</groupId>
             <artifactId>git-code-format-maven-plugin</artifactId>
-            <version>${maven-git-code-format.version}</version>
+            <version>6.2</version>
             <executions>
               <execution>
                 <id>install-formatter-hook</id>
@@ -141,7 +139,7 @@
               <dependency>
                 <groupId>com.cosium.code</groupId>
                 <artifactId>google-java-format</artifactId>
-                <version>${git-code-format-maven-plugin.version}</version>
+                <version>6.3</version>
               </dependency>
             </dependencies>
           </plugin>
