@@ -44,8 +44,6 @@
   <properties>
     <revision>5.0-SNAPSHOT</revision>
     <assembly.name>local</assembly.name>
-    <maven-git-code-format.version>6.2</maven-git-code-format.version>
-    <git-code-format-maven-plugin.version>6.2</git-code-format-maven-plugin.version>
     <java.version>25</java.version>
     <jackson-bom.version>3.1.8</jackson-bom.version>
     <sonar.organization>comixed</sonar.organization>
@@ -83,7 +81,7 @@
           <plugin>
             <groupId>com.cosium.code</groupId>
             <artifactId>git-code-format-maven-plugin</artifactId>
-            <version>${maven-git-code-format.version}</version>
+            <version>6.2</version>
             <executions>
               <execution>
                 <id>install-formatter-hook</id>
@@ -102,7 +100,7 @@
               <dependency>
                 <groupId>com.cosium.code</groupId>
                 <artifactId>google-java-format</artifactId>
-                <version>6.2</version>
+                <version>6.3</version>
               </dependency>
             </dependencies>
           </plugin>
@@ -122,7 +120,7 @@
           <plugin>
             <groupId>com.cosium.code</groupId>
             <artifactId>git-code-format-maven-plugin</artifactId>
-            <version>${maven-git-code-format.version}</version>
+            <version>6.2</version>
             <executions>
               <execution>
                 <id>install-formatter-hook</id>
@@ -141,7 +139,7 @@
               <dependency>
                 <groupId>com.cosium.code</groupId>
                 <artifactId>google-java-format</artifactId>
-                <version>${git-code-format-maven-plugin.version}</version>
+                <version>6.3</version>
               </dependency>
             </dependencies>
           </plugin>
@@ -252,12 +250,12 @@
     <dependency>
       <groupId>org.apache.tomcat.embed</groupId>
       <artifactId>tomcat-embed-core</artifactId>
-      <version>11.0.29</version>
+      <version>11.0.30</version>
     </dependency>
     <dependency>
       <groupId>org.apache.tomcat.embed</groupId>
       <artifactId>tomcat-embed-websocket</artifactId>
-      <version>11.0.29</version>
+      <version>11.0.30</version>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -290,7 +288,7 @@
     <dependency>
       <groupId>org.apache.httpcomponents.client5</groupId>
       <artifactId>httpclient5</artifactId>
-      <version>5.6.5</version>
+      <version>5.6.6</version>
     </dependency>
     <dependency>
       <groupId>org.projectlombok</groupId>
