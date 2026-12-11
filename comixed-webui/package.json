@@ -55,7 +55,7 @@
     "@ngx-translate/http-loader": "^18.1.0",
     "@openng/icons": "^1.0.0",
     "@openng/optimus-ui": "^2.1.0",
-    "@openng/optimus-ui-themes": "^2.0.2",
+    "@openng/optimus-ui-themes": "^2.2.1",
     "@stomp/rx-stomp": "^2.4.0",
     "chart.js": "^4.6.1",
     "file-saver": "^2.0.5",
