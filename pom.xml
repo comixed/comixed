@@ -173,17 +173,17 @@
               </execution>
             </executions>
           </plugin>
-            <plugin>
-                <groupId>org.sonatype.central</groupId>
-                <artifactId>central-publishing-maven-plugin</artifactId>
-                <version>0.12.0</version>
-                <extensions>true</extensions>
-                <configuration>
-                    <publishingServerId>central</publishingServerId>
-                    <centralSnapshotsUrl>https://central.sonatype.com/repository/maven-snapshots/</centralSnapshotsUrl>
-                    <autoPublish>true</autoPublish>
-                    <waitUntil>published</waitUntil>
-                    <excludeArtifacts>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <centralSnapshotsUrl>https://central.sonatype.com/repository/maven-snapshots/</centralSnapshotsUrl>
+              <autoPublish>true</autoPublish>
+              <waitUntil>published</waitUntil>
+              <excludeArtifacts>
                       <artifact>comixed-app</artifact>
                       <artifact>comixed-auth</artifact>
                       <artifact>comixed-batch</artifact>
@@ -197,8 +197,8 @@
                       <artifact>comixed-state</artifact>
                       <artifact>comixed-webui</artifact>
                     </excludeArtifacts>
-                </configuration>
-            </plugin>
+            </configuration>
+          </plugin>
         </plugins>
       </build>
     </profile>
