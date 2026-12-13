@@ -48,12 +48,15 @@ import {
   selectComicFileSelectedCount
 } from '@app/library/selectors/comic-file-list.selectors';
 import {
+  IMPORT_MAXIMUM_RESULTS_DEFAULT,
+  IMPORT_MAXIMUM_RESULTS_PREFERENCE,
   IMPORT_ROOT_DIRECTORY_DEFAULT,
   IMPORT_ROOT_DIRECTORY_PREFERENCE
 } from '@app/account/user-preferences';
 import { getUserPreference } from '@app/account/account-functions';
 import { selectUserState } from '@app/account/selectors/user.selectors';
 import { IftaLabel } from '@openng/optimus-ui/iftalabel';
+import { filter } from 'rxjs';
 
 interface MaximumOption {
   label: string;
@@ -108,9 +111,11 @@ export class ImportComicsPage {
       maximum: new FormControl<number>(0)
     });
     this.logger.trace('Subscribing to user updates');
-    this.store.select(selectUserState).subscribe({
-      next: state => {
-        if (state && state.user) {
+    this.store
+      .select(selectUserState)
+      .pipe(filter(state => state !== null && state.user !== null))
+      .subscribe({
+        next: state => {
           this.importComicsForm.controls['directory'].setValue(
             getUserPreference(
               state.user!,
@@ -118,9 +123,18 @@ export class ImportComicsPage {
               IMPORT_ROOT_DIRECTORY_DEFAULT
             )
           );
+          this.importComicsForm.controls['maximum'].setValue(
+            parseInt(
+              getUserPreference(
+                state.user!,
+                IMPORT_MAXIMUM_RESULTS_PREFERENCE,
+                `${IMPORT_MAXIMUM_RESULTS_DEFAULT}`
+              ),
+              10
+            )
+          );
         }
-      }
-    });
+      });
     this.translateService.onLangChange.subscribe({
       next: () => this.doLoadTranslations()
     });
