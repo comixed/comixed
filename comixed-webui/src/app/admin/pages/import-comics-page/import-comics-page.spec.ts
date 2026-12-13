@@ -32,7 +32,10 @@ import {
 import { ImportComicsPage } from '@app/admin/pages/import-comics-page/import-comics-page';
 import { Confirmation, ConfirmationService } from '@openng/optimus-ui/api';
 import { USER_ADMIN } from '@app/account/account-fixtures';
-import { IMPORT_ROOT_DIRECTORY_PREFERENCE } from '@app/account/user-preferences';
+import {
+  IMPORT_MAXIMUM_RESULTS_PREFERENCE,
+  IMPORT_ROOT_DIRECTORY_PREFERENCE
+} from '@app/account/user-preferences';
 import { beforeEach, Mock } from 'vitest';
 import { ComicFileListActions } from '@app/library/actions/comic-file-list.actions';
 import { COMIC_FILE_1 } from '@app/library/library-fixtures';
@@ -259,6 +262,47 @@ describe('ImportComicsPage', () => {
 
     it('should dispatch an action', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(ComicFileListActions.import());
+    });
+  });
+
+  describe('when the user has import preferences', () => {
+    const TEST_OTHER_IMPORT_DIRECTORY = '/some/other/path';
+    const TEST_MAXIMUM_RESULTS = 50;
+
+    beforeEach(() => {
+      store.setState({
+        ...initialState,
+        [USER_FEATURE_KEY]: {
+          ...initialUserState,
+          checked: true,
+          user: {
+            ...USER_ADMIN,
+            preferences: [
+              {
+                name: IMPORT_ROOT_DIRECTORY_PREFERENCE,
+                value: TEST_OTHER_IMPORT_DIRECTORY
+              },
+              {
+                name: IMPORT_MAXIMUM_RESULTS_PREFERENCE,
+                value: `${TEST_MAXIMUM_RESULTS}`
+              }
+            ]
+          }
+        }
+      });
+      fixture.detectChanges();
+    });
+
+    it('should preloaded the preferred directory', () => {
+      expect(component.importComicsForm.controls['directory'].value).toEqual(
+        TEST_OTHER_IMPORT_DIRECTORY
+      );
+    });
+
+    it('should preloaded the preferred maximum records', () => {
+      expect(component.importComicsForm.controls['maximum'].value).toEqual(
+        TEST_MAXIMUM_RESULTS
+      );
     });
   });
 });
