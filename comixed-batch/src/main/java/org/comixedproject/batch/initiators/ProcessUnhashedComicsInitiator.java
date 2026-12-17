@@ -22,7 +22,7 @@ import static org.comixedproject.batch.comicbooks.ProcessUnhashedComicsConfigura
 
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +42,7 @@ import org.springframework.stereotype.Component;
 public class ProcessUnhashedComicsInitiator {
   private static final Object MUTEX = new Object();
 
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private BatchProcessesService batchProcessesService;
 
   @Autowired

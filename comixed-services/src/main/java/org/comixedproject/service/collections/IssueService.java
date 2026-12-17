@@ -22,7 +22,7 @@ import java.util.List;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.collections.Issue;
 import org.comixedproject.repositories.collections.IssueRepository;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Log4j2
 public class IssueService {
   @Autowired private IssueRepository issueRepository;
-  @Autowired private ComicService comicServices;
+  @Autowired private OldComicService comicServices;
 
   /**
    * Returns the number of issues for the given series and volume.

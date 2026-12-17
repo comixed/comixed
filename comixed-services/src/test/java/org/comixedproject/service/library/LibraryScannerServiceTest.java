@@ -30,7 +30,7 @@ import java.nio.file.*;
 import java.util.HashSet;
 import java.util.Set;
 import org.comixedproject.service.admin.ConfigurationService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.comicfiles.ComicFileService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,7 +54,7 @@ class LibraryScannerServiceTest {
 
   @InjectMocks private LibraryScannerService scanner;
   @Mock private ConfigurationService configurationService;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ComicFileService comicFileService;
   @Mock private WatchService watchService;
   @Mock private WatchKey key;

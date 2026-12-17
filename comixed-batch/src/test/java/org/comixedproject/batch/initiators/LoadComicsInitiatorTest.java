@@ -29,7 +29,7 @@ import java.util.List;
 import org.comixedproject.model.batch.LoadComicsEvent;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,7 +50,7 @@ import org.springframework.batch.core.launch.JobRestartException;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class LoadComicsInitiatorTest {
   @InjectMocks private LoadComicsInitiator initiator;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private BatchProcessesService batchProcessesService;
 
   @Mock(name = ADD_PAGES_TO_IMAGE_CACHE_JOB)

@@ -27,7 +27,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 import org.comixedproject.model.comicbooks.Comic;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -39,7 +39,7 @@ class ScrapeComicReaderTest {
   private static final int MAX_RECORDS = 25;
 
   @InjectMocks private ScrapeComicReader reader;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private Comic comic;
 
   private List<Comic> comicList = new ArrayList<>();

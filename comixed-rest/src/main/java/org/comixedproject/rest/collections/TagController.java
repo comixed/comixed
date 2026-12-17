@@ -24,7 +24,7 @@ import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.collections.LoadCollectionEntriesRequest;
 import org.comixedproject.model.net.collections.LoadCollectionEntriesResponse;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.views.View;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @Log4j2
 public class TagController {
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
 
   /**
    * Returns comics for the provided tag type.

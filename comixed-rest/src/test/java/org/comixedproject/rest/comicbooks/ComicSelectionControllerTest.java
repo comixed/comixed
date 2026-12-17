@@ -32,7 +32,6 @@ import java.util.List;
 import java.util.Set;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.comicbooks.*;
-import org.comixedproject.opds.OPDSUtils;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
 import org.comixedproject.service.library.DisplayableComicService;
@@ -64,7 +63,6 @@ class ComicSelectionControllerTest {
   @Mock private ComicSelectionService comicSelectionService;
   @Mock private DisplayableComicService displayableComicService;
   @Mock private UserService userService;
-  @Mock private OPDSUtils opdsUtils;
   @Mock private HttpSession httpSession;
   @Mock private Set<Long> selectedIds;
   @Mock private Principal principal;
@@ -142,8 +140,6 @@ class ComicSelectionControllerTest {
 
   @Test
   void addComicsByTagTypeAndValue() throws ComicSelectionException {
-    when(opdsUtils.urlDecodeString(TEST_TAG_VALUE)).thenReturn(TEST_TAG_VALUE);
-
     controller.addComicsByTagTypeAndValue(httpSession, principal, TEST_TAG_TYPE, TEST_TAG_VALUE);
 
     verify(httpSession).getAttribute(LIBRARY_SELECTIONS);
@@ -154,8 +150,6 @@ class ComicSelectionControllerTest {
 
   @Test
   void removeComicsByTagTypeAndValue() throws ComicSelectionException {
-    when(opdsUtils.urlDecodeString(TEST_TAG_VALUE)).thenReturn(TEST_TAG_VALUE);
-
     controller.removeComicsByTagTypeAndValue(httpSession, principal, TEST_TAG_TYPE, TEST_TAG_VALUE);
 
     verify(httpSession).getAttribute(LIBRARY_SELECTIONS);

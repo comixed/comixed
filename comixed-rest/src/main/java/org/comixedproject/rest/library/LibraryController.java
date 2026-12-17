@@ -37,7 +37,7 @@ import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.comicbooks.ComicException;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.library.LibraryException;
 import org.comixedproject.service.library.LibraryService;
 import org.comixedproject.service.library.RemoteLibraryStateService;
@@ -61,7 +61,7 @@ import org.springframework.web.bind.annotation.*;
 public class LibraryController {
   @Autowired private LibraryService libraryService;
   @Autowired private RemoteLibraryStateService remoteLibraryStateService;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ConfigurationService configurationService;
   @Autowired private ComicSelectionService comicSelectionService;
 

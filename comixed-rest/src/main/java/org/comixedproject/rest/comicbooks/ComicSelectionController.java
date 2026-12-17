@@ -25,7 +25,6 @@ import java.util.Set;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.comicbooks.*;
-import org.comixedproject.opds.OPDSUtils;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
 import org.comixedproject.service.library.DisplayableComicService;
@@ -46,12 +45,11 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Log4j2
 public class ComicSelectionController {
-  /** The comic book selections session property name. */
   public static final String LIBRARY_SELECTIONS = "library.selections";
+  private static final String ENCODED_SLASH = "[SLASH]";
 
   @Autowired private ComicSelectionService comicSelectionService;
   @Autowired private UserService userService;
-  @Autowired private OPDSUtils opdsUtils;
   @Autowired private DisplayableComicService displayableComicService;
   @Autowired private DuplicateComicService duplicateComicService;
 
@@ -183,7 +181,7 @@ public class ComicSelectionController {
       @PathVariable("tagValue") final String tagValue)
       throws ComicSelectionException {
     final String email = principal.getName();
-    final String decodedTagValue = this.opdsUtils.urlDecodeString(tagValue);
+    final String decodedTagValue = tagValue.replace(ENCODED_SLASH, "/");
     log.info(
         "Adding multiple comic books by tag type and value: email={} type={} value={}",
         email,
@@ -191,7 +189,7 @@ public class ComicSelectionController {
         decodedTagValue);
     final Set<Long> selections =
         this.comicSelectionService.decodeSelections(session.getAttribute(LIBRARY_SELECTIONS));
-    this.comicSelectionService.addByTagTypeAndValue(selections, tagType, tagValue);
+    this.comicSelectionService.addByTagTypeAndValue(selections, tagType, decodedTagValue);
     this.comicSelectionService.publishSelections(email, selections);
     session.setAttribute(
         LIBRARY_SELECTIONS, this.comicSelectionService.encodeSelections(selections));
@@ -216,7 +214,7 @@ public class ComicSelectionController {
       @PathVariable("tagValue") final String tagValue)
       throws ComicSelectionException {
     final String email = principal.getName();
-    final String decodedTagValue = this.opdsUtils.urlDecodeString(tagValue);
+    final String decodedTagValue = tagValue.replace(ENCODED_SLASH, "/");
 
     log.info(
         "Removing multiple comic books by tag type and value: email={} type={} value={}",
@@ -225,7 +223,7 @@ public class ComicSelectionController {
         decodedTagValue);
     final Set<Long> selections =
         this.comicSelectionService.decodeSelections(session.getAttribute(LIBRARY_SELECTIONS));
-    this.comicSelectionService.removeByTagTypeAndValue(selections, tagType, tagValue);
+    this.comicSelectionService.removeByTagTypeAndValue(selections, tagType, decodedTagValue);
     this.comicSelectionService.publishSelections(email, selections);
     session.setAttribute(
         LIBRARY_SELECTIONS, this.comicSelectionService.encodeSelections(selections));

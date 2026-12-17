@@ -35,7 +35,7 @@ import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicfiles.ComicFile;
 import org.comixedproject.model.comicfiles.ComicFileGroup;
 import org.comixedproject.model.metadata.FilenameMetadata;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.metadata.FilenameScrapingRuleService;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
@@ -69,7 +69,7 @@ class ComicFileServiceTest {
   @InjectMocks private ComicFileService service;
   @Mock private ComicAdaptor comicAdaptor;
   @Mock private ComicFileAdaptor comicFileAdaptor;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ComicStateAdaptor comicStateAdaptor;
   @Mock private ApplicationEventPublisher applicationEventPublisher;
   @Mock private FilenameScrapingRuleService filenameScrapingRuleService;

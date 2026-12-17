@@ -29,7 +29,7 @@ import org.comixedproject.model.collections.CollectionEntry;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.collections.LoadCollectionEntriesRequest;
 import org.comixedproject.model.net.collections.LoadCollectionEntriesResponse;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -48,7 +48,7 @@ class TagControllerTest {
   private static final long TEST_COMIC_COUNT = RandomUtils.nextLong();
 
   @InjectMocks private TagController controller;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private List<CollectionEntry> collectionEntryList;
 
   @Test

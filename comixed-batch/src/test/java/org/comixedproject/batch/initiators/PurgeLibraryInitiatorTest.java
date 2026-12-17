@@ -8,7 +8,7 @@ import static org.mockito.Mockito.*;
 
 import org.comixedproject.model.batch.PurgeLibraryEvent;
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +32,7 @@ class PurgeLibraryInitiatorTest {
   private static final Long TEST_COMICS_MARKED_FOR_DELETION = 717L;
 
   @InjectMocks private PurgeLibraryInitiator initiator;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private BatchProcessesService batchProcessesService;
 
   @Mock

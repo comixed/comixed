@@ -18,30 +18,39 @@
 
 package org.comixedproject.opds.model;
 
+import java.util.Objects;
 import lombok.Getter;
-import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import tools.jackson.dataformat.xml.annotation.JacksonXmlProperty;
 
 /**
- * <code>OpenSearchUrl</code> represents a single URL in a {@link OpenSearchDescriptor}.
+ * <code>OpenSearchUrl</code> represents a URL template in an OpenSearch description.
  *
  * @author Darryl L. Pierce
  */
-@RequiredArgsConstructor
 public class OpenSearchUrl {
+  public static final String COMIXED_NAMESPACE = "https://comixedproject.org/ns/opensearch/1.0/";
+
+  @Getter
   @JacksonXmlProperty(localName = "type", isAttribute = true)
-  @Getter
-  @NonNull
-  private String type;
+  private final String type;
 
-  @JacksonXmlProperty(localName = "method", isAttribute = true)
   @Getter
-  @NonNull
-  private String method = "get";
-
   @JacksonXmlProperty(localName = "template", isAttribute = true)
+  private final String template;
+
   @Getter
-  @NonNull
-  private String template;
+  @JacksonXmlProperty(localName = "pageOffset", isAttribute = true)
+  private final String pageOffset = "0";
+
+  @Getter
+  @JacksonXmlProperty(
+      localName = "comixed",
+      namespace = "http://www.w3.org/2000/xmlns/",
+      isAttribute = true)
+  private final String comixedNamespace = COMIXED_NAMESPACE;
+
+  public OpenSearchUrl(String type, String template) {
+    this.type = Objects.requireNonNull(type);
+    this.template = Objects.requireNonNull(template);
+  }
 }

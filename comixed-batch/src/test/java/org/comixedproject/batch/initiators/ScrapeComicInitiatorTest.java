@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 import org.comixedproject.model.batch.ScrapeMetadataEvent;
 import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,7 +54,7 @@ class ScrapeComicInitiatorTest {
   private static final long TEST_CONFIGURED_ERROR_THRESHOLD = 100L;
 
   @InjectMocks private ScrapeComicInitiator initiator;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private BatchProcessesService batchProcessesService;
   @Mock private ConfigurationService configurationService;
 

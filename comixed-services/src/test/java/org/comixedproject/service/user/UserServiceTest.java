@@ -31,7 +31,7 @@ import org.comixedproject.model.user.ComiXedRole;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.users.ComiXedRoleRepository;
 import org.comixedproject.repositories.users.ComiXedUserRepository;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -60,7 +60,7 @@ class UserServiceTest {
   @InjectMocks private UserService service;
   @Mock private ComiXedUserRepository userRepository;
   @Mock private ComiXedRoleRepository roleRepository;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private GenericUtilitiesAdaptor genericUtilitiesAdaptor;
   @Mock private PublishCurrentUserAction publishCurrentUserAction;
   @Mock private ComiXedUser user;

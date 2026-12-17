@@ -32,7 +32,7 @@ import org.comixedproject.plugins.PluginRuntime;
 import org.comixedproject.plugins.PluginRuntimeException;
 import org.comixedproject.plugins.PluginRuntimeLocator;
 import org.comixedproject.repositories.plugin.LibraryPluginRepository;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.lists.ReadingListService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
@@ -64,7 +64,7 @@ class LibraryPluginServiceTest {
   @Mock private PublishLibraryPluginUpdateAction publishLibraryPluginUpdateAction;
   @Mock private UserService userService;
   @Mock private PluginRuntimeLocator pluginRuntimeLocator;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ReadingListService readingListService;
   @Mock private ComiXedUser user;
   @Mock private LibraryPlugin libraryPlugin;

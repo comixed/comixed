@@ -30,7 +30,7 @@ import org.comixedproject.messaging.comicbooks.PublishProcessComicsStatusAction;
 import org.comixedproject.model.batch.BatchProcessDetail;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.messaging.batch.ProcessComicsStatus;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,7 +51,7 @@ class LoadFileContentsChunkListenerTest {
 
   @InjectMocks private LoadFileContentsChunkListener listener;
   @Mock private Chunk<Comic> chunk;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private StepExecution stepExecution;
   @Mock private JobInstance jobInstance;
   @Mock private JobExecution jobExecution;

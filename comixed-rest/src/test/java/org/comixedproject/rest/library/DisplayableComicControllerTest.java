@@ -36,7 +36,7 @@ import org.comixedproject.model.net.library.*;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.library.LibraryException;
 import org.comixedproject.service.lists.ReadingListException;
@@ -93,7 +93,7 @@ class DisplayableComicControllerTest {
 
   @InjectMocks private DisplayableComicController controller;
   @Mock private DisplayableComicService displayableComicService;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ComicSelectionService comicSelectionService;
   @Mock private UserService userService;
   @Mock private ReadingListService readingListService;

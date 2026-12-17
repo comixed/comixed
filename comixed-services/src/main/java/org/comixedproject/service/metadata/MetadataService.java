@@ -45,8 +45,8 @@ import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.collections.IssueService;
 import org.comixedproject.service.collections.ScrapedStoryService;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicbooks.ImprintService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.metadata.action.ProcessComicDescriptionAction;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
@@ -72,7 +72,7 @@ public class MetadataService {
   @Autowired private ScrapedStoryService scrapedStoryService;
   @Autowired private ObjectMapper objectMapper;
   @Autowired private MetadataCacheService metadataCacheService;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ComicStateAdaptor comicStateAdaptor;
   @Autowired private ImprintService imprintService;
   @Autowired private IssueService issueService;

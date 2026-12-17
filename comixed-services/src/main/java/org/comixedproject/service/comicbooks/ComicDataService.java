@@ -52,7 +52,7 @@ import org.springframework.util.StringUtils;
 @Log4j2
 public class ComicDataService {
   @Autowired private DisplayableComicService displayableComicService;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ComicPageService comicPageService;
   @Autowired private ComicMetadataSourceService comicMetadataSourceService;
   @Autowired private ComicTagService comicTagService;

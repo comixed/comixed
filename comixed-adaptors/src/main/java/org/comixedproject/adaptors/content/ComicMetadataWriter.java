@@ -23,37 +23,34 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.stream.Collectors;
 import lombok.extern.log4j.Log4j2;
-import org.comixedproject.model.comicbooks.*;
+import org.comixedproject.model.comicbooks.Comic;
+import org.comixedproject.model.comicbooks.ComicMetadataSource;
+import org.comixedproject.model.comicbooks.ComicTag;
+import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.metadata.ComicInfo;
 import org.comixedproject.model.metadata.ComicInfoMetadataSource;
 import org.comixedproject.model.metadata.PageInfo;
 import org.comixedproject.model.metadata.PageType;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.converter.xml.JacksonXmlHttpMessageConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.dataformat.xml.XmlMapper;
 
 @Component
 @Log4j2
 public class ComicMetadataWriter implements InitializingBean {
-
-  @Autowired
-  @Qualifier("xmlHttpMessageConverter")
-  private JacksonXmlHttpMessageConverter xmlConverter;
-
   private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
+  private XmlMapper xmlMapper;
+
   @Override
-  public void afterPropertiesSet() throws Exception {
-    this.xmlConverter
-        .getMapper()
-        .rebuild()
-        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-        .build();
+  public void afterPropertiesSet() {
+    this.xmlMapper =
+        XmlMapper.builder()
+            .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+            .build();
   }
 
   /**
@@ -185,7 +182,7 @@ public class ComicMetadataWriter implements InitializingBean {
         });
     try {
       log.trace("Generating ComicInfo.xml data");
-      return this.xmlConverter.getMapper().writeValueAsBytes(comicInfo);
+      return this.xmlMapper.writeValueAsBytes(comicInfo);
     } catch (JacksonException error) {
       throw new ContentAdaptorException("Failed to write ComicInfo.xml data", error);
     }

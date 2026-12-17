@@ -30,7 +30,7 @@ import org.comixedproject.adaptors.file.FileAdaptor;
 import org.comixedproject.model.archives.ArchiveType;
 import org.comixedproject.model.batch.UpdateMetadataEvent;
 import org.comixedproject.model.comicbooks.Comic;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.comicpages.PageCacheService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,7 +44,7 @@ class LibraryServiceTest {
       "/home/ComiXedReader/.comixed/image-cache";
 
   @InjectMocks private LibraryService service;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ArchiveType archiveType;
   @Mock private Comic comic;
   @Mock private FileAdaptor fileAdaptor;

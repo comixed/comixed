@@ -21,7 +21,7 @@ import static org.comixedproject.batch.comicbooks.LoadComicsConfiguration.*;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.batch.LoadComicsEvent;
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
@@ -47,7 +47,7 @@ import org.springframework.stereotype.Component;
 public class LoadComicsInitiator {
   private static final Object MUTEX = new Object();
 
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private BatchProcessesService batchProcessesService;
 
   @Autowired

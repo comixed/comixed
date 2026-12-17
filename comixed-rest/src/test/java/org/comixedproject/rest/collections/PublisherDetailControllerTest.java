@@ -32,7 +32,7 @@ import org.comixedproject.model.net.collections.LoadPublisherDetailResponse;
 import org.comixedproject.model.net.collections.LoadPublisherListRequest;
 import org.comixedproject.model.net.collections.LoadPublisherListResponse;
 import org.comixedproject.service.collections.PublisherDetailService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -51,7 +51,7 @@ class PublisherDetailControllerTest {
   private static final String TEST_FILTER_TEXT = "The filter text";
 
   @InjectMocks private PublisherDetailController controller;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private PublisherDetailService publisherDetailService;
   @Mock private List<SeriesDetail> seriesDetailList;
   @Mock private List<PublisherDetail> publisherDetailList;

@@ -25,7 +25,7 @@ import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.batch.ScrapeMetadataEvent;
 import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.parameters.InvalidJobParametersException;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
@@ -51,7 +51,7 @@ public class ScrapeComicInitiator {
   private static final Object MUTEX = new Object();
   public static final long DEFAULT_ERROR_THRESHOLD = 10L;
 
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private BatchProcessesService batchProcessesService;
   @Autowired private ConfigurationService configurationService;
 

@@ -23,7 +23,7 @@ import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.library.PublishRemoteLibraryUpdateAction;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.net.library.RemoteLibraryState;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.comixedproject.state.comicbooks.ComicStateListener;
 import org.springframework.beans.factory.InitializingBean;
@@ -40,7 +40,7 @@ import org.springframework.stereotype.Service;
 @Log4j2
 public class RemoteLibraryStateService implements InitializingBean, ComicStateListener {
   @Autowired private ComicStateAdaptor comicStateAdaptor;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private DuplicateComicService duplicateComicService;
   @Autowired private PublishRemoteLibraryUpdateAction publishRemoteLibraryUpdateAction;
 

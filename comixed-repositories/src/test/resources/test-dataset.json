@@ -8,7 +8,10 @@
       "archive_type": "CBZ",
       "comic_state": "STABLE",
       "comic_type": "ISSUE",
+      "title": "Amazing Spider-Man",
+      "description": "The beginning of a new adventure",
       "publisher": "The Publisher",
+      "imprint": "Marvel Comics",
       "series": "The Series",
       "volume": "2026",
       "issue_number": "1",
@@ -21,6 +24,154 @@
       "editing_metadata": false,
       "added_date": "[YESTERDAY_TIMESTAMP]",
       "last_modified_date": "[DAY,NOW]"
+    },
+    {
+      "comic_id": 10001,
+      "comic_uuid": "b1f05a17-8a5b-4d92-9e4a-000000000001",
+      "filename": "/library/comic-2.cbz",
+      "missing": false,
+      "archive_type": "CBZ",
+      "comic_state": "STABLE",
+      "comic_type": "ISSUE",
+      "title": "Fantastic Four",
+      "description": "The team faces a new threat",
+      "publisher": "The Publisher",
+      "imprint": "Marvel Comics",
+      "series": "The Series",
+      "volume": "2026",
+      "issue_number": "2",
+      "loading_file_contents": false,
+      "updating_metadata": false,
+      "batch_updating_metadata": false,
+      "batch_scraping": false,
+      "organizing": false,
+      "purging": false,
+      "editing_metadata": false,
+      "added_date": "[YESTERDAY_TIMESTAMP]",
+      "last_modified_date": "[DAY,NOW]"
+    },
+    {
+      "comic_id": 10002,
+      "comic_uuid": "b1f05a17-8a5b-4d92-9e4a-000000000002",
+      "filename": "/library/comic-3.cbz",
+      "missing": false,
+      "archive_type": "CBZ",
+      "comic_state": "STABLE",
+      "comic_type": "ISSUE",
+      "title": "Batman",
+      "description": "The Dark Knight returns",
+      "publisher": "The Publisher",
+      "imprint": "DC Comics",
+      "series": "The Series",
+      "volume": "2026",
+      "issue_number": "3",
+      "loading_file_contents": false,
+      "updating_metadata": false,
+      "batch_updating_metadata": false,
+      "batch_scraping": false,
+      "organizing": false,
+      "purging": false,
+      "editing_metadata": false,
+      "added_date": "[YESTERDAY_TIMESTAMP]",
+      "last_modified_date": "[DAY,NOW]"
+    }
+  ],
+  "comic_tags_v4": [
+    {
+      "comic_tag_id": 10000,
+      "comic_id": 10000,
+      "tag_type": "CHARACTER",
+      "tag_value": "Spider-Man"
+    },
+    {
+      "comic_tag_id": 10001,
+      "comic_id": 10000,
+      "tag_type": "TEAM",
+      "tag_value": "Avengers"
+    },
+    {
+      "comic_tag_id": 10002,
+      "comic_id": 10000,
+      "tag_type": "LOCATION",
+      "tag_value": "New York"
+    },
+    {
+      "comic_tag_id": 10003,
+      "comic_id": 10000,
+      "tag_type": "STORY",
+      "tag_value": "The New Beginning"
+    },
+    {
+      "comic_tag_id": 10004,
+      "comic_id": 10000,
+      "tag_type": "WRITER",
+      "tag_value": "Stan Lee"
+    },
+    {
+      "comic_tag_id": 10005,
+      "comic_id": 10001,
+      "tag_type": "CHARACTER",
+      "tag_value": "Reed Richards"
+    },
+    {
+      "comic_tag_id": 10006,
+      "comic_id": 10001,
+      "tag_type": "TEAM",
+      "tag_value": "Fantastic Four"
+    },
+    {
+      "comic_tag_id": 10007,
+      "comic_id": 10001,
+      "tag_type": "LOCATION",
+      "tag_value": "New York"
+    },
+    {
+      "comic_tag_id": 10008,
+      "comic_id": 10001,
+      "tag_type": "STORY",
+      "tag_value": "The New Threat"
+    },
+    {
+      "comic_tag_id": 10009,
+      "comic_id": 10001,
+      "tag_type": "WRITER",
+      "tag_value": "Jack Kirby"
+    },
+    {
+      "comic_tag_id": 10010,
+      "comic_id": 10002,
+      "tag_type": "CHARACTER",
+      "tag_value": "Bruce Wayne"
+    },
+    {
+      "comic_tag_id": 10011,
+      "comic_id": 10002,
+      "tag_type": "TEAM",
+      "tag_value": "Justice League"
+    },
+    {
+      "comic_tag_id": 10012,
+      "comic_id": 10002,
+      "tag_type": "LOCATION",
+      "tag_value": "Gotham"
+    },
+    {
+      "comic_tag_id": 10013,
+      "comic_id": 10002,
+      "tag_type": "STORY",
+      "tag_value": "Dark Knight"
+    },
+    {
+      "comic_tag_id": 10014,
+      "comic_id": 10002,
+      "tag_type": "WRITER",
+      "tag_value": "Bob Kane"
+    },
+    {
+      "comic_tag_id": 10015,
+      "comic_id": 10002,
+      "tag_type": "OTHER",
+      "tag_value": "Gotham Gazette"
     }
   ],
   "comixed_roles_v4": [
@@ -40,6 +191,13 @@
       "password_hash": "12345",
       "created_on": "[DAY,NOW]",
       "last_logged_on": "[DAY,NOW]"
+    },
+    {
+      "comixed_user_id": 1001,
+      "email": "reader2@comixedproject.org",
+      "password_hash": "12345",
+      "created_on": "[DAY,NOW]",
+      "last_logged_on": "[DAY,NOW]"
     }
   ],
   "comixed_user_roles_v4": [
@@ -52,6 +210,10 @@
     {
       "comixed_user_id": 1000,
       "comic_id": 10000
+    },
+    {
+      "comixed_user_id": 1001,
+      "comic_id": 10001
     }
   ]
 }

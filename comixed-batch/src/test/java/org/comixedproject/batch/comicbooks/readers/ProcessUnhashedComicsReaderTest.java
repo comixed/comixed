@@ -25,7 +25,7 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 import org.comixedproject.model.comicbooks.Comic;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,7 +41,7 @@ class ProcessUnhashedComicsReaderTest {
   private static final int MAX_RECORDS = 25;
 
   @InjectMocks private ProcessUnhashedComicsReader reader;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private Comic comic;
 
   private List<Comic> comicList = new ArrayList<>();

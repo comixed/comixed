@@ -34,12 +34,13 @@ import org.springframework.test.context.ContextConfiguration;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class ComiXedUserRepositoryTest extends AbstractRepositoryTest {
   private static final long TEST_USER_ID = 1000L;
+  private static final long INVALID_USER_ID = 9999L;
 
   @Autowired private ComiXedUserRepository repository;
 
   @Test
   void getById_invalidId() {
-    final ComiXedUser result = repository.getById(TEST_USER_ID + 1L);
+    final ComiXedUser result = repository.getById(INVALID_USER_ID);
 
     assertNull(result);
   }
