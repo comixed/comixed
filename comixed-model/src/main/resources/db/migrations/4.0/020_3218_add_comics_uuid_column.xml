@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<databaseChangeLog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
+    <changeSet id="020_3218_add_comics_uuid_column-add-column" author="mcpierce">
+        <addColumn tableName="comics_v4">
+            <column name="comic_uuid" type="varchar(36)"/>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="020_3218_add_comics_uuid_column-backfill-h2" author="mcpierce" dbms="h2">
+        <sql>UPDATE comics_v4
+             SET comic_uuid = RANDOM_UUID()
+             WHERE comic_uuid IS NULL</sql>
+    </changeSet>
+
+    <changeSet id="020_3218_add_comics_uuid_column-backfill-mysql" author="mcpierce" dbms="mysql">
+        <sql>UPDATE comics_v4
+             SET comic_uuid = UUID()
+             WHERE comic_uuid IS NULL</sql>
+    </changeSet>
+
+    <changeSet id="020_3218_add_comics_uuid_column-backfill-mariadb" author="mcpierce" dbms="mariadb">
+        <sql>UPDATE comics_v4
+             SET comic_uuid = UUID()
+             WHERE comic_uuid IS NULL</sql>
+    </changeSet>
+
+    <changeSet id="020_3218_add_comics_uuid_column-backfill-postgres" author="mcpierce" dbms="postgresql">
+        <sql>UPDATE comics_v4
+             SET comic_uuid = gen_random_uuid()
+             WHERE comic_uuid IS NULL</sql>
+    </changeSet>
+
+    <changeSet id="020_3218_add_comics_uuid_column-not-null" author="mcpierce">
+        <addNotNullConstraint tableName="comics_v4"
+                              columnName="comic_uuid"
+                              columnDataType="uuid"/>
+
+        <createIndex tableName="comics_v4" indexName="comics_v4_comic_uuid">
+            <column name="comic_uuid"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
