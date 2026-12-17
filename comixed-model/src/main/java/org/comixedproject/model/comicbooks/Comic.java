@@ -34,6 +34,8 @@ import org.comixedproject.model.library.PublicationDetail;
 import org.comixedproject.model.state.StatefulItem;
 import org.comixedproject.views.View;
 import org.hibernate.annotations.Formula;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import org.springframework.data.annotation.CreatedDate;
 
 /**
@@ -59,6 +61,12 @@ public class Comic implements StatefulItem<ComicState>, PublicationDetail {
   })
   @Getter
   private Long comicId;
+
+  @Column(name = "comic_uuid", length = 36, nullable = false, unique = true, updatable = false)
+  @JdbcTypeCode(SqlTypes.VARCHAR)
+  @JsonProperty("uuid")
+  @Getter
+  private UUID uuid = UUID.randomUUID();
 
   @OneToMany(mappedBy = "comic", cascade = CascadeType.ALL, orphanRemoval = true)
   @OrderColumn(name = "page_number")

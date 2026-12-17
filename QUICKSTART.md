@@ -52,8 +52,6 @@ the default. To enable a different database, such as MySQL, you would need
 to uncomment the lines for that server type and comment out the others. Then
 restart the server to have it pick up those changes.
 
-
-
 # Installing The Server
 
 To install ComiXed, simply extract the [release bundle](https://github.com/comixed/comixed/releases)
@@ -63,7 +61,6 @@ in the directory from which you wish to run it. Several directories are created:
  * **$ROOT/config** which contains the example external configuration file,
  * **$ROOT/docs** which contains any documentation, as well as the project's license, and
  * **$ROOT/lib** which will hold any plugins, external libraries, and extensions. 
-
 
 # Configuring The Application
 
@@ -106,6 +103,22 @@ It's beyond the scope of this document to show how to do these steps. But
 you can always check the comixed mailing list archives for where others
 have described how to do these steps.
 
+### Postgres And UUIDs
+
+If you are using an older version of Postgres, then you'll need to ensure
+that it can generate UUIDs.
+
+As an administrator in Postgres, run the following command:
+
+```postgresql
+-- enable the extension
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- verify it works
+SELECT gen_random_uuid();
+-- if the migration has already been run, then insert the missing UUIDs
+UPDATE comics_v4 SET comic_uuid = gen_random_uuid() WHERE comic_uuid IS NULL;
+```
+
 
 ## Adding Extensions And Plugins
 
@@ -125,7 +138,6 @@ lists the directories used:
 |------------|---------------------------|
 | Extensions | $HOME/.comixed/extensions |
 | Plugins    | $HOME/.comixed/plugins    |
-
 
 # Launching The Application
 
@@ -280,8 +292,6 @@ You can select any pending comic by simply clicking on its row in the queue.
 
 You can remove a comic from the scraping queue by clicking on the trashcan
 icon for that entry.
-
-
 
 # Reading Your Library
 

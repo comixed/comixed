@@ -2,6 +2,7 @@
   "comics_v4": [
     {
       "comic_id": 10000,
+      "comic_uuid": "ced8fc94-8060-4cc7-a930-87e54340d9c6",
       "filename": "/library/comic-1.cbz",
       "missing": false,
       "archive_type": "CBZ",
