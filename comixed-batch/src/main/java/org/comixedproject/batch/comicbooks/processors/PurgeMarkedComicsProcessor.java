@@ -25,7 +25,7 @@ import lombok.extern.log4j.Log4j2;
 import org.comixedproject.adaptors.file.FileAdaptor;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.service.admin.ConfigurationService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.lists.ReadingListService;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
@@ -41,7 +41,7 @@ import org.springframework.stereotype.Component;
 @StepScope
 @Log4j2
 public class PurgeMarkedComicsProcessor implements ItemProcessor<Comic, Comic> {
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ReadingListService readingListService;
   @Autowired private ConfigurationService configurationService;
   @Autowired private FileAdaptor fileAdaptor;

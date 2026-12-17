@@ -31,6 +31,7 @@ import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -57,45 +58,91 @@ public class ComiXedAuthenticationFilter extends OncePerRequestFilter {
       HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
       throws ServletException, IOException {
     String header = request.getHeader(HEADER_STRING);
-    String username = null;
-    String password = null;
-    String authToken = null;
-    if (StringUtils.startsWith(header, TOKEN_PREFIX)) {
-      authToken = header.replace(TOKEN_PREFIX, "").trim();
-      try {
-        username = this.jwtTokenUtil.getEmailFromToken(authToken);
-      } catch (Exception error) {
-        log.trace("Unable to extract username from auth token", error);
-      }
-    } else if (StringUtils.startsWith(header, BASIC_PREFIX)) {
-      String base64Credentials = header.substring(BASIC_PREFIX.length()).trim();
-      byte[] credDecoded = Base64.getDecoder().decode(base64Credentials);
-      var credentials = new String(credDecoded, StandardCharsets.UTF_8);
 
-      String[] userDetails = credentials.split(":", 2);
-      if (!userDetails[0].equals(USER_PREFIX)) {
-        username = userDetails[0];
-        password = this.genericUtilitiesAdaptor.createHash(userDetails[1].getBytes());
-      }
-    } else {
-      log.trace("couldn't find bearer string, will ignore the header");
-    }
-    if (!StringUtils.isEmpty(username)
-        && (SecurityContextHolder.getContext().getAuthentication() == null)) {
-
-      var userDetails = this.userDetailsService.loadUserByUsername(username);
-
-      if (userDetails.getPassword().equals(password)
-          || this.jwtTokenUtil.validateToken(authToken, userDetails).booleanValue()) {
-        var authentication =
-            new UsernamePasswordAuthenticationToken(
-                userDetails, null, userDetails.getAuthorities());
-        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-        log.trace("authenticated user " + username + ", setting security context");
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+    if (SecurityContextHolder.getContext().getAuthentication() == null) {
+      if (StringUtils.startsWith(header, TOKEN_PREFIX)) {
+        authenticateBearerToken(header.substring(TOKEN_PREFIX.length()).trim(), request);
+      } else if (StringUtils.startsWith(header, BASIC_PREFIX)) {
+        authenticateBasicCredentials(header.substring(BASIC_PREFIX.length()).trim(), request);
+      } else {
+        log.trace("couldn't find bearer string, will ignore the header");
       }
     }
 
     filterChain.doFilter(request, response);
+  }
+
+  private void authenticateBasicCredentials(String encodedCredentials, HttpServletRequest request) {
+    final String credentials;
+
+    try {
+      credentials =
+          new String(Base64.getDecoder().decode(encodedCredentials), StandardCharsets.UTF_8);
+    } catch (IllegalArgumentException error) {
+      log.trace("Unable to decode Basic authentication credentials", error);
+      return;
+    }
+
+    int separator = credentials.indexOf(':');
+    if (separator <= 0 || separator == credentials.length() - 1) {
+      log.trace("Basic authentication credentials are incomplete");
+      return;
+    }
+
+    String username = credentials.substring(0, separator);
+    String password = credentials.substring(separator + 1);
+
+    if (USER_PREFIX.equals(username)) {
+      return;
+    }
+
+    String passwordHash =
+        this.genericUtilitiesAdaptor.createHash(password.getBytes(StandardCharsets.UTF_8));
+
+    try {
+      var userDetails = this.userDetailsService.loadUserByUsername(username);
+
+      if (userDetails.getPassword().equals(passwordHash)) {
+        setAuthentication(userDetails, username, request);
+      }
+    } catch (UsernameNotFoundException error) {
+      log.trace("Unable to authenticate unknown user: {}", username);
+    }
+  }
+
+  private void authenticateBearerToken(String authToken, HttpServletRequest request) {
+    final String username;
+
+    try {
+      username = this.jwtTokenUtil.getEmailFromToken(authToken);
+    } catch (Exception error) {
+      log.trace("Unable to extract username from auth token", error);
+      return;
+    }
+
+    if (StringUtils.isEmpty(username)) {
+      return;
+    }
+
+    try {
+      var userDetails = this.userDetailsService.loadUserByUsername(username);
+
+      if (this.jwtTokenUtil.validateToken(authToken, userDetails).booleanValue()) {
+        setAuthentication(userDetails, username, request);
+      }
+    } catch (UsernameNotFoundException error) {
+      log.trace("Unable to authenticate unknown user: {}", username);
+    }
+  }
+
+  private void setAuthentication(
+      org.springframework.security.core.userdetails.UserDetails userDetails,
+      String username,
+      HttpServletRequest request) {
+    var authentication =
+        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+    log.trace("authenticated user " + username + ", setting security context");
+    SecurityContextHolder.getContext().setAuthentication(authentication);
   }
 }

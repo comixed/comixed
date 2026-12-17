@@ -25,7 +25,7 @@ import java.util.List;
 import org.comixedproject.model.collections.Issue;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.repositories.collections.IssueRepository;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,7 +47,7 @@ class IssueServiceTest {
 
   @InjectMocks private IssueService service;
   @Mock private IssueRepository issueRepository;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private List<Issue> savedIssueList;
   @Mock private Comic comic;
 

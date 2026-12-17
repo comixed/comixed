@@ -31,7 +31,7 @@ import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.lists.PublishStoryListUpdateAction;
 import org.comixedproject.model.collections.ScrapedStory;
 import org.comixedproject.repositories.collections.ScrapedStoryRepository;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.lists.StoryException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +49,7 @@ class ScrapedStoryServiceTest {
 
   @InjectMocks private ScrapedStoryService service;
   @Mock private ScrapedStoryRepository scrapedStoryRepository;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private PublishStoryListUpdateAction publishStoryListUpdateAction;
   @Mock private ScrapedStory story;
 

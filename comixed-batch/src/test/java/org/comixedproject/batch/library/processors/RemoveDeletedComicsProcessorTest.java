@@ -27,7 +27,7 @@ import java.io.File;
 import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
 import org.comixedproject.adaptors.file.FileAdaptor;
 import org.comixedproject.model.comicbooks.Comic;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -46,7 +46,7 @@ class RemoveDeletedComicsProcessorTest {
   private static final String TEST_FILENAME = "/Users/comixed/Documents/comics/comic.cbz";
 
   @InjectMocks private RemoveDeletedComicsProcessor processor;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private FileAdaptor fileAdaptor;
   @Mock private ComicAdaptor comicAdaptor;
   @Mock private StepExecution stepExecution;

@@ -32,7 +32,7 @@ import org.comixedproject.plugins.PluginRuntime;
 import org.comixedproject.plugins.PluginRuntimeException;
 import org.comixedproject.plugins.PluginRuntimeLocator;
 import org.comixedproject.repositories.plugin.LibraryPluginRepository;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.lists.ReadingListService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
@@ -63,7 +63,7 @@ public class LibraryPluginService {
   @Autowired private PublishLibraryPluginUpdateAction publishLibraryPluginUpateAction;
 
   // the following are provided to the plugin runtime and are not used by this service
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ReadingListService readingListService;
 
   /**

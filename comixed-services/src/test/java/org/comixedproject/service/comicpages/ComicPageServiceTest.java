@@ -33,7 +33,7 @@ import org.comixedproject.model.comicpages.ComicPage;
 import org.comixedproject.model.comicpages.ComicPageType;
 import org.comixedproject.repositories.comicpages.ComicPageRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,7 +60,7 @@ class ComicPageServiceTest {
 
   @InjectMocks private ComicPageService service;
   @Mock private ComicPageRepository comicPageRepository;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ComicStateAdaptor comicStateAdaptor;
   @Mock private GenericUtilitiesAdaptor genericUtilitiesAdaptor;
   @Mock private ComicPage page;

@@ -39,7 +39,7 @@ import org.comixedproject.model.net.DownloadDocument;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.lists.ReadingListRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,7 +70,7 @@ class ReadingListServiceTest {
   @InjectMocks private ReadingListService service;
   @Mock private ReadingListRepository readingListRepository;
   @Mock private UserService userService;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private CsvAdaptor csvAdaptor;
   @Mock private ReadingList readingList;
   @Mock private ReadingList savedReadingList;

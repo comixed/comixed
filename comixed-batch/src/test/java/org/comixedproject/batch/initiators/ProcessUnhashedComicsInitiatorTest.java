@@ -23,7 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -40,7 +40,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 @ExtendWith(MockitoExtension.class)
 class ProcessUnhashedComicsInitiatorTest {
   @InjectMocks private ProcessUnhashedComicsInitiator initiator;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private BatchProcessesService batchProcessesService;
 
   @Mock

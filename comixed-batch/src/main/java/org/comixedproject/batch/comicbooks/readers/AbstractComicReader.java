@@ -23,7 +23,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicbooks.Comic;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.springframework.batch.core.listener.StepExecutionListener;
 import org.springframework.batch.infrastructure.item.ItemReader;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 @Log4j2
 public abstract class AbstractComicReader implements ItemReader<Comic>, StepExecutionListener {
-  @Autowired protected ComicService comicService;
+  @Autowired protected OldComicService comicService;
 
   @Getter String batchName;
   @Getter @Setter List<Comic> comicList = null;

@@ -28,7 +28,7 @@ class ComicStateChangeAdaptorTest {
 
   @InjectMocks private ComicStateChangeAdaptor adaptor;
   @Mock private org.comixedproject.state.comicbooks.ComicStateAdaptor comicStateAdaptor;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private DisplayableComicService displayableComicService;
   @Mock private PublishComicUpdateAction comicUpdatePublishAction;
   @Mock private PublishComicRemovalAction comicRemovalPublishAction;

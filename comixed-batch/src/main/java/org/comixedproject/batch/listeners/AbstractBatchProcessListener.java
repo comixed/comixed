@@ -25,7 +25,7 @@ import org.comixedproject.messaging.batch.PublishBatchProcessDetailUpdateAction;
 import org.comixedproject.messaging.comicbooks.PublishProcessComicsStatusAction;
 import org.comixedproject.model.batch.BatchProcessDetail;
 import org.comixedproject.model.messaging.batch.ProcessComicsStatus;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.jspecify.annotations.Nullable;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.job.JobExecution;
@@ -43,7 +43,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 public abstract class AbstractBatchProcessListener implements StepExecutionListener {
   @Autowired private PublishProcessComicsStatusAction publishProcessComicsStatusAction;
   @Autowired private PublishBatchProcessDetailUpdateAction publishBatchProcessDetailUpdateAction;
-  @Autowired protected ComicService comicService;
+  @Autowired protected OldComicService comicService;
 
   @Getter private long jobId;
 

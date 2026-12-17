@@ -41,7 +41,7 @@ import org.comixedproject.model.net.metadata.*;
 import org.comixedproject.service.comicbooks.ComicException;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.metadata.MetadataCacheService;
 import org.comixedproject.service.metadata.MetadataService;
@@ -89,7 +89,7 @@ class ComicScrapingControllerTest {
   @Mock private MetadataService metadataService;
   @Mock private MetadataCacheService metadataCacheService;
   @Mock private ComicSelectionService comicSelectionService;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private DisplayableComicService displayableComicService;
   @Mock private List<VolumeMetadata> comicVolumeList;
   @Mock private IssueMetadata comicIssue;

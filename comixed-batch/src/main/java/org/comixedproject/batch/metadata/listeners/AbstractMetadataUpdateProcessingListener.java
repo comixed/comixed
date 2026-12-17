@@ -24,7 +24,7 @@ import lombok.extern.log4j.Log4j2;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.metadata.PublishMetadataUpdateProcessStateUpdateAction;
 import org.comixedproject.model.net.metadata.MetadataUpdateProcessUpdate;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -36,7 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  */
 @Log4j2
 public abstract class AbstractMetadataUpdateProcessingListener {
-  @Autowired protected ComicService comicService;
+  @Autowired protected OldComicService comicService;
 
   @Autowired
   protected PublishMetadataUpdateProcessStateUpdateAction

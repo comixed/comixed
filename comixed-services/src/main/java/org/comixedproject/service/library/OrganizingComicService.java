@@ -21,7 +21,7 @@ package org.comixedproject.service.library;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.library.OrganizingComic;
-import org.comixedproject.repositories.comicbooks.ComicRepository;
+import org.comixedproject.repositories.comicbooks.OldComicRepository;
 import org.comixedproject.repositories.library.OrganizingComicRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -39,7 +39,7 @@ import org.springframework.util.StringUtils;
 @Log4j2
 public class OrganizingComicService {
   @Autowired private OrganizingComicRepository organizingComicRepository;
-  @Autowired private ComicRepository comicRepository;
+  @Autowired private OldComicRepository comicRepository;
 
   /**
    * Loads a set of records from the database.

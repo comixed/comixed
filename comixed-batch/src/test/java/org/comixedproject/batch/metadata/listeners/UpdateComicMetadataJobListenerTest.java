@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.metadata.PublishMetadataUpdateProcessStateUpdateAction;
 import org.comixedproject.model.net.metadata.MetadataUpdateProcessUpdate;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,7 +47,7 @@ class UpdateComicMetadataJobListenerTest {
       publishMetadataUpdateProcessStateUpdateAction;
 
   @InjectMocks private UpdateComicMetadataJobListener listener;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private JobExecution jobExecution;
   @Mock private ExecutionContext executionContext;
 

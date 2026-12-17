@@ -89,7 +89,7 @@ public class ComiXedSecurityConfiguration {
    */
   @Bean
   public SecurityFilterChain opdsSecurityFilterChain(final HttpSecurity http) {
-    http.securityMatcher("/opds/**", "/reader/v1/**")
+    http.securityMatcher("/opds/**")
         .authorizeHttpRequests(authz -> authz.anyRequest().hasRole("READER"))
         .httpBasic(Customizer.withDefaults());
     http.addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class);

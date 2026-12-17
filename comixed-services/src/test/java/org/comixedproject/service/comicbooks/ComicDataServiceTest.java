@@ -63,7 +63,7 @@ class ComicDataServiceTest {
 
   @InjectMocks private ComicDataService service;
   @Mock private DisplayableComicService displayableComicService;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ComicPageService comicPageService;
   @Mock private ComicMetadataSourceService comicMetadataSourceService;
   @Mock private ComicTagService comicTagService;

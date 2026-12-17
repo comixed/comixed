@@ -23,7 +23,7 @@ import static org.comixedproject.batch.comicbooks.ScrapeMetadataConfiguration.SC
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicMetadataSource;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.metadata.MetadataService;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.configuration.annotation.StepScope;
@@ -46,7 +46,7 @@ import org.springframework.stereotype.Component;
 @Log4j2
 public class ScrapeMetadataProcessor implements ItemProcessor<Comic, Comic>, StepExecutionListener {
   @Autowired private MetadataService metadataService;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
 
   StepExecution stepExecution = null;
   long errorThreshold = 0L;

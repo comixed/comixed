@@ -27,7 +27,7 @@ import org.comixedproject.metadata.MetadataException;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicMetadataSource;
 import org.comixedproject.model.metadata.MetadataSource;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.metadata.MetadataService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,7 +53,7 @@ class ScrapeMetadataProcessorTest {
 
   @InjectMocks private ScrapeMetadataProcessor processor;
   @Mock private MetadataService metadataService;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private MetadataSource metadataSource;
   @Mock private ComicMetadataSource metadata;
   @Mock private JobExecution jobExecutionContext;

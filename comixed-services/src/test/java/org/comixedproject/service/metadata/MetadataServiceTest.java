@@ -42,8 +42,8 @@ import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.collections.IssueService;
 import org.comixedproject.service.collections.ScrapedStoryService;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicbooks.ImprintService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.metadata.action.ProcessComicDescriptionAction;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
@@ -105,7 +105,7 @@ class MetadataServiceTest {
   @Mock private ObjectMapper objectMapper;
   @Mock private VolumeMetadata volumeMetadata;
   @Mock private IssueMetadata issueMetadata;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ComicStateAdaptor comicStateAdaptor;
   @Mock private Comic loadedComic;
   @Mock private Comic savedComic;

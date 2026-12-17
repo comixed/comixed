@@ -39,7 +39,7 @@ import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.metadata.*;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.metadata.MetadataCacheService;
 import org.comixedproject.service.metadata.MetadataService;
@@ -65,7 +65,7 @@ public class ComicScrapingController {
 
   @Autowired private MetadataService metadataService;
   @Autowired private MetadataCacheService metadataCacheService;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private DisplayableComicService displayableComicService;
   @Autowired private ComicSelectionService comicSelectionService;
 

@@ -33,7 +33,7 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FileUtils;
 import org.comixedproject.service.admin.ConfigurationChangedListener;
 import org.comixedproject.service.admin.ConfigurationService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.comicfiles.ComicFileService;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,7 +48,7 @@ import org.springframework.util.StringUtils;
 @Log4j2
 public class LibraryScannerService implements InitializingBean, ConfigurationChangedListener {
   @Autowired private ConfigurationService configurationService;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ComicFileService comicFileService;
 
   private static final Object SEMAPHORE = new Object();

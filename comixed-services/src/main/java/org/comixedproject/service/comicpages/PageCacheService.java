@@ -30,7 +30,7 @@ import org.comixedproject.adaptors.file.FileTypeAdaptor;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicpages.ComicPage;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.comicfiles.ComicFileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,8 +49,10 @@ import org.springframework.util.StringUtils;
 @Service
 @Log4j2
 public class PageCacheService {
+  public static final String MISSING_COMIC_COVER_FILENAME = "/images/missing-comic.png";
+
   @Autowired private ComicPageService comicPageService;
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ComicFileService comicFileService;
   @Autowired private ComicAdaptor comicAdaptor;
   @Autowired private FileTypeAdaptor fileTypeAdaptor;

@@ -44,7 +44,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Log4j2
 public class ComicStateChangeAdaptor implements InitializingBean, ComicStateListener {
-  @Autowired private ComicService comicService;
+  @Autowired private OldComicService comicService;
   @Autowired private ComicStateAdaptor comicStateAdaptor;
   @Autowired private PublishComicUpdateAction publishComicUpdateAction;
   @Autowired private PublishComicRemovalAction publishComicRemovalAction;

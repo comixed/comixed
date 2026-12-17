@@ -36,7 +36,7 @@ import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.comicbooks.ComicException;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.library.LibraryException;
 import org.comixedproject.service.library.LibraryService;
 import org.comixedproject.service.library.RemoteLibraryStateService;
@@ -71,7 +71,7 @@ class LibraryControllerTest {
   @InjectMocks private LibraryController controller;
   @Mock private LibraryService libraryService;
   @Mock private RemoteLibraryStateService remoteLibraryStateService;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private ComicSelectionService comicSelectionService;
   @Mock private ConfigurationService configurationService;
   @Mock private Set<Long> idList;

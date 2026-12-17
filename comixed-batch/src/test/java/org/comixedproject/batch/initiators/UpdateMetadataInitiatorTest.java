@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.comixedproject.model.batch.UpdateMetadataEvent;
 import org.comixedproject.service.batch.BatchProcessesService;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicbooks.OldComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -48,7 +48,7 @@ class UpdateMetadataInitiatorTest {
   private static final Long TEST_UNPROCESSED_COMIC_COUNT = 717L;
 
   @InjectMocks private UpdateMetadataInitiator initiator;
-  @Mock private ComicService comicService;
+  @Mock private OldComicService comicService;
   @Mock private BatchProcessesService batchProcessesService;
 
   @Mock
