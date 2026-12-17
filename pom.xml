@@ -190,7 +190,6 @@
                       <artifact>comixed-http</artifact>
                       <artifact>comixed-messaging</artifact>
                       <artifact>comixed-opds</artifact>
-                      <artifact>comixed-reader</artifact>
                       <artifact>comixed-release</artifact>
                       <artifact>comixed-rest</artifact>
                       <artifact>comixed-services</artifact>
@@ -495,7 +494,6 @@
     <module>comixed-auth</module>
     <module>comixed-http</module>
     <module>comixed-opds</module>
-    <module>comixed-reader</module>
     <module>comixed-rest</module>
     <module>comixed-webui</module>
     <module>comixed-app</module>
