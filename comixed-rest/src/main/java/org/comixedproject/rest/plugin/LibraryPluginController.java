@@ -112,7 +112,7 @@ public class LibraryPluginController {
   @Timed(value = "comixed.plugins.update")
   @JsonView(View.LibraryPluginListView.class)
   public LibraryPlugin updatePlugin(
-      @PathVariable("pluginId") final long id, @RequestBody() final UpdatePluginRequest request)
+      @PathVariable("pluginId") final long id, @RequestBody final UpdatePluginRequest request)
       throws LibraryPluginException {
     @NonNull final Boolean adminOnly = request.getAdminOnly();
     final @NonNull Map<String, String> properties = request.getProperties();

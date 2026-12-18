@@ -279,21 +279,20 @@ public class BlockedHashService {
   public List<String> deleteBlockedPages(final List<String> hashes) {
     log.debug("Deleting {} blocked page entr{}", hashes.size(), hashes.size() == 1 ? "y" : "ies");
     List<String> result = new ArrayList<>();
-    hashes.forEach(
-        hash -> {
-          log.trace("Loading blocked page for hash: {}", hash);
-          final BlockedHash entry = this.blockedHashRepository.findByHash(hash);
-          if (entry != null) {
-            log.trace("Deleting entry: id={}", entry.getBlockedHashId());
-            this.blockedHashRepository.delete(entry);
-            result.add(entry.getHash());
-            try {
-              this.publishBlockedPageRemovalAction.publish(entry);
-            } catch (PublishingException error) {
-              log.error("Failed to publish blocked hash removed", error);
-            }
-          }
-        });
+    hashes.forEach(hash -> {
+      log.trace("Loading blocked page for hash: {}", hash);
+      final BlockedHash entry = this.blockedHashRepository.findByHash(hash);
+      if (entry != null) {
+        log.trace("Deleting entry: id={}", entry.getBlockedHashId());
+        this.blockedHashRepository.delete(entry);
+        result.add(entry.getHash());
+        try {
+          this.publishBlockedPageRemovalAction.publish(entry);
+        } catch (PublishingException error) {
+          log.error("Failed to publish blocked hash removed", error);
+        }
+      }
+    });
     log.trace("Returning list of deleted blocked pages");
     return result;
   }

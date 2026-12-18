@@ -94,7 +94,7 @@ public class ReadingListController {
   @PreAuthorize("hasRole('READER')")
   @Timed(value = "comixed.reading-list.create")
   public ReadingList createReadingList(
-      Principal principal, @RequestBody() SaveReadingListRequest request)
+      Principal principal, @RequestBody SaveReadingListRequest request)
       throws ReadingListException {
     final String email = principal.getName();
     final String name = request.getName();
@@ -124,7 +124,7 @@ public class ReadingListController {
   public ReadingList updateReadingList(
       Principal principal,
       @PathVariable("id") long id,
-      @RequestBody() UpdateReadingListRequest request)
+      @RequestBody UpdateReadingListRequest request)
       throws ReadingListException {
     final String email = principal.getName();
     final String name = request.getName();
@@ -284,7 +284,7 @@ public class ReadingListController {
   @PreAuthorize("hasRole('READER')")
   @Timed(value = "comixed.reading-list.delete")
   public void deleteReadingLists(
-      final Principal principal, @RequestBody() final DeleteReadingListsRequest request)
+      final Principal principal, @RequestBody final DeleteReadingListsRequest request)
       throws ReadingListException {
     final String email = principal.getName();
     final Set<Long> ids = request.getIds();

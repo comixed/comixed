@@ -155,14 +155,13 @@ public class PageCacheService {
     log.debug("Processing pages without image cache entries");
     this.comicPageService
         .findAllCoverPageHashes()
-        .forEach(
-            hash -> {
-              final File file = this.getFileForHash(hash);
-              if (Objects.nonNull(file) && !file.exists()) {
-                log.trace("Marking page to have image cache entry created: {}", hash);
-                this.comicPageService.markCoverPagesToHaveCacheEntryCreated(hash);
-              }
-            });
+        .forEach(hash -> {
+          final File file = this.getFileForHash(hash);
+          if (Objects.nonNull(file) && !file.exists()) {
+            log.trace("Marking page to have image cache entry created: {}", hash);
+            this.comicPageService.markCoverPagesToHaveCacheEntryCreated(hash);
+          }
+        });
   }
 
   public ResponseEntity<byte[]> getCoverPageContent(

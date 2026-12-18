@@ -77,7 +77,7 @@ public class UserController {
   public ComiXedUser saveCurrentUserPreference(
       final Principal principal,
       @PathVariable("name") final String name,
-      @RequestBody() final SaveCurrentUserPreferenceRequest request)
+      @RequestBody final SaveCurrentUserPreferenceRequest request)
       throws ComiXedUserException {
     final String email = principal.getName();
     final String value = request.getValue();
@@ -125,7 +125,7 @@ public class UserController {
   @JsonView(View.UserView.class)
   @PreAuthorize("hasRole('READER')")
   public ComiXedUser updateCurrentUser(
-      @PathVariable("id") final long id, @RequestBody() final UpdateCurrentUserRequest request)
+      @PathVariable("id") final long id, @RequestBody final UpdateCurrentUserRequest request)
       throws ComiXedUserException {
     final String email = request.getEmail();
     final String password = request.getPassword();

@@ -338,9 +338,8 @@ public class ComicAdaptor {
       log.trace("Finding first image in file");
       final Optional<ComicArchiveEntry> entry =
           entries.stream()
-              .filter(
-                  comicArchiveEntry ->
-                      comicArchiveEntry.getArchiveEntryType() == ArchiveEntryType.IMAGE)
+              .filter(comicArchiveEntry ->
+                  comicArchiveEntry.getArchiveEntryType() == ArchiveEntryType.IMAGE)
               .findFirst();
       if (entry.isPresent()) {
         result = archiveAdaptor.readEntry(readHandle, entry.get().getFilename());

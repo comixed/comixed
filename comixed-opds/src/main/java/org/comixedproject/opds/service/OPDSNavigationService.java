@@ -222,29 +222,27 @@ public class OPDSNavigationService {
             new OPDSLink(
                 NAVIGATION_FEED_LINK_TYPE, SELF, String.format("publishers?unread=%s", unread)));
     this.comicService.getAllPublishers(email, unread).stream()
-        .map(
-            publisher ->
-                new CollectionFeedEntry(
-                    publisher, this.opdsUtils.createIdForEntry("PUBLISHER", publisher)))
+        .map(publisher ->
+            new CollectionFeedEntry(
+                publisher, this.opdsUtils.createIdForEntry("PUBLISHER", publisher)))
         .collect(Collectors.toUnmodifiableList())
-        .forEach(
-            publisher -> {
-              final OPDSNavigationFeedEntry feedEntry =
-                  new OPDSNavigationFeedEntry(
-                      publisher.getName(),
-                      String.valueOf(
-                          this.opdsUtils.createIdForEntry("PUBLISHER", publisher.getName())));
-              feedEntry
-                  .getLinks()
-                  .add(
-                      new OPDSLink(
-                          ACQUISITION_FEED_LINK_TYPE,
-                          SUBSECTION,
-                          String.format(
-                              "/opds/collections/publishers/%s?unread=%s",
-                              this.opdsUtils.urlEncodeString(publisher.getName()), unread)));
-              feed.getEntries().add(feedEntry);
-            });
+        .forEach(publisher -> {
+          final OPDSNavigationFeedEntry feedEntry =
+              new OPDSNavigationFeedEntry(
+                  publisher.getName(),
+                  String.valueOf(
+                      this.opdsUtils.createIdForEntry("PUBLISHER", publisher.getName())));
+          feedEntry
+              .getLinks()
+              .add(
+                  new OPDSLink(
+                      ACQUISITION_FEED_LINK_TYPE,
+                      SUBSECTION,
+                      String.format(
+                          "/opds/collections/publishers/%s?unread=%s",
+                          this.opdsUtils.urlEncodeString(publisher.getName()), unread)));
+          feed.getEntries().add(feedEntry);
+        });
     return feed;
   }
 
@@ -265,24 +263,23 @@ public class OPDSNavigationService {
         new OPDSNavigationFeed(String.format("Publisher: %s", publisher), selfHref);
     result.getLinks().add(new OPDSLink(NAVIGATION_FEED_LINK_TYPE, SELF, selfHref));
     this.comicService.getAllSeriesForPublisher(publisher, email, unread).stream()
-        .forEach(
-            series -> {
-              final OPDSNavigationFeedEntry feedEntry =
-                  new OPDSNavigationFeedEntry(
-                      series, String.valueOf(this.opdsUtils.createIdForEntry("SERIES", series)));
-              feedEntry
-                  .getLinks()
-                  .add(
-                      new OPDSLink(
-                          ACQUISITION_FEED_LINK_TYPE,
-                          SUBSECTION,
-                          String.format(
-                              "/opds/collections/publishers/%s/series/%s?unread=%s",
-                              this.opdsUtils.urlEncodeString(publisher),
-                              this.opdsUtils.urlEncodeString(series),
-                              unread)));
-              result.getEntries().add(feedEntry);
-            });
+        .forEach(series -> {
+          final OPDSNavigationFeedEntry feedEntry =
+              new OPDSNavigationFeedEntry(
+                  series, String.valueOf(this.opdsUtils.createIdForEntry("SERIES", series)));
+          feedEntry
+              .getLinks()
+              .add(
+                  new OPDSLink(
+                      ACQUISITION_FEED_LINK_TYPE,
+                      SUBSECTION,
+                      String.format(
+                          "/opds/collections/publishers/%s/series/%s?unread=%s",
+                          this.opdsUtils.urlEncodeString(publisher),
+                          this.opdsUtils.urlEncodeString(series),
+                          unread)));
+          result.getEntries().add(feedEntry);
+        });
     return result;
   }
 
@@ -305,27 +302,26 @@ public class OPDSNavigationService {
     result.getLinks().add(new OPDSLink(NAVIGATION_FEED_LINK_TYPE, SELF, selfHref));
     this.comicService
         .getAllVolumesForPublisherAndSeries(publisher, series, email, unread)
-        .forEach(
-            volume -> {
-              final OPDSNavigationFeedEntry feedEntry =
-                  new OPDSNavigationFeedEntry(
-                      String.format("v%s", volume),
-                      String.valueOf(
-                          this.opdsUtils.createIdForEntry("SERIES:VOLUME", series + ":" + volume)));
-              feedEntry
-                  .getLinks()
-                  .add(
-                      new OPDSLink(
-                          ACQUISITION_FEED_LINK_TYPE,
-                          SUBSECTION,
-                          String.format(
-                              "/opds/collections/publishers/%s/series/%s/volumes/%s?unread=%s",
-                              this.opdsUtils.urlEncodeString(publisher),
-                              this.opdsUtils.urlEncodeString(series),
-                              this.opdsUtils.urlEncodeString(volume),
-                              unread)));
-              result.getEntries().add(feedEntry);
-            });
+        .forEach(volume -> {
+          final OPDSNavigationFeedEntry feedEntry =
+              new OPDSNavigationFeedEntry(
+                  String.format("v%s", volume),
+                  String.valueOf(
+                      this.opdsUtils.createIdForEntry("SERIES:VOLUME", series + ":" + volume)));
+          feedEntry
+              .getLinks()
+              .add(
+                  new OPDSLink(
+                      ACQUISITION_FEED_LINK_TYPE,
+                      SUBSECTION,
+                      String.format(
+                          "/opds/collections/publishers/%s/series/%s/volumes/%s?unread=%s",
+                          this.opdsUtils.urlEncodeString(publisher),
+                          this.opdsUtils.urlEncodeString(series),
+                          this.opdsUtils.urlEncodeString(volume),
+                          unread)));
+          result.getEntries().add(feedEntry);
+        });
     return result;
   }
 
@@ -343,31 +339,29 @@ public class OPDSNavigationService {
     final OPDSNavigationFeed feed = new OPDSNavigationFeed("Series", selfHref);
     feed.getLinks().add(new OPDSLink(NAVIGATION_FEED_LINK_TYPE, SELF, selfHref));
     this.comicService.getAllSeries(email, unread).stream()
-        .map(
-            series ->
-                new CollectionFeedEntry(series, this.opdsUtils.createIdForEntry("SERIES", series)))
+        .map(series ->
+            new CollectionFeedEntry(series, this.opdsUtils.createIdForEntry("SERIES", series)))
         .collect(Collectors.toUnmodifiableList())
-        .forEach(
-            entry -> {
-              String name = entry.getName();
-              final Long id = entry.getId();
-              if (StringUtils.isEmpty(name)) {
-                name = UNNAMED;
-              }
-              log.trace("Adding series link: id={} name={}", id, name);
-              final OPDSNavigationFeedEntry feedEntry =
-                  new OPDSNavigationFeedEntry(name, String.valueOf(SERIES_ID + id));
-              feedEntry
-                  .getLinks()
-                  .add(
-                      new OPDSLink(
-                          ACQUISITION_FEED_LINK_TYPE,
-                          SUBSECTION,
-                          String.format(
-                              "/opds/collections/series/%s?unread=%s",
-                              this.opdsUtils.urlEncodeString(name), unread)));
-              feed.getEntries().add(feedEntry);
-            });
+        .forEach(entry -> {
+          String name = entry.getName();
+          final Long id = entry.getId();
+          if (StringUtils.isEmpty(name)) {
+            name = UNNAMED;
+          }
+          log.trace("Adding series link: id={} name={}", id, name);
+          final OPDSNavigationFeedEntry feedEntry =
+              new OPDSNavigationFeedEntry(name, String.valueOf(SERIES_ID + id));
+          feedEntry
+              .getLinks()
+              .add(
+                  new OPDSLink(
+                      ACQUISITION_FEED_LINK_TYPE,
+                      SUBSECTION,
+                      String.format(
+                          "/opds/collections/series/%s?unread=%s",
+                          this.opdsUtils.urlEncodeString(name), unread)));
+          feed.getEntries().add(feedEntry);
+        });
     return feed;
   }
 
@@ -389,27 +383,25 @@ public class OPDSNavigationService {
     result.getLinks().add(new OPDSLink(NAVIGATION_FEED_LINK_TYPE, SELF, selfHref));
     this.comicService
         .getAllPublishersForSeries(name, email, unread)
-        .forEach(
-            publisher -> {
-              final OPDSNavigationFeedEntry feedEntry =
-                  new OPDSNavigationFeedEntry(
-                      publisher,
-                      String.valueOf(
-                          this.opdsUtils.createIdForEntry(
-                              "SERIES:PUBLISHER", name + ":" + publisher)));
-              feedEntry
-                  .getLinks()
-                  .add(
-                      new OPDSLink(
-                          ACQUISITION_FEED_LINK_TYPE,
-                          SUBSECTION,
-                          String.format(
-                              "/opds/collections/publishers/%s/series/%s?unread=%s",
-                              this.opdsUtils.urlEncodeString(publisher),
-                              this.opdsUtils.urlEncodeString(name),
-                              unread)));
-              result.getEntries().add(feedEntry);
-            });
+        .forEach(publisher -> {
+          final OPDSNavigationFeedEntry feedEntry =
+              new OPDSNavigationFeedEntry(
+                  publisher,
+                  String.valueOf(
+                      this.opdsUtils.createIdForEntry("SERIES:PUBLISHER", name + ":" + publisher)));
+          feedEntry
+              .getLinks()
+              .add(
+                  new OPDSLink(
+                      ACQUISITION_FEED_LINK_TYPE,
+                      SUBSECTION,
+                      String.format(
+                          "/opds/collections/publishers/%s/series/%s?unread=%s",
+                          this.opdsUtils.urlEncodeString(publisher),
+                          this.opdsUtils.urlEncodeString(name),
+                          unread)));
+          result.getEntries().add(feedEntry);
+        });
     return result;
   }
 
@@ -437,13 +429,11 @@ public class OPDSNavigationService {
         this.comicService
             .getAllValuesForTag(collectionType.getComicTagType(), email, unread)
             .stream()
-            .map(
-                value ->
-                    new CollectionFeedEntry(
-                        value,
-                        this.opdsUtils.createIdForEntry(
-                            collectionType.getComicTagType(),
-                            this.opdsUtils.urlEncodeString(value))))
+            .map(value ->
+                new CollectionFeedEntry(
+                    value,
+                    this.opdsUtils.createIdForEntry(
+                        collectionType.getComicTagType(), this.opdsUtils.urlEncodeString(value))))
             .collect(Collectors.toUnmodifiableList()),
         unread);
   }
@@ -460,24 +450,23 @@ public class OPDSNavigationService {
       final List<ReadingList> lists = this.readingListService.loadReadingListsForUser(email);
       final OPDSNavigationFeed response = new OPDSNavigationFeed("Reading lists", READING_LISTS_ID);
       response.getLinks().add(new OPDSLink(NAVIGATION_FEED_LINK_TYPE, SELF, "lists"));
-      lists.forEach(
-          readingList -> {
-            log.trace("Adding reading list: {}", readingList.getName());
-            final OPDSNavigationFeedEntry entry =
-                new OPDSNavigationFeedEntry(
-                    String.format(
-                        "%s (%d comics)", readingList.getName(), readingList.getEntryIds().size()),
-                    String.valueOf(READING_LIST_FACTOR_ID + readingList.getReadingListId()));
-            entry.setContent(new OPDSNavigationFeedContent(readingList.getSummary()));
-            entry
-                .getLinks()
-                .add(
-                    new OPDSLink(
-                        ACQUISITION_FEED_LINK_TYPE,
-                        SUBSECTION,
-                        String.format("lists/%d", readingList.getReadingListId())));
-            response.getEntries().add(entry);
-          });
+      lists.forEach(readingList -> {
+        log.trace("Adding reading list: {}", readingList.getName());
+        final OPDSNavigationFeedEntry entry =
+            new OPDSNavigationFeedEntry(
+                String.format(
+                    "%s (%d comics)", readingList.getName(), readingList.getEntryIds().size()),
+                String.valueOf(READING_LIST_FACTOR_ID + readingList.getReadingListId()));
+        entry.setContent(new OPDSNavigationFeedContent(readingList.getSummary()));
+        entry
+            .getLinks()
+            .add(
+                new OPDSLink(
+                    ACQUISITION_FEED_LINK_TYPE,
+                    SUBSECTION,
+                    String.format("lists/%d", readingList.getReadingListId())));
+        response.getEntries().add(entry);
+      });
       return response;
     } catch (ReadingListException error) {
       throw new OPDSException("failed to load reading lists for user", error);
@@ -497,21 +486,20 @@ public class OPDSNavigationService {
         new OPDSNavigationFeed("Store Date: Years", STORE_DATE_YEARS_ID);
     this.comicService.getAllYears(email, unread).stream()
         .sorted()
-        .forEach(
-            year -> {
-              log.trace("Adding year: {}", year);
-              OPDSNavigationFeedEntry entry =
-                  new OPDSNavigationFeedEntry(String.valueOf(year), String.valueOf(year));
-              entry.setContent(new OPDSNavigationFeedContent(String.format("The Year %d", year)));
-              entry
-                  .getLinks()
-                  .add(
-                      new OPDSLink(
-                          ACQUISITION_FEED_LINK_TYPE,
-                          SUBSECTION,
-                          String.format("dates/released/years/%d/weeks?unread=%s", year, unread)));
-              response.getEntries().add(entry);
-            });
+        .forEach(year -> {
+          log.trace("Adding year: {}", year);
+          OPDSNavigationFeedEntry entry =
+              new OPDSNavigationFeedEntry(String.valueOf(year), String.valueOf(year));
+          entry.setContent(new OPDSNavigationFeedContent(String.format("The Year %d", year)));
+          entry
+              .getLinks()
+              .add(
+                  new OPDSLink(
+                      ACQUISITION_FEED_LINK_TYPE,
+                      SUBSECTION,
+                      String.format("dates/released/years/%d/weeks?unread=%s", year, unread)));
+          response.getEntries().add(entry);
+        });
     return response;
   }
 
@@ -532,32 +520,30 @@ public class OPDSNavigationService {
     log.trace("Loading days with comics for year: year={} email={} unread={}", year, email, unread);
     this.comicService.getAllWeeksForYear(year, email, unread).stream()
         .sorted()
-        .forEach(
-            weekNumber -> {
-              log.trace("Adding week {} of {}", weekNumber, year);
-              final Date weekStarts = this.getDateFor(year, weekNumber, Calendar.SUNDAY);
-              final Date weekEnds = this.getDateFor(year, weekNumber, Calendar.SATURDAY);
-              OPDSNavigationFeedEntry entry =
-                  new OPDSNavigationFeedEntry(
-                      String.format("Year %d Week %d", year, weekNumber),
-                      String.valueOf(year + weekNumber));
-              entry.setContent(
-                  new OPDSNavigationFeedContent(
+        .forEach(weekNumber -> {
+          log.trace("Adding week {} of {}", weekNumber, year);
+          final Date weekStarts = this.getDateFor(year, weekNumber, Calendar.SUNDAY);
+          final Date weekEnds = this.getDateFor(year, weekNumber, Calendar.SATURDAY);
+          OPDSNavigationFeedEntry entry =
+              new OPDSNavigationFeedEntry(
+                  String.format("Year %d Week %d", year, weekNumber),
+                  String.valueOf(year + weekNumber));
+          entry.setContent(
+              new OPDSNavigationFeedContent(
+                  String.format(
+                      "%s thru %s",
+                      this.simpleDateFormat.format(weekStarts),
+                      this.simpleDateFormat.format(weekEnds))));
+          entry
+              .getLinks()
+              .add(
+                  new OPDSLink(
+                      ACQUISITION_FEED_LINK_TYPE,
+                      SUBSECTION,
                       String.format(
-                          "%s thru %s",
-                          this.simpleDateFormat.format(weekStarts),
-                          this.simpleDateFormat.format(weekEnds))));
-              entry
-                  .getLinks()
-                  .add(
-                      new OPDSLink(
-                          ACQUISITION_FEED_LINK_TYPE,
-                          SUBSECTION,
-                          String.format(
-                              "dates/released/years/%d/weeks/%d?unread=%s",
-                              year, weekNumber, unread)));
-              response.getEntries().add(entry);
-            });
+                          "dates/released/years/%d/weeks/%d?unread=%s", year, weekNumber, unread)));
+          response.getEntries().add(entry);
+        });
     return response;
   }
 
@@ -567,29 +553,28 @@ public class OPDSNavigationService {
       final long entryOffset,
       final List<CollectionFeedEntry> entries,
       final boolean unread) {
-    entries.forEach(
-        entry -> {
-          String name = entry.getName();
-          final Long id = entry.getId();
-          if (StringUtils.isEmpty(name)) {
-            name = UNNAMED;
-          }
-          log.trace("Adding {} link: id={} name={}", collectionType, id, name);
-          final OPDSNavigationFeedEntry feedEntry =
-              new OPDSNavigationFeedEntry(name, String.valueOf(entryOffset + id));
-          feedEntry
-              .getLinks()
-              .add(
-                  new OPDSLink(
-                      ACQUISITION_FEED_LINK_TYPE,
-                      SUBSECTION,
-                      String.format(
-                          "/opds/collections/%s/%s?unread=%s",
-                          collectionType.getOpdsPathValue(),
-                          this.opdsUtils.urlEncodeString(name),
-                          unread)));
-          feed.getEntries().add(feedEntry);
-        });
+    entries.forEach(entry -> {
+      String name = entry.getName();
+      final Long id = entry.getId();
+      if (StringUtils.isEmpty(name)) {
+        name = UNNAMED;
+      }
+      log.trace("Adding {} link: id={} name={}", collectionType, id, name);
+      final OPDSNavigationFeedEntry feedEntry =
+          new OPDSNavigationFeedEntry(name, String.valueOf(entryOffset + id));
+      feedEntry
+          .getLinks()
+          .add(
+              new OPDSLink(
+                  ACQUISITION_FEED_LINK_TYPE,
+                  SUBSECTION,
+                  String.format(
+                      "/opds/collections/%s/%s?unread=%s",
+                      collectionType.getOpdsPathValue(),
+                      this.opdsUtils.urlEncodeString(name),
+                      unread)));
+      feed.getEntries().add(feedEntry);
+    });
     feed.getLinks()
         .add(
             new OPDSLink(

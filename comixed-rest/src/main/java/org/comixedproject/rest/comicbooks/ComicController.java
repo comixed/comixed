@@ -117,8 +117,7 @@ public class ComicController {
   @Timed(value = "comixed.comic-book.pages.update-order")
   @PreAuthorize("hasRole('ADMIN')")
   public void savePageOrder(
-      @PathVariable("comicId") final long comicId,
-      @RequestBody() final SavePageOrderRequest request)
+      @PathVariable("comicId") final long comicId, @RequestBody final SavePageOrderRequest request)
       throws ComicException {
     log.info("Updating page order: comic id={}", comicId);
     this.comicDataService.savePageOrder(comicId, request.getEntries());
@@ -139,7 +138,7 @@ public class ComicController {
   @Timed(value = "comixed.comic-book.metadata.update")
   @JsonView(ComicView.class)
   public ComicDataSet updateComic(
-      @PathVariable("comicId") long comicId, @RequestBody() UpdateComicRequest request)
+      @PathVariable("comicId") long comicId, @RequestBody UpdateComicRequest request)
       throws ComicException {
     log.info("Updating comic: id={}", comicId, request);
 

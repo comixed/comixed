@@ -69,15 +69,14 @@ public class ComiXedSecurityConfiguration {
         .securityMatcher("/api/**")
         .authorizeHttpRequests(authz -> authz.anyRequest().permitAll());
     http.addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class);
-    http.logout(
-        logout ->
-            logout
-                .logoutUrl("/api/token/destroy")
-                .clearAuthentication(true)
-                .logoutSuccessUrl("/")
-                .invalidateHttpSession(true)
-                .deleteCookies(COMIXED_SESSION_COOKIE_NAME)
-                .permitAll());
+    http.logout(logout ->
+        logout
+            .logoutUrl("/api/token/destroy")
+            .clearAuthentication(true)
+            .logoutSuccessUrl("/")
+            .invalidateHttpSession(true)
+            .deleteCookies(COMIXED_SESSION_COOKIE_NAME)
+            .permitAll());
 
     return http.build();
   }

@@ -90,11 +90,10 @@ public class OPDSAcquisitionService {
 
   private OPDSAcquisitionFeed createCollectionEntriesFeed(
       final OPDSAcquisitionFeed feed, final List<Comic> entries, final boolean unread) {
-    entries.forEach(
-        comic -> {
-          log.trace("Adding comic to collection entries: {}", comic.getComicId());
-          feed.getEntries().add(this.opdsUtils.createComicEntry(comic));
-        });
+    entries.forEach(comic -> {
+      log.trace("Adding comic to collection entries: {}", comic.getComicId());
+      feed.getEntries().add(this.opdsUtils.createComicEntry(comic));
+    });
     String type = feed.getTitle().split(": ")[0];
     String name = this.opdsUtils.urlEncodeString(feed.getTitle().split(": ")[1]);
     feed.getLinks()
@@ -146,11 +145,10 @@ public class OPDSAcquisitionService {
                 String.format("%s?unread=%s", this.opdsUtils.urlEncodeString(volume), unread)));
     this.displayableComicService
         .getAllComicsForPublisherAndSeriesAndVolume(publisher, series, volume, email, unread)
-        .forEach(
-            comic -> {
-              log.trace("Adding comic book to feed");
-              result.getEntries().add(this.opdsUtils.createComicEntry(comic));
-            });
+        .forEach(comic -> {
+          log.trace("Adding comic book to feed");
+          result.getEntries().add(this.opdsUtils.createComicEntry(comic));
+        });
     return result;
   }
 
@@ -174,19 +172,17 @@ public class OPDSAcquisitionService {
           .getLinks()
           .add(new OPDSLink(NAVIGATION_FEED_LINK_TYPE, SELF, String.format("lists/%d", id)));
       list.getEntryIds().stream()
-          .forEach(
-              entryId -> {
-                log.trace("Adding comic to reading list entries: comic book id={}", entryId);
-                try {
+          .forEach(entryId -> {
+            log.trace("Adding comic to reading list entries: comic book id={}", entryId);
+            try {
 
-                  response
-                      .getEntries()
-                      .add(
-                          this.opdsUtils.createComicEntry(this.comicService.getByComicId(entryId)));
-                } catch (ComicException error) {
-                  log.error("Failed to load comic for acquisition feed", error);
-                }
-              });
+              response
+                  .getEntries()
+                  .add(this.opdsUtils.createComicEntry(this.comicService.getByComicId(entryId)));
+            } catch (ComicException error) {
+              log.error("Failed to load comic for acquisition feed", error);
+            }
+          });
 
       return response;
     } catch (ReadingListException error) {
@@ -218,11 +214,10 @@ public class OPDSAcquisitionService {
             String.valueOf(COMIC_STORE_DATE_FOR_YEAR_ID + year));
     log.trace("Loading comics");
     this.comicService.getComicsForYearAndWeek(year, week, email, unread).stream()
-        .forEach(
-            comic -> {
-              log.trace("Adding comic to collection entries: {}", comic.getComicId());
-              response.getEntries().add(this.opdsUtils.createComicEntry(comic));
-            });
+        .forEach(comic -> {
+          log.trace("Adding comic to collection entries: {}", comic.getComicId());
+          response.getEntries().add(this.opdsUtils.createComicEntry(comic));
+        });
     response
         .getLinks()
         .add(
@@ -252,11 +247,10 @@ public class OPDSAcquisitionService {
         new OPDSAcquisitionFeed(String.format("Search for term: %s", term), term);
     log.trace("Loading comics");
     this.comicService.getComicForSearchTerm(term).stream()
-        .forEach(
-            comic -> {
-              log.trace("Adding comic to collection entries: {}", comic.getComicId());
-              response.getEntries().add(this.opdsUtils.createComicEntry(comic));
-            });
+        .forEach(comic -> {
+          log.trace("Adding comic to collection entries: {}", comic.getComicId());
+          response.getEntries().add(this.opdsUtils.createComicEntry(comic));
+        });
     response
         .getLinks()
         .add(new OPDSLink(NAVIGATION_FEED_LINK_TYPE, SELF, String.format("search?terms=%s", term)));

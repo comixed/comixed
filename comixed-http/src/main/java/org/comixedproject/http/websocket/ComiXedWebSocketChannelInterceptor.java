@@ -64,11 +64,10 @@ public class ComiXedWebSocketChannelInterceptor implements ChannelInterceptor {
                 .stream()
                 .flatMap(Stream::ofNullable)
                 .findFirst();
-        optionalToken.ifPresent(
-            token -> {
-              log.trace("Auth token found");
-              createPrincipal(accessor, token);
-            });
+        optionalToken.ifPresent(token -> {
+          log.trace("Auth token found");
+          createPrincipal(accessor, token);
+        });
       }
     }
     return message;

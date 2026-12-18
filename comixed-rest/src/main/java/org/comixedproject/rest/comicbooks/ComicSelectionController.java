@@ -141,7 +141,7 @@ public class ComicSelectionController {
   public void selectComicsByFilter(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final MultipleComicsSelectionRequest request)
+      @RequestBody final MultipleComicsSelectionRequest request)
       throws ComicSelectionException {
     final String email = principal.getName();
     log.info("Updating multiple comic books selection: email={} {}", email, request);
@@ -245,7 +245,7 @@ public class ComicSelectionController {
   public void addComicSelectionsById(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final AddComicSelectionsByIdRequest request)
+      @RequestBody final AddComicSelectionsByIdRequest request)
       throws ComicSelectionException {
     final String email = principal.getName();
     final Set<Long> selections =
@@ -278,7 +278,7 @@ public class ComicSelectionController {
   public void addComicSelectionsByPublisher(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final AddComicSelectionsByPublisherRequest request)
+      @RequestBody final AddComicSelectionsByPublisherRequest request)
       throws ComicSelectionException {
     final String email = principal.getName();
     final String publisher = request.getPublisher();
@@ -318,7 +318,7 @@ public class ComicSelectionController {
   public void addComicSelectionsByPublisherSeriesVolume(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final AddComicSelectionsByPublisherSeriesVolumeRequest request)
+      @RequestBody final AddComicSelectionsByPublisherSeriesVolumeRequest request)
       throws ComicSelectionException {
     final String email = principal.getName();
     final String publisher = request.getPublisher();
@@ -364,7 +364,7 @@ public class ComicSelectionController {
   public void addDuplicateComicsSelection(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final DuplicateComicsSelectionRequest request)
+      @RequestBody final DuplicateComicsSelectionRequest request)
       throws ComicSelectionException {
     final String email = principal.getName();
     final boolean selected = request.isSelected();
@@ -401,7 +401,7 @@ public class ComicSelectionController {
   public void addUnreadComicsSelection(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final UnreadComicsSelectionRequest request)
+      @RequestBody final UnreadComicsSelectionRequest request)
       throws ComicSelectionException, ComiXedUserException {
     final String email = principal.getName();
     final boolean selected = request.isSelected();

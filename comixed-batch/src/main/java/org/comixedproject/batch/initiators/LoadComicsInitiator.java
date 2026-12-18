@@ -69,7 +69,7 @@ public class LoadComicsInitiator {
    *
    * @param event the event
    */
-  @EventListener()
+  @EventListener
   @Async
   public void execute(LoadComicsEvent event) {
     this.doExecute();

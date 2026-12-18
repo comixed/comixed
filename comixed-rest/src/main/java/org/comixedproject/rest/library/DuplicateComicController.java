@@ -65,7 +65,7 @@ public class DuplicateComicController {
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.DuplicateComicListView.class)
   public LoadDuplicateComicsListResponse loadDuplicateComicsList(
-      @RequestBody() final LoadDuplicateComicsListRequest request) {
+      @RequestBody final LoadDuplicateComicsListRequest request) {
     final int index = request.getIndex();
     final int size = request.getSize();
     final String sortBy = request.getSortBy();
@@ -92,7 +92,7 @@ public class DuplicateComicController {
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadDuplicateComics(
-      @RequestBody() final LoadDuplicateComicsRequest request) {
+      @RequestBody final LoadDuplicateComicsRequest request) {
     final String publisher = request.getPublisher();
     final String series = request.getSeries();
     final String volume = request.getVolume();

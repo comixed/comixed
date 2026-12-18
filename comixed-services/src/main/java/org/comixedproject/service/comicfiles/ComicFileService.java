@@ -215,12 +215,11 @@ public class ComicFileService {
     } else {
       if (single) {
         log.debug("Toggling file: {} selected={}", path, selected);
-        groups.forEach(
-            group ->
-                group.getFiles().stream()
-                    .filter(file -> file.getFilename().equals(path))
-                    .findFirst()
-                    .ifPresent(file -> file.setSelected(selected)));
+        groups.forEach(group ->
+            group.getFiles().stream()
+                .filter(file -> file.getFilename().equals(path))
+                .findFirst()
+                .ifPresent(file -> file.setSelected(selected)));
       } else {
         final Optional<ComicFileGroup> group =
             groups.stream().filter(entry -> entry.getDirectory().equals(path)).findFirst();

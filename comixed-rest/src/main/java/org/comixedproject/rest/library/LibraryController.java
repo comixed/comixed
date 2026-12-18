@@ -99,8 +99,7 @@ public class LibraryController {
   @Timed(value = "comixed.library.convert-single-comic-book")
   @PreAuthorize("hasRole('ADMIN')")
   public void convertSingleComics(
-      @RequestBody() final ConvertComicsRequest request,
-      @PathVariable("comicId") final long comicId)
+      @RequestBody final ConvertComicsRequest request, @PathVariable("comicId") final long comicId)
       throws LibraryException {
     if (this.configurationService.isFeatureEnabled(
         ConfigurationService.CFG_LIBRARY_NO_RECREATE_COMICS)) {
@@ -131,7 +130,7 @@ public class LibraryController {
   public void convertSelectedComics(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final ConvertComicsRequest request)
+      @RequestBody final ConvertComicsRequest request)
       throws LibraryException {
     if (this.configurationService.isFeatureEnabled(
         ConfigurationService.CFG_LIBRARY_NO_RECREATE_COMICS)) {
@@ -302,7 +301,7 @@ public class LibraryController {
   @PostMapping(value = "/api/library/purge", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.library.batch.purge")
-  public void purgeLibrary(@RequestBody() final PurgeLibraryRequest request) throws Exception {
+  public void purgeLibrary(@RequestBody final PurgeLibraryRequest request) throws Exception {
     log.info("Purging comics marked for deletion");
     this.libraryService.prepareForPurging();
   }
@@ -316,7 +315,7 @@ public class LibraryController {
   @PostMapping(value = "/api/library/comics/edit", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.library.edit-comics")
-  public void editMultipleComics(@RequestBody() final EditMultipleComicsRequest request)
+  public void editMultipleComics(@RequestBody final EditMultipleComicsRequest request)
       throws Exception {
     final Set<Long> ids = request.getIds();
     log.info("Preparing to update details for {} comic{}", ids.size(), ids.size() == 1 ? "" : "s");

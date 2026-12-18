@@ -83,7 +83,7 @@ public class BatchProcessesController {
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.batch.deleted-selected-jobs")
   public List<BatchProcessDetail> delectedSelectedJobs(
-      @RequestBody() final DeleteSelectedJobsRequest request) {
+      @RequestBody final DeleteSelectedJobsRequest request) {
     log.info("Deleting completed jobs");
     return this.batchProcessesService.deleteSelectedJobs(request.getJobIds());
   }

@@ -70,7 +70,7 @@ public class MetadataSourceController {
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.metadata-source.create")
   @JsonView(View.MetadataSourceView.class)
-  public MetadataSource create(@RequestBody() final UpdateMetadataSourceRequest request)
+  public MetadataSource create(@RequestBody final UpdateMetadataSourceRequest request)
       throws MetadataSourceException {
     log.info("Saving new metadata source: {}", request.getSourceName());
     return this.metadataSourceService.create(
@@ -110,7 +110,7 @@ public class MetadataSourceController {
   @JsonView(View.MetadataSourceView.class)
   public MetadataSource update(
       @PathVariable("sourceId") final Long sourceId,
-      @RequestBody() final UpdateMetadataSourceRequest request)
+      @RequestBody final UpdateMetadataSourceRequest request)
       throws MetadataSourceException {
     log.info("Updating metadata source: id={}", sourceId);
     return this.metadataSourceService.update(
