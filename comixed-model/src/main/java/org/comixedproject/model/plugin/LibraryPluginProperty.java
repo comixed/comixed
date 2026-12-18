@@ -42,7 +42,7 @@ public class LibraryPluginProperty {
   @Getter
   private Long libraryPluginPropertyId;
 
-  @ManyToOne()
+  @ManyToOne
   @JoinColumn(name = "library_plugin_id", insertable = true, updatable = false, nullable = false)
   @Getter
   @Setter

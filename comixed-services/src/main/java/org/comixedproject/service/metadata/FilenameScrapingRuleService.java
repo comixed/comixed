@@ -215,20 +215,19 @@ public class FilenameScrapingRuleService {
     this.filenameScrapingRuleRepository.flush();
     log.trace("Copying filename scraping rule values");
     List<FilenameScrapingRule> rulesToSave = new ArrayList<>();
-    rules.forEach(
-        filenameScrapingRule -> {
-          final FilenameScrapingRule rule =
-              new FilenameScrapingRule(
-                  this.scrubRuleName(filenameScrapingRule.getName(), rulesToSave),
-                  filenameScrapingRule.getRule(),
-                  rules.indexOf(filenameScrapingRule) + 1);
-          rule.setSeriesPosition(filenameScrapingRule.getSeriesPosition());
-          rule.setVolumePosition(filenameScrapingRule.getVolumePosition());
-          rule.setIssueNumberPosition(filenameScrapingRule.getIssueNumberPosition());
-          rule.setCoverDatePosition(filenameScrapingRule.getCoverDatePosition());
-          rule.setDateFormat(filenameScrapingRule.getDateFormat());
-          rulesToSave.add(rule);
-        });
+    rules.forEach(filenameScrapingRule -> {
+      final FilenameScrapingRule rule =
+          new FilenameScrapingRule(
+              this.scrubRuleName(filenameScrapingRule.getName(), rulesToSave),
+              filenameScrapingRule.getRule(),
+              rules.indexOf(filenameScrapingRule) + 1);
+      rule.setSeriesPosition(filenameScrapingRule.getSeriesPosition());
+      rule.setVolumePosition(filenameScrapingRule.getVolumePosition());
+      rule.setIssueNumberPosition(filenameScrapingRule.getIssueNumberPosition());
+      rule.setCoverDatePosition(filenameScrapingRule.getCoverDatePosition());
+      rule.setDateFormat(filenameScrapingRule.getDateFormat());
+      rulesToSave.add(rule);
+    });
     log.trace("Normalizing rule priorities");
     for (var priority = 0; priority < rulesToSave.size(); priority++) {
       rulesToSave.get(priority).setPriority(priority + 1);

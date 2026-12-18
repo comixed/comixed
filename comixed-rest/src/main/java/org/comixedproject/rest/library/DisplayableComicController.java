@@ -102,7 +102,7 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsByFilter(
-      @RequestBody() final LoadComicsByFilterRequest request) {
+      @RequestBody final LoadComicsByFilterRequest request) {
     log.info("Loading comics: {}", request);
     if (this.filterCache.containsKey(request)) {
       log.info("Cache hit for request");
@@ -187,7 +187,7 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsBySelectedState(
-      final HttpSession session, @RequestBody() final LoadSelectedComicsRequest request)
+      final HttpSession session, @RequestBody final LoadSelectedComicsRequest request)
       throws ComicSelectionException {
     log.info("Loading selected comics: {}", request);
     final Set<Long> selectedIds =
@@ -221,7 +221,7 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsByTagTypeAndValue(
-      @RequestBody() final LoadComicsByTagTypeAndValueRequest request,
+      @RequestBody final LoadComicsByTagTypeAndValueRequest request,
       @PathVariable("tagType") final ComicTagType tagType,
       @PathVariable("tagValue") final String tagValue) {
     log.info("Loading comics for collection: {}", request);
@@ -266,7 +266,7 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadUnreadComics(
-      final Principal principal, @RequestBody() final LoadComicsByReadStateRequest request)
+      final Principal principal, @RequestBody final LoadComicsByReadStateRequest request)
       throws ComiXedUserException {
     final String email = principal.getName();
     final int pageSize = request.getSize();
@@ -299,7 +299,7 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadReadComics(
-      final Principal principal, @RequestBody() final LoadComicsByReadStateRequest request)
+      final Principal principal, @RequestBody final LoadComicsByReadStateRequest request)
       throws ComiXedUserException {
     final String email = principal.getName();
     final int index = request.getIndex();
@@ -334,7 +334,7 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsForList(
       final Principal principal,
-      @RequestBody() final LoadComicForListRequest request,
+      @RequestBody final LoadComicForListRequest request,
       @PathVariable("readingListId") final long readingListId)
       throws ReadingListException, LibraryException {
     final String email = principal.getName();

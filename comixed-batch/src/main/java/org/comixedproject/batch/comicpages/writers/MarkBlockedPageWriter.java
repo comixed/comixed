@@ -40,9 +40,8 @@ public class MarkBlockedPageWriter implements ItemWriter<ComicPage> {
 
   @Override
   public void write(final Chunk<? extends ComicPage> pages) throws Exception {
-    pages.forEach(
-        page -> {
-          this.comicStateAdaptor.fireEvent(page.getComic(), ComicEvent.comicPageMarkedForRemoval);
-        });
+    pages.forEach(page -> {
+      this.comicStateAdaptor.fireEvent(page.getComic(), ComicEvent.comicPageMarkedForRemoval);
+    });
   }
 }

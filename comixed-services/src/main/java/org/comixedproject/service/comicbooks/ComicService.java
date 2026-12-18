@@ -365,20 +365,18 @@ public class ComicService {
     if (unread) {
       log.debug("Loading all weeks with unread comics for year: year={} email={}", year, email);
       return this.comicRepository.getAllUnreadWeeksForYear(year, email).stream()
-          .map(
-              coverDate -> {
-                calendar.setTime(coverDate);
-                return calendar.get(Calendar.WEEK_OF_YEAR);
-              })
+          .map(coverDate -> {
+            calendar.setTime(coverDate);
+            return calendar.get(Calendar.WEEK_OF_YEAR);
+          })
           .collect(Collectors.toSet());
     } else {
       log.debug("Loading all weeks for year: year={}", year);
       return this.comicRepository.getAllWeeksForYear(year).stream()
-          .map(
-              coverDate -> {
-                calendar.setTime(coverDate);
-                return calendar.get(Calendar.WEEK_OF_YEAR);
-              })
+          .map(coverDate -> {
+            calendar.setTime(coverDate);
+            return calendar.get(Calendar.WEEK_OF_YEAR);
+          })
           .collect(Collectors.toSet());
     }
   }
@@ -922,13 +920,12 @@ public class ComicService {
    * @param comicIdList the comic ids
    */
   public void prepareForRescan(final Set<Long> comicIdList) {
-    comicIdList.forEach(
-        comicId -> {
-          log.trace("Loading comic: id={}", comicId);
-          final Comic comic = this.comicRepository.findByComicId(comicId);
-          log.trace("Firing event: rescan comic");
-          this.comicStateAdaptor.fireEvent(comic, ComicEvent.rescanComicFile);
-        });
+    comicIdList.forEach(comicId -> {
+      log.trace("Loading comic: id={}", comicId);
+      final Comic comic = this.comicRepository.findByComicId(comicId);
+      log.trace("Firing event: rescan comic");
+      this.comicStateAdaptor.fireEvent(comic, ComicEvent.rescanComicFile);
+    });
   }
 
   /**

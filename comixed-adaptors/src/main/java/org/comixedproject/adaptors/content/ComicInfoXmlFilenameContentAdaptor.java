@@ -141,10 +141,9 @@ public class ComicInfoXmlFilenameContentAdaptor implements FilenameContentAdapto
         if (Objects.nonNull(pageInfo) && StringUtils.hasLength(pageInfo.getFilename())) {
           final Optional<ComicPage> optionalPage =
               comic.getPages().stream()
-                  .filter(
-                      comicPage ->
-                          Objects.nonNull(comicPage)
-                              && comicPage.getFilename().equals(pageInfo.getFilename()))
+                  .filter(comicPage ->
+                      Objects.nonNull(comicPage)
+                          && comicPage.getFilename().equals(pageInfo.getFilename()))
                   .findFirst();
           if (optionalPage.isPresent()) {
             final ComicPage page = optionalPage.get();

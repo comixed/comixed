@@ -70,12 +70,11 @@ class PluginLanguageServiceTest {
     assertTrue(
         result.stream()
             .map(PluginLanguage::getName)
-            .allMatch(
-                name ->
-                    pluginRuntimeList.stream()
-                        .map(PluginRuntimeProvider::getName)
-                        .collect(Collectors.toList())
-                        .contains(name)));
+            .allMatch(name ->
+                pluginRuntimeList.stream()
+                    .map(PluginRuntimeProvider::getName)
+                    .collect(Collectors.toList())
+                    .contains(name)));
 
     Mockito.verify(pluginRuntimeLocator, Mockito.times(1)).getPluginRuntimeList();
   }

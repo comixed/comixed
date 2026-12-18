@@ -75,8 +75,7 @@ public class FilenameScrapingRuleController {
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.scraping-rules.save")
   @JsonView(View.FilenameScrapingRuleListView.class)
-  public List<FilenameScrapingRule> saveRules(
-      @RequestBody() final List<FilenameScrapingRule> rules) {
+  public List<FilenameScrapingRule> saveRules(@RequestBody final List<FilenameScrapingRule> rules) {
     log.info("Saving filename scraping rules");
     return this.filenameScrapingRuleService.saveRules(rules);
   }

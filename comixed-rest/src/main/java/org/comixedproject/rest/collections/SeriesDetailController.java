@@ -79,7 +79,7 @@ public class SeriesDetailController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
   @Timed(value = "comixed.series.load-detail")
-  public List<Issue> loadSeriesDetail(@RequestBody() final LoadSeriesDetailRequest request) {
+  public List<Issue> loadSeriesDetail(@RequestBody final LoadSeriesDetailRequest request) {
     final String publisher = request.getPublisher();
     final String name = request.getName();
     final String volume = request.getVolume();

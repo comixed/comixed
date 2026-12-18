@@ -100,7 +100,7 @@ public class ComicScrapingController {
       @PathVariable("sourceId") final Long sourceId,
       @PathVariable("volumeId") final String volume,
       @PathVariable("issueId") final String issue,
-      @RequestBody() final LoadIssueMetadataRequest request)
+      @RequestBody final LoadIssueMetadataRequest request)
       throws MetadataException {
     boolean skipCache = request.isSkipCache();
     log.info("Getting scraping issue");
@@ -123,7 +123,7 @@ public class ComicScrapingController {
   @Timed(value = "comixed.metadata.load-volumes")
   public List<VolumeMetadata> loadScrapingVolumes(
       @PathVariable("sourceId") final Long sourceId,
-      @RequestBody() final LoadScrapingVolumeRequest request)
+      @RequestBody final LoadScrapingVolumeRequest request)
       throws MetadataException {
     final String series = request.getSeries();
     final String volume = request.getVolume();
@@ -162,7 +162,7 @@ public class ComicScrapingController {
   public void scrapeComic(
       @PathVariable("sourceId") final Long sourceId,
       @PathVariable("comicId") final Long comicId,
-      @RequestBody() final ScrapeComicRequest request)
+      @RequestBody final ScrapeComicRequest request)
       throws MetadataException {
     boolean skipCache = request.getSkipCache();
     String issueId = request.getIssueId();
@@ -184,7 +184,7 @@ public class ComicScrapingController {
   public void startBatchMetadataUpdate(
       final HttpSession session,
       final Principal principal,
-      @RequestBody() final StartMetadataUpdateProcessRequest request)
+      @RequestBody final StartMetadataUpdateProcessRequest request)
       throws Exception {
     final String email = principal.getName();
     log.info("Starting batch metadata update process: email={}", email);
@@ -234,8 +234,7 @@ public class ComicScrapingController {
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.metadata.fetch-issues")
   public ScrapeSeriesResponse scrapeSeries(
-      @PathVariable("sourceId") final Long sourceId,
-      @RequestBody() final ScrapeSeriesRequest request)
+      @PathVariable("sourceId") final Long sourceId, @RequestBody final ScrapeSeriesRequest request)
       throws MetadataException {
     final String originalPublisher = request.getOriginalPublisher();
     final String originalSeries = request.getOriginalSeries();
@@ -317,7 +316,7 @@ public class ComicScrapingController {
   @Timed(value = "comixed.metadata.multi-book-load")
   @JsonView(View.ComicListView.class)
   public LoadMultiBookScrapingResponse loadMultiBookScrapingPage(
-      final HttpSession session, @RequestBody() final LoadMultiBookScrapingRequest request)
+      final HttpSession session, @RequestBody final LoadMultiBookScrapingRequest request)
       throws ComicSelectionException {
     final int pageSize = request.getPageSize();
     final int pageNumber = request.getPageNumber();
@@ -356,7 +355,7 @@ public class ComicScrapingController {
   @JsonView(View.ComicListView.class)
   public StartMultiBookScrapingResponse scrapeMultiBookComic(
       final HttpSession session,
-      @RequestBody() final ScrapeComicRequest request,
+      @RequestBody final ScrapeComicRequest request,
       @PathVariable("metadataSourceId") final long metadataSourceId,
       @PathVariable("comicId") final long comicId)
       throws MetadataException {

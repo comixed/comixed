@@ -104,7 +104,7 @@ public class ComicFileController {
   @Timed(value = "comixed.comic-file.load-comic-files")
   @JsonView(View.ComicFileListView.class)
   public LoadComicFilesResponse loadComicFiles(
-      final HttpSession session, @RequestBody() final GetAllComicsUnderRequest request)
+      final HttpSession session, @RequestBody final GetAllComicsUnderRequest request)
       throws IOException {
     String directory = request.getDirectory();
     Integer maximum = request.getMaximum();
@@ -207,17 +207,16 @@ public class ComicFileController {
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.comic-file.batch.import-files")
   public void importComicFiles(
-      final HttpSession session, @RequestBody() ImportComicFilesRequest request) {
+      final HttpSession session, @RequestBody ImportComicFilesRequest request) {
     final List<String> filenames = new ArrayList<>();
     this.doLoadComicFileSelections(session)
-        .forEach(
-            comicFileGroup -> {
-              filenames.addAll(
-                  comicFileGroup.getFiles().stream()
-                      .filter(ComicFile::isSelected)
-                      .map(ComicFile::getFilename)
-                      .toList());
-            });
+        .forEach(comicFileGroup -> {
+          filenames.addAll(
+              comicFileGroup.getFiles().stream()
+                  .filter(ComicFile::isSelected)
+                  .map(ComicFile::getFilename)
+                  .toList());
+        });
 
     log.info("Importing {} comic file(s)", filenames.size());
     this.comicFileService.importComicFiles(filenames);
@@ -239,7 +238,7 @@ public class ComicFileController {
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.comic-file.scrape-filename")
   public FilenameMetadataResponse scrapeFilename(
-      @RequestBody() final FilenameMetadataRequest request) {
+      @RequestBody final FilenameMetadataRequest request) {
     final String filename = FilenameUtils.getBaseName(request.getFilename());
     log.info("Scraping filename: {}", filename);
     final FilenameMetadata info = this.filenameScrapingRuleService.loadFilenameMetadata(filename);

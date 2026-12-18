@@ -58,17 +58,15 @@ public class MetadataSourceService {
         adaptors.stream()
             .collect(Collectors.toMap(adaptor -> adaptor.getName(), adaptor -> adaptor));
     return this.metadataSourceRepository.loadMetadataSources().stream()
-        .map(
-            metadataSource -> {
-              final MetadataAdaptorProvider provider =
-                  providerMap.get(metadataSource.getAdaptorName());
-              metadataSource.setAvailable(provider != null);
-              if (provider != null) {
-                metadataSource.setVersion(provider.getVersion());
-                metadataSource.setHomepage(provider.getHomepage());
-              }
-              return metadataSource;
-            })
+        .map(metadataSource -> {
+          final MetadataAdaptorProvider provider = providerMap.get(metadataSource.getAdaptorName());
+          metadataSource.setAvailable(provider != null);
+          if (provider != null) {
+            metadataSource.setVersion(provider.getVersion());
+            metadataSource.setHomepage(provider.getHomepage());
+          }
+          return metadataSource;
+        })
         .toList();
   }
 
@@ -80,23 +78,20 @@ public class MetadataSourceService {
             .map(MetadataSource::getAdaptorName)
             .toList();
     metadataAdaptorProviderList.stream()
-        .filter(
-            metadataAdaptorProvider ->
-                !existingAdaptorProviders.contains(metadataAdaptorProvider.getName()))
-        .forEach(
-            metadataAdaptorProvider -> {
-              log.trace("Adding missing metadata adaptor: {}", metadataAdaptorProvider);
-              final MetadataSource metadataSource =
-                  new MetadataSource(metadataAdaptorProvider.getName());
-              metadataAdaptorProvider
-                  .getProperties()
-                  .forEach(
-                      property ->
-                          metadataSource
-                              .getProperties()
-                              .add(new MetadataSourceProperty(metadataSource, property, "")));
-              this.metadataSourceRepository.save(metadataSource);
-            });
+        .filter(metadataAdaptorProvider ->
+            !existingAdaptorProviders.contains(metadataAdaptorProvider.getName()))
+        .forEach(metadataAdaptorProvider -> {
+          log.trace("Adding missing metadata adaptor: {}", metadataAdaptorProvider);
+          final MetadataSource metadataSource =
+              new MetadataSource(metadataAdaptorProvider.getName());
+          metadataAdaptorProvider
+              .getProperties()
+              .forEach(property ->
+                  metadataSource
+                      .getProperties()
+                      .add(new MetadataSourceProperty(metadataSource, property, "")));
+          this.metadataSourceRepository.save(metadataSource);
+        });
   }
 
   /**
@@ -184,22 +179,21 @@ public class MetadataSourceService {
             .toList();
     result.getProperties().removeAll(removed);
     log.debug("Adding and updating properties");
-    properties.forEach(
-        property -> {
-          final String key = property.getName();
-          final String value = property.getValue();
-          final Optional<MetadataSourceProperty> entry =
-              result.getProperties().stream()
-                  .filter(currentProperty -> currentProperty.getName().equals(key))
-                  .findFirst();
-          if (entry.isPresent()) {
-            log.trace("Updating metadata source property: {}=>{}", key, value);
-            entry.get().setValue(value);
-          } else {
-            log.trace("Adding metadata source property: {}=>{}", key, value);
-            result.getProperties().add(new MetadataSourceProperty(result, key, value));
-          }
-        });
+    properties.forEach(property -> {
+      final String key = property.getName();
+      final String value = property.getValue();
+      final Optional<MetadataSourceProperty> entry =
+          result.getProperties().stream()
+              .filter(currentProperty -> currentProperty.getName().equals(key))
+              .findFirst();
+      if (entry.isPresent()) {
+        log.trace("Updating metadata source property: {}=>{}", key, value);
+        entry.get().setValue(value);
+      } else {
+        log.trace("Adding metadata source property: {}=>{}", key, value);
+        result.getProperties().add(new MetadataSourceProperty(result, key, value));
+      }
+    });
 
     return result;
   }

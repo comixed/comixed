@@ -101,7 +101,7 @@ public class BlockedHashController {
   @Timed(value = "comixed.blocked-hash.update")
   @PreAuthorize("hasRole('ADMIN')")
   public BlockedHash updateBlockedPage(
-      @PathVariable("hash") final String hash, @RequestBody() final BlockedHash blockedHash)
+      @PathVariable("hash") final String hash, @RequestBody final BlockedHash blockedHash)
       throws DuplicatePageException {
     log.info(
         "Updating blocked page: hash={} label={}", blockedHash.getHash(), blockedHash.getHash());
@@ -119,7 +119,7 @@ public class BlockedHashController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.blocked-hash.add")
-  public void blockPageHashes(@RequestBody() final SetBlockedPageRequest request) {
+  public void blockPageHashes(@RequestBody final SetBlockedPageRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Block {} hash{}", hashes.size(), hashes.size() == 1 ? "" : "es");
     this.blockedHashService.blockPages(hashes);
@@ -133,7 +133,7 @@ public class BlockedHashController {
   @PostMapping(value = "/api/pages/blocked/mark", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.blocked-hash.mark-pages")
-  public void markPagesWithHash(@RequestBody() final MarkPageWithHashRequest request) {
+  public void markPagesWithHash(@RequestBody final MarkPageWithHashRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Marking pages with hash for deletion");
     this.comicPageService.markPagesWithHashForDeletion(hashes);
@@ -150,7 +150,7 @@ public class BlockedHashController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.blocked-hash.unblock-pages")
-  public void unblockPageHashes(@RequestBody() final SetBlockedPageRequest request) {
+  public void unblockPageHashes(@RequestBody final SetBlockedPageRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Unblock {} hash{}", hashes.size(), hashes.size() == 1 ? "" : "es");
     this.blockedHashService.unblockPages(hashes);
@@ -164,7 +164,7 @@ public class BlockedHashController {
   @PostMapping(value = "/api/pages/blocked/unmark", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.blocked-hash.unmark")
-  public void unmarkPagesWithHash(@RequestBody() final UnmarkPageWithHashRequest request) {
+  public void unmarkPagesWithHash(@RequestBody final UnmarkPageWithHashRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Unmarking pages with hash for deletion");
     this.comicPageService.unmarkPagesWithHashForDeletion(hashes);
@@ -214,7 +214,7 @@ public class BlockedHashController {
   @JsonView(View.BlockedHashListView.class)
   @PreAuthorize("hasRole('ADMIN')")
   @Timed(value = "comixed.blocked-hash.delete-pages")
-  public List<String> deleteBlockedPages(@RequestBody() final DeleteBlockedPagesRequest request) {
+  public List<String> deleteBlockedPages(@RequestBody final DeleteBlockedPagesRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Deleting {} blocked hash{}", hashes.size(), hashes.size() == 1 ? "" : "es");
     return this.blockedHashService.deleteBlockedPages(hashes);

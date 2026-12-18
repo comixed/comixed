@@ -74,7 +74,7 @@ public class ConfigurationController {
   @Timed(value = "comixed.configuration.save")
   @JsonView(View.ConfigurationListView.class)
   public SaveConfigurationOptionsResponse saveOptions(
-      @RequestBody() final SaveConfigurationOptionsRequest request)
+      @RequestBody final SaveConfigurationOptionsRequest request)
       throws ConfigurationOptionException {
     log.info("Saving configuration options");
     return new SaveConfigurationOptionsResponse(

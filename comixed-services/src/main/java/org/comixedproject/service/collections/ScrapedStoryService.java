@@ -54,11 +54,10 @@ public class ScrapedStoryService {
     final Set<String> result = new HashSet<>();
     this.scrapedStoryRepository
         .findAll()
-        .forEach(
-            story -> {
-              log.trace("Adding defined story: {}", story.getName());
-              result.add(story.getName());
-            });
+        .forEach(story -> {
+          log.trace("Adding defined story: {}", story.getName());
+          result.add(story.getName());
+        });
     return result;
   }
 
@@ -72,18 +71,16 @@ public class ScrapedStoryService {
     Set<ScrapedStory> result = new HashSet<>();
     this.scrapedStoryRepository
         .findByName(name)
-        .forEach(
-            story -> {
-              log.trace("Adding story: id={}", story.getScrapedStoryId());
-              result.add(story);
-            });
+        .forEach(story -> {
+          log.trace("Adding story: id={}", story.getScrapedStoryId());
+          result.add(story);
+        });
     this.comicService
         .getAllPublishersForStory(name)
-        .forEach(
-            publisher -> {
-              log.trace("Adding tagged story publisher: {}", publisher);
-              result.add(new ScrapedStory(name, publisher));
-            });
+        .forEach(publisher -> {
+          log.trace("Adding tagged story publisher: {}", publisher);
+          result.add(new ScrapedStory(name, publisher));
+        });
     return result;
   }
 

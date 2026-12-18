@@ -39,7 +39,7 @@ class MatchabilityAdaptorTest {
   private VolumeMetadata volumeMetadata;
   private List<VolumeMetadata> volumeMetadataList = new ArrayList<>();
 
-  @BeforeEach()
+  @BeforeEach
   void setUp() {
     volumeMetadata = new VolumeMetadata();
     volumeMetadata.setPublisher(TEST_PUBLISHER);

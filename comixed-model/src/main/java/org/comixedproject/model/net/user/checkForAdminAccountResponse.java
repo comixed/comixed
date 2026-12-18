@@ -31,6 +31,6 @@ import lombok.Getter;
 @AllArgsConstructor
 public class checkForAdminAccountResponse {
   @JsonProperty("hasExisting")
-  @Getter()
+  @Getter
   private boolean hasExisting;
 }
