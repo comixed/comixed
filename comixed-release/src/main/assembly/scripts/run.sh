@@ -149,6 +149,9 @@ if [[ $IMGCACHEDIR ]]; then
   JAROPTIONS="${JAROPTIONS} --comixed.images.cache.location=${IMGCACHEDIR}"
 fi
 
+# keep a generated JWT signing key with the rest of the configuration
+JAROPTIONS="${JAROPTIONS} --comixed.auth.jwt-signing-key-file=$(realpath "${CFGDIR}/jwt-signing.key")"
+
 # build a list of JVM arguments
 
 if [[ $EXTDIR ]]; then

@@ -7,7 +7,8 @@ needs of the server administrator.
 
 | PROPERTY                                          | USAGE                                           | FORMAT   |
 |---------------------------------------------------|-------------------------------------------------|----------|
-| comixed.auth.jwt-signing-key                      | The JWT signing key to use                      | Text     |
+| comixed.auth.jwt-signing-key                      | The JWT signing key (min. 32 bytes, see below)  | Text     |
+| comixed.auth.jwt-signing-key-file                 | Where a generated JWT signing key is stored     | Path     |
 | comixed.batch.thread-pool-size                    | The number of threads used for batch processing | Count    |
 | comixed.batch.page-reader.chunk-size              | The number of pages to process at a time        | Count    |
 | comixed.batch.add-image-cache-entries.chunk-size  | The number of pages to process at a time        | Count    |
@@ -96,3 +97,12 @@ application.properties file. However, this can be overridden from the
 command line temporarily using the option:
 
     -i $DIRECTORY
+
+## JWT Signing Key
+
+Login tokens are signed with `comixed.auth.jwt-signing-key`. If it is not set,
+or is set to a publicly known default value or a value shorter than 32 bytes,
+ComiXed generates a random key on first start and stores it in
+`comixed.auth.jwt-signing-key-file` (default `~/.comixed/jwt-signing.key`;
+the Docker image stores it in the `/config` volume). Keep this file private.
+Changing the key logs out all users.
