@@ -58,6 +58,7 @@ public class JwtTokenUtil {
   private static final String ROLE_PREFIX = "ROLE_";
   static final String TOKEN_ISSUER = "http://www.comixedproject.org";
   static final int MINIMUM_KEY_LENGTH = 32;
+  private static final SecureRandom RANDOM = new SecureRandom();
 
   /** Signing keys that have been published in the source code and must never be used. */
   static final Set<String> KNOWN_DEFAULT_KEYS =
@@ -102,18 +103,10 @@ public class JwtTokenUtil {
         Files.delete(file);
       }
       final byte[] bytes = new byte[48];
-      new SecureRandom().nextBytes(bytes);
+      RANDOM.nextBytes(bytes);
       final String key = Base64.getEncoder().encodeToString(bytes);
       if (file.getParent() != null) Files.createDirectories(file.getParent());
-      try {
-        Files.createFile(
-            file,
-            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
-      } catch (UnsupportedOperationException error) {
-        Files.createFile(file);
-      } catch (FileAlreadyExistsException error) {
-        return loadOrCreateKey(file);
-      }
+      if (!createPrivateFile(file)) return loadOrCreateKey(file);
       Files.writeString(file, key, StandardCharsets.UTF_8);
       log.info("Generated a new JWT signing key: {}", file);
       return key;
@@ -121,6 +114,33 @@ public class JwtTokenUtil {
       throw new IllegalStateException("Unable to load or create JWT signing key: " + file, error);
     }
   }
+
+  /**
+   * Creates an empty file readable only by its owner where the file system supports it.
+   *
+   * @return false if the file already exists
+   */
+  private static boolean createPrivateFile(final Path file) throws IOException {
+    try {
+      Files.createFile(
+          file, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+      return true;
+    } catch (UnsupportedOperationException _) {
+      return createPlainFile(file);
+    } catch (FileAlreadyExistsException _) {
+      return false;
+    }
+  }
+
+  private static boolean createPlainFile(final Path file) throws IOException {
+    try {
+      Files.createFile(file);
+      return true;
+    } catch (FileAlreadyExistsException _) {
+      return false;
+    }
+  }
+
 
   public String getEmailFromToken(String token) {
     return getClaimFromToken(token, Claims::getSubject);
