@@ -37,9 +37,6 @@ import org.comixedproject.opds.model.OPDS1PublicationFeed;
 import org.comixedproject.opds.model.Publication;
 import org.comixedproject.opds.model.PublicationAcquisition;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -88,11 +85,16 @@ class OPDS1PublicationFeedMapperTest {
 
     PublicationAcquisition acquisition = createAcquisition(publicationId);
 
-    Page<Publication> page = new PageImpl<>(List.of(publication), PageRequest.of(0, 20), 1);
+    List<Publication> publications = List.of(publication);
 
     OPDS1PublicationFeed feed =
         mapper.map(
-            page, "Farkle", SELF_HREF, START_HREF, UPDATED, Map.of(publicationId, acquisition));
+            publications,
+            "Farkle",
+            SELF_HREF,
+            START_HREF,
+            UPDATED,
+            Map.of(publicationId, acquisition));
 
     assertNotNull(feed);
     assertTrue(feed.id().startsWith("urn:uuid:"));
@@ -131,133 +133,20 @@ class OPDS1PublicationFeedMapperTest {
   }
 
   @Test
-  void mapPaginationLinksForFirstPage() {
-    List<Publication> publications = List.of(createPublication(), createPublication());
-    Page<Publication> page = new PageImpl<>(publications, PageRequest.of(0, 2), 5);
-
-    OPDS1PublicationFeed feed =
-        mapper.map(
-            page, "Farkle", SELF_HREF, START_HREF, UPDATED, createAcquisitions(publications));
-
-    assertLink(feed.links(), "self", "page=0");
-    assertLink(feed.links(), "first", "page=0");
-    assertLink(feed.links(), "next", "page=1");
-    assertLink(feed.links(), "last", "page=2");
-    assertLink(feed.links(), "search", "/opds/catalog/search.xml");
-    assertLinkMediaType(feed.links(), "search", "application/opensearchdescription+xml");
-
-    assertFalse(hasLink(feed.links(), "previous"));
-
-    assertLinkMediaType(feed.links(), "self", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "start", OPDS1Feed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "first", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "next", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "last", OPDS1PublicationFeed.MEDIA_TYPE);
-  }
-
-  @Test
-  void mapPaginationLinksForMiddlePage() {
-    List<Publication> publications = List.of(createPublication(), createPublication());
-    Page<Publication> page = new PageImpl<>(publications, PageRequest.of(1, 2), 5);
-
-    OPDS1PublicationFeed feed =
-        mapper.map(
-            page, "Farkle", SELF_HREF, START_HREF, UPDATED, createAcquisitions(publications));
-
-    assertEquals(5, page.getTotalElements());
-
-    assertLink(feed.links(), "self", "page=1");
-    assertLink(feed.links(), "start", START_HREF);
-    assertLink(feed.links(), "first", "page=0");
-    assertLink(feed.links(), "previous", "page=0");
-    assertLink(feed.links(), "next", "page=2");
-    assertLink(feed.links(), "last", "page=2");
-
-    assertLinkMediaType(feed.links(), "self", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "start", OPDS1Feed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "first", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "previous", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "next", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "last", OPDS1PublicationFeed.MEDIA_TYPE);
-  }
-
-  @Test
-  void mapPaginationLinksForLastPage() {
-    List<Publication> publications = List.of(createPublication());
-    Page<Publication> page = new PageImpl<>(publications, PageRequest.of(2, 2), 5);
-
-    OPDS1PublicationFeed feed =
-        mapper.map(
-            page, "Farkle", SELF_HREF, START_HREF, UPDATED, createAcquisitions(publications));
-
-    assertLink(feed.links(), "self", "page=2");
-    assertLink(feed.links(), "previous", "page=1");
-    assertLink(feed.links(), "last", "page=2");
-
-    assertFalse(hasLink(feed.links(), "next"));
-
-    assertLinkMediaType(feed.links(), "self", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "start", OPDS1Feed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "previous", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "last", OPDS1PublicationFeed.MEDIA_TYPE);
-  }
-
-  @Test
-  void mapPaginationLinksForEmptyPage() {
-    Page<Publication> page = new PageImpl<>(List.of(), PageRequest.of(0, 20), 0);
-
-    OPDS1PublicationFeed feed =
-        mapper.map(page, "Farkle", SELF_HREF, START_HREF, UPDATED, Map.of());
-
-    assertTrue(feed.entries().isEmpty());
-
-    assertLink(feed.links(), "self", "page=0");
-    assertLink(feed.links(), "start", START_HREF);
-
-    assertFalse(hasLink(feed.links(), "first"));
-    assertFalse(hasLink(feed.links(), "last"));
-    assertFalse(hasLink(feed.links(), "previous"));
-    assertFalse(hasLink(feed.links(), "next"));
-
-    assertLinkMediaType(feed.links(), "self", OPDS1PublicationFeed.MEDIA_TYPE);
-    assertLinkMediaType(feed.links(), "start", OPDS1Feed.MEDIA_TYPE);
-  }
-
-  @Test
-  void mapPaginationLinksPreserveSearchParameters() {
-    String searchHref = "/opds/catalog/search?q=Farkle&unread=true";
-
-    List<Publication> publications = List.of(createPublication(), createPublication());
-    Page<Publication> page = new PageImpl<>(publications, PageRequest.of(1, 2), 5);
-
-    OPDS1PublicationFeed feed =
-        mapper.map(
-            page,
-            "Search results",
-            searchHref,
-            START_HREF,
-            UPDATED,
-            createAcquisitions(publications));
-
-    assertPaginationHref(feed.links(), "self", 1);
-    assertPaginationHref(feed.links(), "first", 0);
-    assertPaginationHref(feed.links(), "previous", 0);
-    assertPaginationHref(feed.links(), "next", 2);
-    assertPaginationHref(feed.links(), "last", 2);
-
-    assertLink(feed.links(), "start", START_HREF);
-  }
-
-  @Test
   void mapPublicationWithoutModificationDate() {
     Publication publication = createPublication();
     PublicationAcquisition acquisition = createAcquisition(publication.id());
 
-    Page<Publication> page = new PageImpl<>(List.of(publication), PageRequest.of(0, 20), 1);
+    List<Publication> publications = List.of(publication);
 
     OPDS1PublicationFeed feed =
         mapper.map(
-            page, "Farkle", SELF_HREF, START_HREF, UPDATED, Map.of(publication.id(), acquisition));
+            publications,
+            "Farkle",
+            SELF_HREF,
+            START_HREF,
+            UPDATED,
+            Map.of(publication.id(), acquisition));
 
     OPDS1PublicationEntry entry = feed.entries().getFirst();
 
@@ -272,8 +161,7 @@ class OPDS1PublicationFeedMapperTest {
     Publication firstPublication = createPublication();
     Publication missingPublication = createPublication();
 
-    Page<Publication> page =
-        new PageImpl<>(List.of(firstPublication, missingPublication), PageRequest.of(0, 20), 2);
+    List<Publication> publications = List.of(firstPublication, missingPublication);
 
     Map<UUID, PublicationAcquisition> acquisitions =
         Map.of(firstPublication.id(), createAcquisition(firstPublication.id()));
@@ -281,7 +169,7 @@ class OPDS1PublicationFeedMapperTest {
     NullPointerException exception =
         assertThrows(
             NullPointerException.class,
-            () -> mapper.map(page, "Farkle", SELF_HREF, START_HREF, UPDATED, acquisitions));
+            () -> mapper.map(publications, "Farkle", SELF_HREF, START_HREF, UPDATED, acquisitions));
 
     assertTrue(exception.getMessage().contains(missingPublication.id().toString()));
   }
@@ -311,11 +199,16 @@ class OPDS1PublicationFeedMapperTest {
 
     PublicationAcquisition acquisition = createAcquisition(publicationId);
 
-    Page<Publication> page = new PageImpl<>(List.of(publication), PageRequest.of(0, 20), 1);
+    List<Publication> publications = List.of(publication);
 
     OPDS1PublicationFeed feed =
         mapper.map(
-            page, "Farkle", SELF_HREF, START_HREF, UPDATED, Map.of(publicationId, acquisition));
+            publications,
+            "Farkle",
+            SELF_HREF,
+            START_HREF,
+            UPDATED,
+            Map.of(publicationId, acquisition));
 
     String xml = xmlMapper.writeValueAsString(feed);
     Document document = parse(xml);
@@ -362,14 +255,17 @@ class OPDS1PublicationFeedMapperTest {
     assertEquals("123456", acquisitionLink.getAttribute("length"));
 
     List<Element> feedLinks = directChildren(root, ATOM_NAMESPACE, "link");
-    assertEquals(5, feedLinks.size());
+    assertEquals(3, feedLinks.size());
+
+    assertEquals("self", feedLinks.get(0).getAttribute("rel"));
+    assertEquals(OPDS1PublicationFeed.MEDIA_TYPE, feedLinks.get(0).getAttribute("type"));
+
+    assertEquals("start", feedLinks.get(1).getAttribute("rel"));
+    assertEquals(OPDS1Feed.MEDIA_TYPE, feedLinks.get(1).getAttribute("type"));
+
     assertEquals("search", feedLinks.get(2).getAttribute("rel"));
     assertEquals("/opds/catalog/search.xml", feedLinks.get(2).getAttribute("href"));
     assertEquals("application/opensearchdescription+xml", feedLinks.get(2).getAttribute("type"));
-    assertEquals("self", feedLinks.get(0).getAttribute("rel"));
-    assertEquals(OPDS1PublicationFeed.MEDIA_TYPE, feedLinks.get(0).getAttribute("type"));
-    assertEquals("start", feedLinks.get(1).getAttribute("rel"));
-    assertEquals(OPDS1Feed.MEDIA_TYPE, feedLinks.get(1).getAttribute("type"));
   }
 
   @Test

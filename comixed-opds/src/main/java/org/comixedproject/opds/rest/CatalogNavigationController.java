@@ -29,9 +29,6 @@ import org.comixedproject.model.comicbooks.SeriesSummary;
 import org.comixedproject.opds.model.*;
 import org.comixedproject.opds.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -47,8 +44,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class CatalogNavigationController {
   private static final String ROOT_HREF = "/opds/catalog";
   public static final String SEARCH_TEMPLATE =
-      "/opds/catalog/search?q={searchTerms}&size={count?}&page={startPage?}"
-          + "&unread={comixed:unread?}";
+      "/opds/catalog/search?q={searchTerms}&unread={comixed:unread?}";
 
   @Autowired private CatalogNavigationService catalogNavigationService;
   @Autowired private PublicationCatalogService publicationCatalogService;
@@ -182,16 +178,12 @@ public class CatalogNavigationController {
 
   @GetMapping(path = "/all/{category}/{value}", produces = OPDS1PublicationFeed.MEDIA_TYPE)
   public OPDS1PublicationFeed getAllComicsTagPublicationsAsOPDS1(
-      @PathVariable String category,
-      @PathVariable String value,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String category, @PathVariable String value, HttpServletRequest request) {
     log.info("Returning OPDS 1.2 publications for all comics, {}: {}", category, value);
 
-    final Page<Publication> publications = findTagPublications(category, value, page, size);
+    final List<Publication> publications = findTagPublications(category, value);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -205,28 +197,27 @@ public class CatalogNavigationController {
 
   @GetMapping(path = "/all/{category}/{value}", produces = OPDS2PublicationFeed.MEDIA_TYPE)
   public OPDS2PublicationFeed getAllComicsTagPublicationsAsOPDS2(
-      @PathVariable String category,
-      @PathVariable String value,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String category, @PathVariable String value, HttpServletRequest request) {
     log.info("Returning OPDS 2.0 publications for all comics, {}: {}", category, value);
 
-    final Page<Publication> publications = findTagPublications(category, value, page, size);
+    final List<Publication> publications = findTagPublications(category, value);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
-        availablePublications, value, getRequestHref(request), ROOT_HREF, acquisitions);
+        availablePublications,
+        publications.size(),
+        value,
+        getRequestHref(request),
+        ROOT_HREF,
+        acquisitions);
   }
 
   @GetMapping(path = "/unread/{category}/{value}", produces = OPDS1PublicationFeed.MEDIA_TYPE)
   public OPDS1PublicationFeed getUnreadComicsTagPublicationsAsOPDS1(
       @PathVariable String category,
       @PathVariable String value,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
       Principal principal,
       HttpServletRequest request) {
     log.info("Returning OPDS 1.2 publications for unread comics, {}: {}", category, value);
@@ -235,10 +226,10 @@ public class CatalogNavigationController {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
     }
 
-    final Page<Publication> publications =
-        findUnreadTagPublications(principal.getName(), category, value, page, size);
+    final List<Publication> publications =
+        findUnreadTagPublications(principal.getName(), category, value);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -254,8 +245,6 @@ public class CatalogNavigationController {
   public OPDS2PublicationFeed getUnreadComicsTagPublicationsAsOPDS2(
       @PathVariable String category,
       @PathVariable String value,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
       Principal principal,
       HttpServletRequest request) {
     log.info("Returning OPDS 2.0 publications for unread comics, {}: {}", category, value);
@@ -264,14 +253,19 @@ public class CatalogNavigationController {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
     }
 
-    final Page<Publication> publications =
-        findUnreadTagPublications(principal.getName(), category, value, page, size);
+    final List<Publication> publications =
+        findUnreadTagPublications(principal.getName(), category, value);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
-        availablePublications, value, getRequestHref(request), ROOT_HREF, acquisitions);
+        availablePublications,
+        publications.size(),
+        value,
+        getRequestHref(request),
+        ROOT_HREF,
+        acquisitions);
   }
 
   @GetMapping(path = "/all/series", produces = OPDS2NavigationFeed.MEDIA_TYPE)
@@ -475,19 +469,14 @@ public class CatalogNavigationController {
       path = "/publishers/{publisher}/series/{series}",
       produces = OPDS1PublicationFeed.MEDIA_TYPE)
   public OPDS1PublicationFeed getSeriesPublicationsAsOPDS1(
-      @PathVariable String publisher,
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String publisher, @PathVariable String series, HttpServletRequest request) {
     log.info("Returning OPDS 1.2 publications for publisher: {}, series: {}", publisher, series);
 
     final PublisherSummary publisherSummary = findPublisher(publisher);
     final SeriesSummary seriesSummary = findSeries(publisherSummary, series);
-    final Page<Publication> publications =
-        findPublications(publisherSummary, seriesSummary, page, size);
+    final List<Publication> publications = findPublications(publisherSummary, seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -503,23 +492,19 @@ public class CatalogNavigationController {
       path = "/publishers/{publisher}/series/{series}",
       produces = OPDS2PublicationFeed.MEDIA_TYPE)
   public OPDS2PublicationFeed getSeriesPublicationsAsOPDS2(
-      @PathVariable String publisher,
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String publisher, @PathVariable String series, HttpServletRequest request) {
     log.info("Returning OPDS 2.0 publications for publisher: {}, series: {}", publisher, series);
 
     final PublisherSummary publisherSummary = findPublisher(publisher);
     final SeriesSummary seriesSummary = findSeries(publisherSummary, series);
-    final Page<Publication> publications =
-        findPublications(publisherSummary, seriesSummary, page, size);
+    final List<Publication> publications = findPublications(publisherSummary, seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
         availablePublications,
+        publications.size(),
         seriesSummary.displayName(),
         getRequestHref(request),
         ROOT_HREF,
@@ -530,11 +515,7 @@ public class CatalogNavigationController {
       path = "/all/publishers/{publisher}/series/{series}",
       produces = OPDS1PublicationFeed.MEDIA_TYPE)
   public OPDS1PublicationFeed getAllComicsSeriesPublicationsByPublisherAsOPDS1(
-      @PathVariable String publisher,
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String publisher, @PathVariable String series, HttpServletRequest request) {
     log.info(
         "Returning OPDS 1.2 publications for all comics, publisher: {}, series: {}",
         publisher,
@@ -542,10 +523,9 @@ public class CatalogNavigationController {
 
     final PublisherSummary publisherSummary = findPublisher(publisher);
     final SeriesSummary seriesSummary = findSeries(publisherSummary, series);
-    final Page<Publication> publications =
-        findPublications(publisherSummary, seriesSummary, page, size);
+    final List<Publication> publications = findPublications(publisherSummary, seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -561,11 +541,7 @@ public class CatalogNavigationController {
       path = "/all/publishers/{publisher}/series/{series}",
       produces = OPDS2PublicationFeed.MEDIA_TYPE)
   public OPDS2PublicationFeed getAllComicsSeriesPublicationsByPublisherAsOPDS2(
-      @PathVariable String publisher,
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String publisher, @PathVariable String series, HttpServletRequest request) {
     log.info(
         "Returning OPDS 2.0 publications for all comics, publisher: {}, series: {}",
         publisher,
@@ -573,14 +549,14 @@ public class CatalogNavigationController {
 
     final PublisherSummary publisherSummary = findPublisher(publisher);
     final SeriesSummary seriesSummary = findSeries(publisherSummary, series);
-    final Page<Publication> publications =
-        findPublications(publisherSummary, seriesSummary, page, size);
+    final List<Publication> publications = findPublications(publisherSummary, seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
         availablePublications,
+        publications.size(),
         seriesSummary.displayName(),
         getRequestHref(request),
         ROOT_HREF,
@@ -593,8 +569,6 @@ public class CatalogNavigationController {
   public OPDS1PublicationFeed getUnreadSeriesPublicationsByPublisherAsOPDS1(
       @PathVariable String publisher,
       @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
       Principal principal,
       HttpServletRequest request) {
     log.info(
@@ -606,10 +580,10 @@ public class CatalogNavigationController {
 
     final PublisherSummary publisherSummary = findPublisher(publisher);
     final SeriesSummary seriesSummary = findSeries(publisherSummary, series);
-    final Page<Publication> publications =
-        findUnreadPublications(principal.getName(), publisherSummary, seriesSummary, page, size);
+    final List<Publication> publications =
+        findUnreadPublications(principal.getName(), publisherSummary, seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -627,8 +601,6 @@ public class CatalogNavigationController {
   public OPDS2PublicationFeed getUnreadSeriesPublicationsByPublisherAsOPDS2(
       @PathVariable String publisher,
       @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
       Principal principal,
       HttpServletRequest request) {
     log.info(
@@ -640,14 +612,15 @@ public class CatalogNavigationController {
 
     final PublisherSummary publisherSummary = findPublisher(publisher);
     final SeriesSummary seriesSummary = findSeries(publisherSummary, series);
-    final Page<Publication> publications =
-        findUnreadPublications(principal.getName(), publisherSummary, seriesSummary, page, size);
+    final List<Publication> publications =
+        findUnreadPublications(principal.getName(), publisherSummary, seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
         availablePublications,
+        publications.size(),
         seriesSummary.displayName(),
         getRequestHref(request),
         ROOT_HREF,
@@ -658,16 +631,13 @@ public class CatalogNavigationController {
   public OPDS1PublicationFeed searchAsOPDS1(
       @RequestParam("q") String searchTerm,
       @RequestParam(defaultValue = "false") boolean unread,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
       Principal principal,
       HttpServletRequest request) {
     log.info("Searching OPDS 1.2 publications: {}, unread: {}", searchTerm, unread);
 
-    final Page<Publication> publications =
-        findSearchResults(searchTerm, unread, page, size, principal);
+    final List<Publication> publications = findSearchResults(searchTerm, unread, principal);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -681,16 +651,13 @@ public class CatalogNavigationController {
 
   @GetMapping(path = "/all/series/{series}", produces = OPDS1PublicationFeed.MEDIA_TYPE)
   public OPDS1PublicationFeed getAllComicsSeriesPublicationsAsOPDS1(
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String series, HttpServletRequest request) {
     log.info("Returning OPDS 1.2 publications for all comics, series: {}", series);
 
     final SeriesSummary seriesSummary = findGlobalSeries(series);
-    final Page<Publication> publications = findGlobalPublications(seriesSummary, page, size);
+    final List<Publication> publications = findGlobalPublications(seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -704,20 +671,18 @@ public class CatalogNavigationController {
 
   @GetMapping(path = "/all/series/{series}", produces = OPDS2PublicationFeed.MEDIA_TYPE)
   public OPDS2PublicationFeed getAllComicsSeriesPublicationsAsOPDS2(
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      HttpServletRequest request) {
+      @PathVariable String series, HttpServletRequest request) {
     log.info("Returning OPDS 2.0 publications for all comics, series: {}", series);
 
     final SeriesSummary seriesSummary = findGlobalSeries(series);
-    final Page<Publication> publications = findGlobalPublications(seriesSummary, page, size);
+    final List<Publication> publications = findGlobalPublications(seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
         availablePublications,
+        publications.size(),
         seriesSummary.displayName(),
         getRequestHref(request),
         ROOT_HREF,
@@ -726,11 +691,7 @@ public class CatalogNavigationController {
 
   @GetMapping(path = "/unread/series/{series}", produces = OPDS1PublicationFeed.MEDIA_TYPE)
   public OPDS1PublicationFeed getUnreadComicsSeriesPublicationsAsOPDS1(
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      Principal principal,
-      HttpServletRequest request) {
+      @PathVariable String series, Principal principal, HttpServletRequest request) {
     log.info("Returning OPDS 1.2 publications for unread comics, series: {}", series);
 
     if (principal == null) {
@@ -738,10 +699,10 @@ public class CatalogNavigationController {
     }
 
     final SeriesSummary seriesSummary = findUnreadGlobalSeries(principal.getName(), series);
-    final Page<Publication> publications =
-        findUnreadGlobalPublications(principal.getName(), seriesSummary, page, size);
+    final List<Publication> publications =
+        findUnreadGlobalPublications(principal.getName(), seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds1PublicationFeedMapper.map(
@@ -755,11 +716,7 @@ public class CatalogNavigationController {
 
   @GetMapping(path = "/unread/series/{series}", produces = OPDS2PublicationFeed.MEDIA_TYPE)
   public OPDS2PublicationFeed getUnreadComicsSeriesPublicationsAsOPDS2(
-      @PathVariable String series,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
-      Principal principal,
-      HttpServletRequest request) {
+      @PathVariable String series, Principal principal, HttpServletRequest request) {
     log.info("Returning OPDS 2.0 publications for unread comics, series: {}", series);
 
     if (principal == null) {
@@ -767,14 +724,15 @@ public class CatalogNavigationController {
     }
 
     final SeriesSummary seriesSummary = findUnreadGlobalSeries(principal.getName(), series);
-    final Page<Publication> publications =
-        findUnreadGlobalPublications(principal.getName(), seriesSummary, page, size);
+    final List<Publication> publications =
+        findUnreadGlobalPublications(principal.getName(), seriesSummary);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
         availablePublications,
+        publications.size(),
         seriesSummary.displayName(),
         getRequestHref(request),
         ROOT_HREF,
@@ -797,45 +755,20 @@ public class CatalogNavigationController {
                 HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
   }
 
-  private Page<Publication> findGlobalPublications(SeriesSummary series, int page, int size) {
-    if (page < 0 || size < 1) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be positive");
-    }
-
-    return this.publicationCatalogService.findBySeries(series, PageRequest.of(page, size));
+  private List<Publication> findGlobalPublications(SeriesSummary series) {
+    return this.publicationCatalogService.findBySeries(series);
   }
 
-  private Page<Publication> findUnreadGlobalPublications(
-      String email, SeriesSummary series, int page, int size) {
-    if (page < 0 || size < 1) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be positive");
-    }
-
-    return this.publicationCatalogService.findUnreadBySeries(
-        email, series, PageRequest.of(page, size));
+  private List<Publication> findUnreadGlobalPublications(String email, SeriesSummary series) {
+    return this.publicationCatalogService.findUnreadBySeries(email, series);
   }
 
-  private Page<Publication> findTagPublications(String category, String value, int page, int size) {
-    if (page < 0 || size < 1) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be positive");
-    }
-
-    return this.publicationCatalogService.findByTagValue(
-        findTagType(category), value, PageRequest.of(page, size));
+  private List<Publication> findTagPublications(String category, String value) {
+    return this.publicationCatalogService.findByTagValue(findTagType(category), value);
   }
 
-  private Page<Publication> findUnreadTagPublications(
-      String email, String category, String value, int page, int size) {
-    if (page < 0 || size < 1) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be positive");
-    }
-
-    return this.publicationCatalogService.findUnreadByTagValue(
-        email, findTagType(category), value, PageRequest.of(page, size));
+  private List<Publication> findUnreadTagPublications(String email, String category, String value) {
+    return this.publicationCatalogService.findUnreadByTagValue(email, findTagType(category), value);
   }
 
   @GetMapping(path = "/publications/{publicationId}", produces = OPDS1PublicationEntry.MEDIA_TYPE)
@@ -881,20 +814,18 @@ public class CatalogNavigationController {
   public OPDS2PublicationFeed searchAsOPDS2(
       @RequestParam("query") String searchTerm,
       @RequestParam(defaultValue = "false") boolean unread,
-      @RequestParam(defaultValue = "0") int page,
-      @RequestParam(defaultValue = "20") int size,
       Principal principal,
       HttpServletRequest request) {
     log.info("Searching OPDS 2.0 publications: {}, unread: {}", searchTerm, unread);
 
-    final Page<Publication> publications =
-        findSearchResults(searchTerm, unread, page, size, principal);
+    final List<Publication> publications = findSearchResults(searchTerm, unread, principal);
     final Map<UUID, PublicationAcquisition> acquisitions = findAvailableAcquisitions(publications);
-    final Page<Publication> availablePublications =
+    final List<Publication> availablePublications =
         filterAvailablePublications(publications, acquisitions);
 
     return this.opds2PublicationFeedMapper.map(
         availablePublications,
+        publications.size(),
         "Search results: " + searchTerm,
         getRequestHref(request),
         ROOT_HREF,
@@ -917,15 +848,8 @@ public class CatalogNavigationController {
                 HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
   }
 
-  private Page<Publication> findPublications(
-      PublisherSummary publisher, SeriesSummary series, int page, int size) {
-    if (page < 0 || size < 1) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be positive");
-    }
-
-    return this.publicationCatalogService.findByPublisherAndSeries(
-        publisher, series, PageRequest.of(page, size));
+  private List<Publication> findPublications(PublisherSummary publisher, SeriesSummary series) {
+    return this.publicationCatalogService.findByPublisherAndSeries(publisher, series);
   }
 
   private Publication findPublication(UUID publicationId) {
@@ -936,35 +860,28 @@ public class CatalogNavigationController {
                 HttpStatus.NOT_FOUND, "Publication not found: " + publicationId));
   }
 
-  private Page<Publication> findSearchResults(
-      String searchTerm, boolean unread, int page, int size, Principal principal) {
-    if (page < 0 || size < 1) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be positive");
-    }
-
+  private List<Publication> findSearchResults(
+      String searchTerm, boolean unread, Principal principal) {
     if (searchTerm == null || searchTerm.isBlank()) {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search term cannot be empty");
     }
-
-    final PageRequest pageable = PageRequest.of(page, size);
 
     if (unread) {
       if (principal == null) {
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
       }
 
-      return this.publicationCatalogService.searchUnread(principal.getName(), searchTerm, pageable);
+      return this.publicationCatalogService.searchUnread(principal.getName(), searchTerm);
     }
 
-    return this.publicationCatalogService.search(searchTerm, pageable);
+    return this.publicationCatalogService.search(searchTerm);
   }
 
   private Map<UUID, PublicationAcquisition> findAvailableAcquisitions(
-      Page<Publication> publications) {
+      List<Publication> publications) {
     final Map<UUID, PublicationAcquisition> result = new HashMap<>();
 
-    for (Publication publication : publications.getContent()) {
+    for (Publication publication : publications) {
       findAvailableAcquisition(publication.id())
           .ifPresent(acquisition -> result.put(publication.id(), acquisition));
     }
@@ -978,14 +895,11 @@ public class CatalogNavigationController {
         .filter(acquisition -> acquisition.file().isFile() && acquisition.file().canRead());
   }
 
-  private Page<Publication> filterAvailablePublications(
-      Page<Publication> publications, Map<UUID, PublicationAcquisition> acquisitions) {
-    final List<Publication> available =
-        publications.getContent().stream()
-            .filter(publication -> acquisitions.containsKey(publication.id()))
-            .toList();
-
-    return new PageImpl<>(available, publications.getPageable(), publications.getTotalElements());
+  private List<Publication> filterAvailablePublications(
+      List<Publication> publications, Map<UUID, PublicationAcquisition> acquisitions) {
+    return publications.stream()
+        .filter(publication -> acquisitions.containsKey(publication.id()))
+        .toList();
   }
 
   private String getRequestHref(HttpServletRequest request) {
@@ -1008,14 +922,8 @@ public class CatalogNavigationController {
     };
   }
 
-  private Page<Publication> findUnreadPublications(
-      String email, PublisherSummary publisher, SeriesSummary series, int page, int size) {
-    if (page < 0 || size < 1) {
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST, "Page must be non-negative and size must be positive");
-    }
-
-    return this.publicationCatalogService.findUnreadByPublisherAndSeries(
-        email, publisher, series, PageRequest.of(page, size));
+  private List<Publication> findUnreadPublications(
+      String email, PublisherSummary publisher, SeriesSummary series) {
+    return this.publicationCatalogService.findUnreadByPublisherAndSeries(email, publisher, series);
   }
 }

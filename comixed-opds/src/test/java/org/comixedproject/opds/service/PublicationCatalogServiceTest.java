@@ -18,10 +18,8 @@
 
 package org.comixedproject.opds.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,8 +36,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
@@ -135,23 +131,19 @@ class PublicationCatalogServiceTest {
   void findAll() {
     final List<ComicSummary> summaries =
         List.of(summary(this.firstComic), summary(this.secondComic));
-    final Page<ComicSummary> summaryPage = new PageImpl<>(summaries, this.pageable, 25);
 
-    when(this.comicService.findAllSummaries(this.pageable)).thenReturn(summaryPage);
+    when(this.comicService.findAllSummaries()).thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(
             List.of(this.firstComic.getUuid(), this.secondComic.getUuid())))
         .thenReturn(List.of(this.secondComic, this.firstComic));
     when(this.publicationMapper.map(this.firstComic)).thenReturn(this.firstPublication);
     when(this.publicationMapper.map(this.secondComic)).thenReturn(this.secondPublication);
 
-    final Page<Publication> result = this.publicationCatalogService.findAll(this.pageable);
+    final List<Publication> result = this.publicationCatalogService.findAll();
 
-    assertEquals(List.of(this.firstPublication, this.secondPublication), result.getContent());
-    assertEquals(25, result.getTotalElements());
-    assertEquals(TEST_PAGE_NUMBER, result.getNumber());
-    assertEquals(TEST_PAGE_SIZE, result.getSize());
+    assertEquals(List.of(this.firstPublication, this.secondPublication), result);
 
-    verify(this.comicService).findAllSummaries(this.pageable);
+    verify(this.comicService).findAllSummaries();
     verify(this.comicService)
         .findAllWithTagsByUuid(List.of(this.firstComic.getUuid(), this.secondComic.getUuid()));
   }
@@ -159,49 +151,46 @@ class PublicationCatalogServiceTest {
   @Test
   void findUnread() {
     final List<ComicSummary> summaries = List.of(summary(this.firstComic));
-    final Page<ComicSummary> summaryPage = new PageImpl<>(summaries, this.pageable, 20);
 
-    when(this.comicService.findUnreadSummaries(TEST_EMAIL, this.pageable)).thenReturn(summaryPage);
+    when(this.comicService.findUnreadSummaries(TEST_EMAIL)).thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(List.of(this.firstComic.getUuid())))
         .thenReturn(List.of(this.firstComic));
     when(this.publicationMapper.map(this.firstComic)).thenReturn(this.firstPublication);
 
-    final Page<Publication> result =
-        this.publicationCatalogService.findUnread(TEST_EMAIL, this.pageable);
+    final List<Publication> result = this.publicationCatalogService.findUnread(TEST_EMAIL);
 
-    assertEquals(List.of(this.firstPublication), result.getContent());
-    assertEquals(20, result.getTotalElements());
+    assertEquals(List.of(this.firstPublication), result);
 
-    verify(this.comicService).findUnreadSummaries(TEST_EMAIL, this.pageable);
+    verify(this.comicService).findUnreadSummaries(TEST_EMAIL);
     verify(this.comicService).findAllWithTagsByUuid(List.of(this.firstComic.getUuid()));
   }
 
   @Test
   void findAllWhenPageIsEmpty() {
-    final Page<ComicSummary> summaryPage = new PageImpl<>(List.of(), this.pageable, 0);
-    when(this.comicService.findAllSummaries(this.pageable)).thenReturn(summaryPage);
+    when(this.comicService.findAllSummaries()).thenReturn(List.of());
 
-    final Page<Publication> result = this.publicationCatalogService.findAll(this.pageable);
+    final List<Publication> result = this.publicationCatalogService.findAll();
 
-    assertEquals(0, result.getTotalElements());
-    assertEquals(TEST_PAGE_NUMBER, result.getNumber());
-    assertEquals(TEST_PAGE_SIZE, result.getSize());
-    assertSame(this.pageable, result.getPageable());
+    assertTrue(result.isEmpty());
+
+    verify(this.comicService).findAllSummaries();
+    verify(this.comicService, never()).findAllWithTagsByUuid(anyList());
   }
 
   @Test
   void findAllWhenComicDisappearsBetweenQueries() {
-    final Page<ComicSummary> summaryPage =
-        new PageImpl<>(List.of(summary(this.firstComic)), this.pageable, 11);
+    final List<ComicSummary> summaries = List.of(summary(this.firstComic));
 
-    when(this.comicService.findAllSummaries(this.pageable)).thenReturn(summaryPage);
+    when(this.comicService.findAllSummaries()).thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(List.of(this.firstComic.getUuid())))
         .thenReturn(List.of());
 
-    final Page<Publication> result = this.publicationCatalogService.findAll(this.pageable);
+    final List<Publication> result = this.publicationCatalogService.findAll();
 
-    assertEquals(0, result.getNumberOfElements());
-    assertEquals(11, result.getTotalElements());
+    assertTrue(result.isEmpty());
+
+    verify(this.comicService).findAllSummaries();
+    verify(this.comicService).findAllWithTagsByUuid(List.of(this.firstComic.getUuid()));
   }
 
   @Test
@@ -332,27 +321,21 @@ class PublicationCatalogServiceTest {
 
     final List<ComicSummary> summaries =
         List.of(summary(this.firstComic), summary(this.secondComic));
-    final Page<ComicSummary> summaryPage = new PageImpl<>(summaries, this.pageable, 15);
 
-    when(this.comicService.findSummariesByPublisherAndSeries(
-            "dc comics", "batman v2026", this.pageable))
-        .thenReturn(summaryPage);
+    when(this.comicService.findSummariesByPublisherAndSeries("dc comics", "batman v2026"))
+        .thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(
             List.of(this.firstComic.getUuid(), this.secondComic.getUuid())))
         .thenReturn(List.of(this.secondComic, this.firstComic));
     when(this.publicationMapper.map(this.firstComic)).thenReturn(this.firstPublication);
     when(this.publicationMapper.map(this.secondComic)).thenReturn(this.secondPublication);
 
-    final Page<Publication> result =
-        this.publicationCatalogService.findByPublisherAndSeries(publisher, series, this.pageable);
+    final List<Publication> result =
+        this.publicationCatalogService.findByPublisherAndSeries(publisher, series);
 
-    assertEquals(List.of(this.firstPublication, this.secondPublication), result.getContent());
-    assertEquals(12, result.getTotalElements());
-    assertEquals(TEST_PAGE_NUMBER, result.getNumber());
-    assertEquals(TEST_PAGE_SIZE, result.getSize());
+    assertEquals(List.of(this.firstPublication, this.secondPublication), result);
 
-    verify(this.comicService)
-        .findSummariesByPublisherAndSeries("dc comics", "batman v2026", this.pageable);
+    verify(this.comicService).findSummariesByPublisherAndSeries("dc comics", "batman v2026");
     verify(this.comicService)
         .findAllWithTagsByUuid(List.of(this.firstComic.getUuid(), this.secondComic.getUuid()));
   }
@@ -360,27 +343,22 @@ class PublicationCatalogServiceTest {
   @Test
   void findBySeries() {
     final SeriesSummary series = new SeriesSummary("batman v2026", "Batman V2026");
+
     final List<ComicSummary> summaries =
         List.of(summary(this.firstComic), summary(this.secondComic));
-    final Page<ComicSummary> summaryPage = new PageImpl<>(summaries, this.pageable, 15);
 
-    when(this.comicService.findSummariesBySeries("batman v2026", this.pageable))
-        .thenReturn(summaryPage);
+    when(this.comicService.findSummariesBySeries("batman v2026")).thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(
             List.of(this.firstComic.getUuid(), this.secondComic.getUuid())))
         .thenReturn(List.of(this.secondComic, this.firstComic));
     when(this.publicationMapper.map(this.firstComic)).thenReturn(this.firstPublication);
     when(this.publicationMapper.map(this.secondComic)).thenReturn(this.secondPublication);
 
-    final Page<Publication> result =
-        this.publicationCatalogService.findBySeries(series, this.pageable);
+    final List<Publication> result = this.publicationCatalogService.findBySeries(series);
 
-    assertEquals(List.of(this.firstPublication, this.secondPublication), result.getContent());
-    assertEquals(12, result.getTotalElements());
-    assertEquals(TEST_PAGE_NUMBER, result.getNumber());
-    assertEquals(TEST_PAGE_SIZE, result.getSize());
+    assertEquals(List.of(this.firstPublication, this.secondPublication), result);
 
-    verify(this.comicService).findSummariesBySeries("batman v2026", this.pageable);
+    verify(this.comicService).findSummariesBySeries("batman v2026");
     verify(this.comicService)
         .findAllWithTagsByUuid(List.of(this.firstComic.getUuid(), this.secondComic.getUuid()));
   }
@@ -388,25 +366,21 @@ class PublicationCatalogServiceTest {
   @Test
   void findUnreadBySeries() {
     final SeriesSummary series = new SeriesSummary("batman v2026", "Batman V2026");
-    final List<ComicSummary> summaries = List.of(summary(this.secondComic));
-    final Page<ComicSummary> summaryPage = new PageImpl<>(summaries, this.pageable, 12);
 
-    when(this.comicService.findUnreadSummariesBySeries(TEST_EMAIL, "batman v2026", this.pageable))
-        .thenReturn(summaryPage);
+    final List<ComicSummary> summaries = List.of(summary(this.secondComic));
+
+    when(this.comicService.findUnreadSummariesBySeries(TEST_EMAIL, "batman v2026"))
+        .thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(List.of(this.secondComic.getUuid())))
         .thenReturn(List.of(this.secondComic));
     when(this.publicationMapper.map(this.secondComic)).thenReturn(this.secondPublication);
 
-    final Page<Publication> result =
-        this.publicationCatalogService.findUnreadBySeries(TEST_EMAIL, series, this.pageable);
+    final List<Publication> result =
+        this.publicationCatalogService.findUnreadBySeries(TEST_EMAIL, series);
 
-    assertEquals(List.of(this.secondPublication), result.getContent());
-    assertEquals(11, result.getTotalElements());
-    assertEquals(TEST_PAGE_NUMBER, result.getNumber());
-    assertEquals(TEST_PAGE_SIZE, result.getSize());
+    assertEquals(List.of(this.secondPublication), result);
 
-    verify(this.comicService)
-        .findUnreadSummariesBySeries(TEST_EMAIL, "batman v2026", this.pageable);
+    verify(this.comicService).findUnreadSummariesBySeries(TEST_EMAIL, "batman v2026");
     verify(this.comicService).findAllWithTagsByUuid(List.of(this.secondComic.getUuid()));
   }
 
@@ -465,44 +439,40 @@ class PublicationCatalogServiceTest {
   void search() {
     final List<ComicSummary> summaries =
         List.of(summary(this.firstComic), summary(this.secondComic));
-    final Page<ComicSummary> summaryPage = new PageImpl<>(summaries, this.pageable, 25);
 
-    when(this.comicService.findSummariesBySearchTerm("spider", this.pageable))
-        .thenReturn(summaryPage);
+    when(this.comicService.findSummariesBySearchTerm("spider")).thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(
             List.of(this.firstComic.getUuid(), this.secondComic.getUuid())))
         .thenReturn(List.of(this.secondComic, this.firstComic));
     when(this.publicationMapper.map(this.firstComic)).thenReturn(this.firstPublication);
     when(this.publicationMapper.map(this.secondComic)).thenReturn(this.secondPublication);
 
-    final Page<Publication> result = this.publicationCatalogService.search("spider", this.pageable);
+    final List<Publication> result = this.publicationCatalogService.search("spider");
 
-    assertEquals(List.of(this.firstPublication, this.secondPublication), result.getContent());
-    assertEquals(25, result.getTotalElements());
-    assertEquals(TEST_PAGE_NUMBER, result.getNumber());
-    assertEquals(TEST_PAGE_SIZE, result.getSize());
+    assertEquals(List.of(this.firstPublication, this.secondPublication), result);
 
-    verify(this.comicService).findSummariesBySearchTerm("spider", this.pageable);
+    verify(this.comicService).findSummariesBySearchTerm("spider");
+    verify(this.comicService)
+        .findAllWithTagsByUuid(List.of(this.firstComic.getUuid(), this.secondComic.getUuid()));
   }
 
   @Test
   void searchUnread() {
     final List<ComicSummary> summaries = List.of(summary(this.secondComic));
-    final Page<ComicSummary> summaryPage = new PageImpl<>(summaries, this.pageable, 12);
 
-    when(this.comicService.findUnreadSummariesBySearchTerm(TEST_EMAIL, "batman", this.pageable))
-        .thenReturn(summaryPage);
+    when(this.comicService.findUnreadSummariesBySearchTerm(TEST_EMAIL, "batman"))
+        .thenReturn(summaries);
     when(this.comicService.findAllWithTagsByUuid(List.of(this.secondComic.getUuid())))
         .thenReturn(List.of(this.secondComic));
     when(this.publicationMapper.map(this.secondComic)).thenReturn(this.secondPublication);
 
-    final Page<Publication> result =
-        this.publicationCatalogService.searchUnread(TEST_EMAIL, "batman", this.pageable);
+    final List<Publication> result =
+        this.publicationCatalogService.searchUnread(TEST_EMAIL, "batman");
 
-    assertEquals(List.of(this.secondPublication), result.getContent());
-    assertEquals(11, result.getTotalElements());
+    assertEquals(List.of(this.secondPublication), result);
 
-    verify(this.comicService).findUnreadSummariesBySearchTerm(TEST_EMAIL, "batman", this.pageable);
+    verify(this.comicService).findUnreadSummariesBySearchTerm(TEST_EMAIL, "batman");
+    verify(this.comicService).findAllWithTagsByUuid(List.of(this.secondComic.getUuid()));
   }
 
   private ComicSummary summary(final Comic comic) {

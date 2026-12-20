@@ -29,9 +29,6 @@ import org.comixedproject.opds.model.Publication;
 import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
 import org.comixedproject.service.comicbooks.ComicService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,15 +44,14 @@ public class PublicationCatalogService {
   @Autowired private ComicService comicService;
   @Autowired private PublicationMapper publicationMapper;
 
-  public Page<Publication> findAll(@NonNull final Pageable pageable) {
+  public List<Publication> findAll() {
     log.debug("Finding all publications");
-    return mapPage(this.comicService.findAllSummaries(pageable));
+    return mapSummaries(this.comicService.findAllSummaries());
   }
 
-  public Page<Publication> findUnread(
-      @NonNull final String email, @NonNull final Pageable pageable) {
+  public List<Publication> findUnread(@NonNull final String email) {
     log.debug("Finding all unread publications: {}", email);
-    return mapPage(this.comicService.findUnreadSummaries(email, pageable));
+    return mapSummaries(this.comicService.findUnreadSummaries(email));
   }
 
   public Optional<Publication> findById(@NonNull final UUID publicationId) {
@@ -85,24 +81,18 @@ public class PublicationCatalogService {
     return this.comicService.findUnreadTagValuesByType(email, type);
   }
 
-  public Page<Publication> findByTagValue(
-      @NonNull final ComicTagType type,
-      @NonNull final String value,
-      @NonNull final Pageable pageable) {
+  public List<Publication> findByTagValue(
+      @NonNull final ComicTagType type, @NonNull final String value) {
     log.debug("Finding publications for tag type: {}, value: {}", type, value);
 
-    return this.mapPage(this.comicService.findSummariesByTagValue(type, value, pageable));
+    return this.mapSummaries(this.comicService.findSummariesByTagValue(type, value));
   }
 
-  public Page<Publication> findUnreadByTagValue(
-      @NonNull final String email,
-      @NonNull final ComicTagType type,
-      @NonNull final String value,
-      @NonNull final Pageable pageable) {
+  public List<Publication> findUnreadByTagValue(
+      @NonNull final String email, @NonNull final ComicTagType type, @NonNull final String value) {
     log.debug("Finding unread publications for tag type: {}, value: {} ({})", type, value, email);
 
-    return this.mapPage(
-        this.comicService.findUnreadSummariesByTagValue(email, type, value, pageable));
+    return this.mapSummaries(this.comicService.findUnreadSummariesByTagValue(email, type, value));
   }
 
   public Optional<PublisherSummary> findPublisherByName(@NonNull final String normalizedName) {
@@ -171,73 +161,64 @@ public class PublicationCatalogService {
         .findFirst();
   }
 
-  public Page<Publication> findBySeries(
-      @NonNull final SeriesSummary series, @NonNull final Pageable pageable) {
+  public List<Publication> findBySeries(@NonNull final SeriesSummary series) {
     log.debug("Finding publications for series: {}", series.displayName());
 
-    return this.mapPage(this.comicService.findSummariesBySeries(series.normalizedName(), pageable));
+    return this.mapSummaries(this.comicService.findSummariesBySeries(series.normalizedName()));
   }
 
-  public Page<Publication> findUnreadBySeries(
-      @NonNull final String email,
-      @NonNull final SeriesSummary series,
-      @NonNull final Pageable pageable) {
+  public List<Publication> findUnreadBySeries(
+      @NonNull final String email, @NonNull final SeriesSummary series) {
     log.debug("Finding unread publications for series: {} ({})", series.displayName(), email);
 
-    return this.mapPage(
-        this.comicService.findUnreadSummariesBySeries(email, series.normalizedName(), pageable));
+    return this.mapSummaries(
+        this.comicService.findUnreadSummariesBySeries(email, series.normalizedName()));
   }
 
-  public Page<Publication> findByPublisherAndSeries(
-      @NonNull final PublisherSummary publisher,
-      @NonNull final SeriesSummary series,
-      @NonNull final Pageable pageable) {
+  public List<Publication> findByPublisherAndSeries(
+      @NonNull final PublisherSummary publisher, @NonNull final SeriesSummary series) {
     log.debug(
         "Finding publications for publisher: {}, series: {}",
         publisher.displayName(),
         series.displayName());
 
-    return mapPage(
+    return mapSummaries(
         this.comicService.findSummariesByPublisherAndSeries(
-            publisher.normalizedName(), series.normalizedName(), pageable));
+            publisher.normalizedName(), series.normalizedName()));
   }
 
-  public Page<Publication> findUnreadByPublisherAndSeries(
+  public List<Publication> findUnreadByPublisherAndSeries(
       @NonNull final String email,
       @NonNull final PublisherSummary publisher,
-      @NonNull final SeriesSummary series,
-      @NonNull final Pageable pageable) {
+      @NonNull final SeriesSummary series) {
     log.debug(
         "Finding unread publications for publisher: {}, series: {} ({})",
         publisher.displayName(),
         series.displayName(),
         email);
 
-    return this.mapPage(
+    return this.mapSummaries(
         this.comicService.findUnreadSummariesByPublisherAndSeries(
-            email, publisher.normalizedName(), series.normalizedName(), pageable));
+            email, publisher.normalizedName(), series.normalizedName()));
   }
 
-  public Page<Publication> search(
-      @NonNull final String searchTerm, @NonNull final Pageable pageable) {
+  public List<Publication> search(@NonNull final String searchTerm) {
     log.debug("Searching publications: {}", searchTerm);
-    return mapPage(this.comicService.findSummariesBySearchTerm(searchTerm, pageable));
+    return mapSummaries(this.comicService.findSummariesBySearchTerm(searchTerm));
   }
 
-  public Page<Publication> searchUnread(
-      @NonNull final String email,
-      @NonNull final String searchTerm,
-      @NonNull final Pageable pageable) {
+  public List<Publication> searchUnread(
+      @NonNull final String email, @NonNull final String searchTerm) {
     log.debug("Searching unread publications for {}: {}", email, searchTerm);
-    return mapPage(this.comicService.findUnreadSummariesBySearchTerm(email, searchTerm, pageable));
+    return mapSummaries(this.comicService.findUnreadSummariesBySearchTerm(email, searchTerm));
   }
 
-  private Page<Publication> mapPage(final Page<ComicSummary> summaries) {
+  private List<Publication> mapSummaries(final List<ComicSummary> summaries) {
     if (summaries.isEmpty()) {
-      return new PageImpl<>(List.of(), summaries.getPageable(), summaries.getTotalElements());
+      return List.of();
     }
 
-    final List<UUID> uuids = summaries.getContent().stream().map(ComicSummary::uuid).toList();
+    final List<UUID> uuids = summaries.stream().map(ComicSummary::uuid).toList();
     final List<Comic> comics = this.comicService.findAllWithTagsByUuid(uuids);
 
     final Map<UUID, Comic> comicsByUuid = new HashMap<>();
@@ -245,14 +226,11 @@ public class PublicationCatalogService {
       comicsByUuid.put(comic.getUuid(), comic);
     }
 
-    final List<Publication> publications =
-        summaries.getContent().stream()
-            .map(ComicSummary::uuid)
-            .map(comicsByUuid::get)
-            .filter(comic -> comic != null)
-            .map(this.publicationMapper::map)
-            .toList();
-
-    return new PageImpl<>(publications, summaries.getPageable(), summaries.getTotalElements());
+    return summaries.stream()
+        .map(ComicSummary::uuid)
+        .map(comicsByUuid::get)
+        .filter(Objects::nonNull)
+        .map(this.publicationMapper::map)
+        .toList();
   }
 }
