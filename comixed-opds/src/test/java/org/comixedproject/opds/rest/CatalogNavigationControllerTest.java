@@ -49,9 +49,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -67,9 +64,6 @@ class CatalogNavigationControllerTest {
   private static final String PUBLISHER_NAME = "marvel";
   private static final String SERIES_NAME = "batman-v2026";
   private static final String SEARCH_TERM = "batman";
-
-  private static final int PAGE_NUMBER = 1;
-  private static final int PAGE_SIZE = 10;
 
   private static final UUID PUBLICATION_ID =
       UUID.fromString("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
@@ -88,7 +82,6 @@ class CatalogNavigationControllerTest {
   private PublisherSummary publisher;
   private SeriesSummary series;
   private Publication publication;
-  private Page<Publication> publicationPage;
 
   @BeforeEach
   void setUp() {
@@ -113,9 +106,6 @@ class CatalogNavigationControllerTest {
             null,
             null,
             Map.of());
-
-    this.publicationPage =
-        new PageImpl<>(List.of(this.publication), PageRequest.of(PAGE_NUMBER, PAGE_SIZE), 21);
   }
 
   @Test
@@ -226,7 +216,7 @@ class CatalogNavigationControllerTest {
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
     when(this.opds1PublicationFeedMapper.map(
-            argThat(page -> page.getContent().isEmpty()),
+            argThat(publications -> publications.isEmpty()),
             eq(this.series.displayName()),
             eq(PUBLICATIONS_HREF),
             eq(ROOT_HREF),
@@ -236,12 +226,9 @@ class CatalogNavigationControllerTest {
 
     assertSame(
         expected,
-        this.controller.getSeriesPublicationsAsOPDS1(
-            PUBLISHER_NAME, SERIES_NAME, PAGE_NUMBER, PAGE_SIZE, this.request));
+        this.controller.getSeriesPublicationsAsOPDS1(PUBLISHER_NAME, SERIES_NAME, this.request));
 
-    verify(this.publicationCatalogService)
-        .findByPublisherAndSeries(
-            this.publisher, this.series, PageRequest.of(PAGE_NUMBER, PAGE_SIZE));
+    verify(this.publicationCatalogService).findByPublisherAndSeries(this.publisher, this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -255,7 +242,8 @@ class CatalogNavigationControllerTest {
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
     when(this.opds2PublicationFeedMapper.map(
-            argThat(page -> page.getContent().isEmpty()),
+            argThat(publications -> publications.isEmpty()),
+            eq(1L),
             eq(this.series.displayName()),
             eq(PUBLICATIONS_HREF),
             eq(ROOT_HREF),
@@ -264,12 +252,9 @@ class CatalogNavigationControllerTest {
 
     assertSame(
         expected,
-        this.controller.getSeriesPublicationsAsOPDS2(
-            PUBLISHER_NAME, SERIES_NAME, PAGE_NUMBER, PAGE_SIZE, this.request));
+        this.controller.getSeriesPublicationsAsOPDS2(PUBLISHER_NAME, SERIES_NAME, this.request));
 
-    verify(this.publicationCatalogService)
-        .findByPublisherAndSeries(
-            this.publisher, this.series, PageRequest.of(PAGE_NUMBER, PAGE_SIZE));
+    verify(this.publicationCatalogService).findByPublisherAndSeries(this.publisher, this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -283,7 +268,7 @@ class CatalogNavigationControllerTest {
             ResponseStatusException.class,
             () ->
                 this.controller.getSeriesPublicationsAsOPDS2(
-                    PUBLISHER_NAME, SERIES_NAME, PAGE_NUMBER, PAGE_SIZE, this.request));
+                    PUBLISHER_NAME, SERIES_NAME, this.request));
 
     assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
   }
@@ -300,37 +285,9 @@ class CatalogNavigationControllerTest {
             ResponseStatusException.class,
             () ->
                 this.controller.getSeriesPublicationsAsOPDS2(
-                    PUBLISHER_NAME, SERIES_NAME, PAGE_NUMBER, PAGE_SIZE, this.request));
+                    PUBLISHER_NAME, SERIES_NAME, this.request));
 
     assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
-  }
-
-  @Test
-  void getSeriesPublicationsWhenPageIsNegative() {
-    stubPublisherAndSeries();
-
-    final ResponseStatusException exception =
-        assertThrows(
-            ResponseStatusException.class,
-            () ->
-                this.controller.getSeriesPublicationsAsOPDS2(
-                    PUBLISHER_NAME, SERIES_NAME, -1, PAGE_SIZE, this.request));
-
-    assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-  }
-
-  @Test
-  void getSeriesPublicationsWhenPageSizeIsNotPositive() {
-    stubPublisherAndSeries();
-
-    final ResponseStatusException exception =
-        assertThrows(
-            ResponseStatusException.class,
-            () ->
-                this.controller.getSeriesPublicationsAsOPDS2(
-                    PUBLISHER_NAME, SERIES_NAME, PAGE_NUMBER, 0, this.request));
-
-    assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
   }
 
   @Test
@@ -338,27 +295,22 @@ class CatalogNavigationControllerTest {
     final OPDS1PublicationFeed expected = mock(OPDS1PublicationFeed.class);
 
     when(this.request.getRequestURI()).thenReturn(SEARCH_HREF);
-    when(this.request.getQueryString()).thenReturn("q=batman&page=1&size=10");
-    when(this.publicationCatalogService.search(SEARCH_TERM, PageRequest.of(PAGE_NUMBER, PAGE_SIZE)))
-        .thenReturn(this.publicationPage);
+    when(this.request.getQueryString()).thenReturn("q=batman");
+    when(this.publicationCatalogService.search(SEARCH_TERM)).thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
     when(this.opds1PublicationFeedMapper.map(
-            argThat(page -> page.getContent().isEmpty()),
+            argThat(publications -> publications.isEmpty()),
             eq("Search results: " + SEARCH_TERM),
-            eq(SEARCH_HREF + "?q=batman&page=1&size=10"),
+            eq(SEARCH_HREF + "?q=batman"),
             eq(ROOT_HREF),
             any(Instant.class),
             eq(Map.of())))
         .thenReturn(expected);
 
-    assertSame(
-        expected,
-        this.controller.searchAsOPDS1(
-            SEARCH_TERM, false, PAGE_NUMBER, PAGE_SIZE, null, this.request));
+    assertSame(expected, this.controller.searchAsOPDS1(SEARCH_TERM, false, null, this.request));
 
-    verify(this.publicationCatalogService)
-        .search(SEARCH_TERM, PageRequest.of(PAGE_NUMBER, PAGE_SIZE));
+    verify(this.publicationCatalogService).search(SEARCH_TERM);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -367,26 +319,23 @@ class CatalogNavigationControllerTest {
     final OPDS2PublicationFeed expected = mock(OPDS2PublicationFeed.class);
 
     when(this.request.getRequestURI()).thenReturn(SEARCH_HREF);
-    when(this.request.getQueryString()).thenReturn("q=batman&page=1&size=10");
-    when(this.publicationCatalogService.search(SEARCH_TERM, PageRequest.of(PAGE_NUMBER, PAGE_SIZE)))
-        .thenReturn(this.publicationPage);
+    when(this.request.getQueryString()).thenReturn("q=batman");
+    when(this.publicationCatalogService.search(SEARCH_TERM)).thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
     when(this.opds2PublicationFeedMapper.map(
-            argThat(page -> page.getContent().isEmpty()),
+            argThat(publications -> publications.isEmpty()),
+            eq(1L),
             eq("Search results: " + SEARCH_TERM),
-            eq(SEARCH_HREF + "?q=batman&page=1&size=10"),
+            eq(SEARCH_HREF + "?q=batman"),
             eq(ROOT_HREF),
             eq(Map.of())))
         .thenReturn(expected);
 
-    assertSame(
-        expected,
-        this.controller.searchAsOPDS2(
-            SEARCH_TERM, false, PAGE_NUMBER, PAGE_SIZE, null, this.request));
+    assertSame(expected, this.controller.searchAsOPDS2(SEARCH_TERM, false, null, this.request));
 
-    verify(this.publicationCatalogService)
-        .search(SEARCH_TERM, PageRequest.of(PAGE_NUMBER, PAGE_SIZE));
+    verify(this.publicationCatalogService).search(SEARCH_TERM);
+    verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
@@ -396,29 +345,23 @@ class CatalogNavigationControllerTest {
 
     when(principal.getName()).thenReturn("reader@comixedproject.org");
     when(this.request.getRequestURI()).thenReturn(SEARCH_HREF);
-    when(this.request.getQueryString()).thenReturn("q=batman&unread=true&page=1&size=10");
-    when(this.publicationCatalogService.searchUnread(
-            "reader@comixedproject.org", SEARCH_TERM, PageRequest.of(PAGE_NUMBER, PAGE_SIZE)))
-        .thenReturn(this.publicationPage);
+    when(this.request.getQueryString()).thenReturn("q=batman&unread=true");
+    when(this.publicationCatalogService.searchUnread("reader@comixedproject.org", SEARCH_TERM))
+        .thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
     when(this.opds1PublicationFeedMapper.map(
-            argThat(page -> page.getContent().isEmpty()),
+            argThat(publications -> publications.isEmpty()),
             eq("Search results: " + SEARCH_TERM),
-            eq(SEARCH_HREF + "?q=batman&unread=true&page=1&size=10"),
+            eq(SEARCH_HREF + "?q=batman&unread=true"),
             eq(ROOT_HREF),
             any(Instant.class),
             eq(Map.of())))
         .thenReturn(expected);
 
-    assertSame(
-        expected,
-        this.controller.searchAsOPDS1(
-            SEARCH_TERM, true, PAGE_NUMBER, PAGE_SIZE, principal, this.request));
+    assertSame(expected, this.controller.searchAsOPDS1(SEARCH_TERM, true, principal, this.request));
 
-    verify(this.publicationCatalogService)
-        .searchUnread(
-            "reader@comixedproject.org", SEARCH_TERM, PageRequest.of(PAGE_NUMBER, PAGE_SIZE));
+    verify(this.publicationCatalogService).searchUnread("reader@comixedproject.org", SEARCH_TERM);
   }
 
   @Test
@@ -429,24 +372,22 @@ class CatalogNavigationControllerTest {
     when(principal.getName()).thenReturn("reader@comixedproject.org");
     when(this.request.getRequestURI()).thenReturn(SEARCH_HREF);
     when(this.request.getQueryString()).thenReturn("q=batman&unread=true");
-    when(this.publicationCatalogService.searchUnread(
-            "reader@comixedproject.org", SEARCH_TERM, PageRequest.of(0, 20)))
-        .thenReturn(this.publicationPage);
+    when(this.publicationCatalogService.searchUnread("reader@comixedproject.org", SEARCH_TERM))
+        .thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
     when(this.opds2PublicationFeedMapper.map(
-            argThat(page -> page.getContent().isEmpty()),
+            argThat(publications -> publications.isEmpty()),
+            eq(1L),
             eq("Search results: " + SEARCH_TERM),
             eq(SEARCH_HREF + "?q=batman&unread=true"),
             eq(ROOT_HREF),
             eq(Map.of())))
         .thenReturn(expected);
 
-    assertSame(
-        expected, this.controller.searchAsOPDS2(SEARCH_TERM, true, 0, 20, principal, this.request));
+    assertSame(expected, this.controller.searchAsOPDS2(SEARCH_TERM, true, principal, this.request));
 
-    verify(this.publicationCatalogService)
-        .searchUnread("reader@comixedproject.org", SEARCH_TERM, PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).searchUnread("reader@comixedproject.org", SEARCH_TERM);
   }
 
   @Test
@@ -454,29 +395,7 @@ class CatalogNavigationControllerTest {
     final ResponseStatusException exception =
         assertThrows(
             ResponseStatusException.class,
-            () -> this.controller.searchAsOPDS2("  ", false, 0, 20, null, this.request));
-
-    assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-  }
-
-  @Test
-  void searchWhenPageIsNegative() {
-    final ResponseStatusException exception =
-        assertThrows(
-            ResponseStatusException.class,
-            () ->
-                this.controller.searchAsOPDS2(
-                    SEARCH_TERM, false, -1, PAGE_SIZE, null, this.request));
-
-    assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-  }
-
-  @Test
-  void searchWhenPageSizeIsNotPositive() {
-    final ResponseStatusException exception =
-        assertThrows(
-            ResponseStatusException.class,
-            () -> this.controller.searchAsOPDS2(SEARCH_TERM, false, 0, 0, null, this.request));
+            () -> this.controller.searchAsOPDS2("  ", false, null, this.request));
 
     assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
   }
@@ -486,7 +405,7 @@ class CatalogNavigationControllerTest {
     final ResponseStatusException exception =
         assertThrows(
             ResponseStatusException.class,
-            () -> this.controller.searchAsOPDS2(SEARCH_TERM, true, 0, 20, null, this.request));
+            () -> this.controller.searchAsOPDS2(SEARCH_TERM, true, null, this.request));
 
     assertEquals(HttpStatus.UNAUTHORIZED, exception.getStatusCode());
   }
@@ -501,9 +420,8 @@ class CatalogNavigationControllerTest {
 
     assertEquals(OPDS1PublicationFeed.MEDIA_TYPE, result.getUrls().get(0).getType());
     assertEquals(
-        "/opds/catalog/search?q={searchTerms}&size={count?}&page={startPage?}&unread={comixed:unread?}",
+        "/opds/catalog/search?q={searchTerms}&unread={comixed:unread?}",
         result.getUrls().get(0).getTemplate());
-    assertEquals("0", result.getUrls().get(0).getPageOffset());
     assertEquals(OpenSearchUrl.COMIXED_NAMESPACE, result.getUrls().get(0).getComixedNamespace());
     assertEquals(1, result.getQueries().size());
     assertEquals("example", result.getQueries().getFirst().getRole());
@@ -518,8 +436,7 @@ class CatalogNavigationControllerTest {
   }
 
   private void stubPublications() {
-    when(this.publicationCatalogService.findByPublisherAndSeries(
-            this.publisher, this.series, PageRequest.of(PAGE_NUMBER, PAGE_SIZE)))
-        .thenReturn(this.publicationPage);
+    when(this.publicationCatalogService.findByPublisherAndSeries(this.publisher, this.series))
+        .thenReturn(List.of(this.publication));
   }
 }

@@ -19,6 +19,7 @@
 package org.comixedproject.opds.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,17 +37,10 @@ import org.comixedproject.opds.model.OPDS2PublicationMetadata;
 import org.comixedproject.opds.model.Publication;
 import org.comixedproject.opds.model.PublicationAcquisition;
 import org.junit.jupiter.api.Test;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 
 class OPDS2PublicationFeedMapperTest {
   private static final String SELF_RELATION = "self";
   private static final String START_RELATION = "start";
-  private static final String FIRST_RELATION = "first";
-  private static final String LAST_RELATION = "last";
-  private static final String PREVIOUS_RELATION = "previous";
-  private static final String NEXT_RELATION = "next";
   private static final String ACQUISITION_RELATION = "http://opds-spec.org/acquisition";
   private static final String IMAGE_RELATION = "http://opds-spec.org/image";
 
@@ -59,11 +53,9 @@ class OPDS2PublicationFeedMapperTest {
   private final OPDS2PublicationFeedMapper mapper = new OPDS2PublicationFeedMapper();
 
   @Test
-  void mapPublicationPage() {
+  void mapPublicationList() {
     Publication publication = createPublication();
     UUID publicationId = publication.id();
-
-    Page<Publication> page = new PageImpl<>(List.of(publication), PageRequest.of(0, 20), 1);
 
     PublicationAcquisition acquisition =
         new PublicationAcquisition(
@@ -75,7 +67,8 @@ class OPDS2PublicationFeedMapperTest {
 
     OPDS2PublicationFeed feed =
         mapper.map(
-            page,
+            List.of(publication),
+            1L,
             "Farkle",
             "/opds/catalog/publishers/Marvel/series/Farkle",
             "/opds/catalog",
@@ -83,8 +76,6 @@ class OPDS2PublicationFeedMapperTest {
 
     assertEquals("Farkle", feed.metadata().title());
     assertEquals(1, feed.metadata().numberOfItems());
-    assertEquals(20, feed.metadata().itemsPerPage());
-    assertEquals(1, feed.metadata().currentPage());
 
     assertEquals(1, feed.publications().size());
 
@@ -127,92 +118,54 @@ class OPDS2PublicationFeedMapperTest {
   }
 
   @Test
-  void mapPaginationLinksForMiddlePage() {
-    Publication first = createPublication();
-    Publication second = createPublication();
+  void mapMoreThanTwentyPublications() {
+    List<Publication> publications =
+        java.util.stream.IntStream.range(0, 25).mapToObj(ignored -> createPublication()).toList();
 
-    Page<Publication> page = new PageImpl<>(List.of(first, second), PageRequest.of(1, 2), 5);
+    Map<UUID, PublicationAcquisition> acquisitions =
+        createAcquisitions(publications.toArray(Publication[]::new));
 
     OPDS2PublicationFeed feed =
         mapper.map(
-            page,
+            publications,
+            25L,
             "Farkle",
             "/opds/catalog/publishers/Marvel/series/Farkle",
             "/opds/catalog",
-            createAcquisitions(first, second));
+            acquisitions);
 
-    assertEquals(5, feed.metadata().numberOfItems());
-    assertEquals(2, feed.metadata().itemsPerPage());
-    assertEquals(2, feed.metadata().currentPage());
+    assertEquals(25, feed.metadata().numberOfItems());
+    assertEquals(25, feed.publications().size());
 
-    assertEquals(6, feed.links().size());
+    assertEquals(
+        publications.stream().map(publication -> publication.id().toString()).toList(),
+        feed.publications().stream()
+            .map(publication -> publication.metadata().identifier())
+            .toList());
 
+    assertEquals(2, feed.links().size());
     assertEquals(SELF_RELATION, feed.links().get(0).rel());
     assertEquals(START_RELATION, feed.links().get(1).rel());
-    assertEquals(FIRST_RELATION, feed.links().get(2).rel());
-    assertEquals(LAST_RELATION, feed.links().get(3).rel());
-    assertEquals(PREVIOUS_RELATION, feed.links().get(4).rel());
+
+    assertEquals("/opds/catalog/publishers/Marvel/series/Farkle", feed.links().get(0).href());
+
+    assertFalse(
+        feed.links().stream()
+            .anyMatch(link -> List.of("first", "last", "previous", "next").contains(link.rel())));
   }
 
   @Test
-  void mapPaginationLinksForFirstPage() {
-    Publication first = createPublication();
-    Publication second = createPublication();
-
-    Page<Publication> page = new PageImpl<>(List.of(first, second), PageRequest.of(0, 2), 5);
-
+  void mapEmptyPublicationList() {
     OPDS2PublicationFeed feed =
         mapper.map(
-            page,
-            "Farkle",
-            "/opds/catalog/publishers/Marvel/series/Farkle",
-            "/opds/catalog",
-            createAcquisitions(first, second));
-
-    assertEquals(5, feed.links().size());
-    assertEquals(SELF_RELATION, feed.links().get(0).rel());
-    assertEquals(START_RELATION, feed.links().get(1).rel());
-    assertEquals(FIRST_RELATION, feed.links().get(2).rel());
-    assertEquals(LAST_RELATION, feed.links().get(3).rel());
-    assertEquals(NEXT_RELATION, feed.links().get(4).rel());
-  }
-
-  @Test
-  void mapPaginationLinksForLastPage() {
-    Publication first = createPublication();
-
-    Page<Publication> page = new PageImpl<>(List.of(first), PageRequest.of(2, 2), 5);
-
-    OPDS2PublicationFeed feed =
-        mapper.map(
-            page,
-            "Farkle",
-            "/opds/catalog/publishers/Marvel/series/Farkle",
-            "/opds/catalog",
-            createAcquisitions(first));
-
-    assertEquals(5, feed.links().size());
-    assertEquals(SELF_RELATION, feed.links().get(0).rel());
-    assertEquals(START_RELATION, feed.links().get(1).rel());
-    assertEquals(FIRST_RELATION, feed.links().get(2).rel());
-    assertEquals(LAST_RELATION, feed.links().get(3).rel());
-  }
-
-  @Test
-  void mapEmptyPage() {
-    Page<Publication> page = new PageImpl<>(List.of(), PageRequest.of(0, 20), 0);
-
-    OPDS2PublicationFeed feed =
-        mapper.map(
-            page,
+            List.of(),
+            0L,
             "Farkle",
             "/opds/catalog/publishers/Marvel/series/Farkle",
             "/opds/catalog",
             Map.of());
 
     assertEquals(0, feed.metadata().numberOfItems());
-    assertEquals(20, feed.metadata().itemsPerPage());
-    assertEquals(1, feed.metadata().currentPage());
     assertTrue(feed.publications().isEmpty());
 
     assertEquals(2, feed.links().size());
@@ -225,8 +178,6 @@ class OPDS2PublicationFeedMapperTest {
     Publication first = createPublication();
     Publication missing = createPublication();
 
-    Page<Publication> page = new PageImpl<>(List.of(first, missing), PageRequest.of(0, 20), 2);
-
     Map<UUID, PublicationAcquisition> acquisitions = Map.of(first.id(), createAcquisition(first));
 
     NullPointerException exception =
@@ -234,7 +185,8 @@ class OPDS2PublicationFeedMapperTest {
             NullPointerException.class,
             () ->
                 mapper.map(
-                    page,
+                    List.of(first, missing),
+                    2L,
                     "Farkle",
                     "/opds/catalog/publishers/Marvel/series/Farkle",
                     "/opds/catalog",

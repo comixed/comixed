@@ -19,8 +19,10 @@
 package org.comixedproject.opds.model;
 
 import lombok.NonNull;
-import lombok.extern.log4j.Log4j2;
 
-@Log4j2
-public record OPDS2PublicationFeedMetadata(
-    @NonNull String title, long numberOfItems, int itemsPerPage, int currentPage) {}
+/**
+ * <code>OPDS2PublicationFeedMetadata</code>
+ *
+ * @author Darryl L. Pierce
+ */
+public record OPDS2PublicationFeedMetadata(@NonNull String title, long numberOfItems) {}

@@ -21,8 +21,6 @@ package org.comixedproject.opds.rest;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -54,9 +52,6 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -197,9 +192,8 @@ class CatalogNavigationHttpTest {
     when(this.publicationCatalogService.findSeriesByName(this.publisher, "amazing-spider-man"))
         .thenReturn(Optional.of(this.series));
 
-    when(this.publicationCatalogService.findByPublisherAndSeries(
-            this.publisher, this.series, PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.findByPublisherAndSeries(this.publisher, this.series))
+        .thenReturn(List.of(this.publication));
 
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.of(this.acquisition));
@@ -985,8 +979,7 @@ class CatalogNavigationHttpTest {
 
     verify(this.publicationCatalogService).findPublisherByName("marvel");
     verify(this.publicationCatalogService).findSeriesByName(this.publisher, "amazing-spider-man");
-    verify(this.publicationCatalogService)
-        .findByPublisherAndSeries(this.publisher, this.series, PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findByPublisherAndSeries(this.publisher, this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -994,8 +987,8 @@ class CatalogNavigationHttpTest {
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void getUnreadSeriesPublicationsByPublisherAsOPDS1() throws Exception {
     when(this.publicationCatalogService.findUnreadByPublisherAndSeries(
-            "reader@example.com", this.publisher, this.series, PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+            "reader@example.com", this.publisher, this.series))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1011,8 +1004,7 @@ class CatalogNavigationHttpTest {
     verify(this.publicationCatalogService).findPublisherByName("marvel");
     verify(this.publicationCatalogService).findSeriesByName(this.publisher, "amazing-spider-man");
     verify(this.publicationCatalogService)
-        .findUnreadByPublisherAndSeries(
-            "reader@example.com", this.publisher, this.series, PageRequest.of(0, 20));
+        .findUnreadByPublisherAndSeries("reader@example.com", this.publisher, this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1020,8 +1012,8 @@ class CatalogNavigationHttpTest {
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void getUnreadSeriesPublicationsByPublisherAsOPDS2() throws Exception {
     when(this.publicationCatalogService.findUnreadByPublisherAndSeries(
-            "reader@example.com", this.publisher, this.series, PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+            "reader@example.com", this.publisher, this.series))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1037,99 +1029,8 @@ class CatalogNavigationHttpTest {
     verify(this.publicationCatalogService).findPublisherByName("marvel");
     verify(this.publicationCatalogService).findSeriesByName(this.publisher, "amazing-spider-man");
     verify(this.publicationCatalogService)
-        .findUnreadByPublisherAndSeries(
-            "reader@example.com", this.publisher, this.series, PageRequest.of(0, 20));
+        .findUnreadByPublisherAndSeries("reader@example.com", this.publisher, this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
-  }
-
-  @Test
-  @WithMockUser(roles = "READER")
-  void getAllComicsTagPublicationsWithCustomPagination() throws Exception {
-    final Pageable pageable = PageRequest.of(2, 5);
-
-    when(this.publicationCatalogService.findByTagValue(ComicTagType.CHARACTER, "batman", pageable))
-        .thenReturn(new PageImpl<>(List.of(), pageable, 0));
-
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/all/characters/batman")
-                .param("page", "2")
-                .param("size", "5")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE));
-
-    verify(this.publicationCatalogService)
-        .findByTagValue(ComicTagType.CHARACTER, "batman", pageable);
-    verifyNoInteractions(this.publicationAcquisitionService);
-  }
-
-  @Test
-  @WithMockUser(username = "reader@example.com", roles = "READER")
-  void getUnreadComicsTagPublicationsWithCustomPagination() throws Exception {
-    final Pageable pageable = PageRequest.of(2, 5);
-
-    when(this.publicationCatalogService.findUnreadByTagValue(
-            "reader@example.com", ComicTagType.CHARACTER, "batman", pageable))
-        .thenReturn(new PageImpl<>(List.of(), pageable, 0));
-
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/unread/characters/batman")
-                .param("page", "2")
-                .param("size", "5")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE));
-
-    verify(this.publicationCatalogService)
-        .findUnreadByTagValue("reader@example.com", ComicTagType.CHARACTER, "batman", pageable);
-    verifyNoInteractions(this.publicationAcquisitionService);
-  }
-
-  @Test
-  @WithMockUser(roles = "READER")
-  void getAllComicsTagPublicationsWithCustomPaginationAsOPDS2() throws Exception {
-    final Pageable pageable = PageRequest.of(2, 5);
-
-    when(this.publicationCatalogService.findByTagValue(ComicTagType.CHARACTER, "batman", pageable))
-        .thenReturn(new PageImpl<>(List.of(), pageable, 0));
-
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/all/characters/batman")
-                .param("page", "2")
-                .param("size", "5")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE));
-
-    verify(this.publicationCatalogService)
-        .findByTagValue(ComicTagType.CHARACTER, "batman", pageable);
-    verifyNoInteractions(this.publicationAcquisitionService);
-  }
-
-  @Test
-  @WithMockUser(username = "reader@example.com", roles = "READER")
-  void getUnreadComicsTagPublicationsWithCustomPaginationAsOPDS1() throws Exception {
-    final Pageable pageable = PageRequest.of(2, 5);
-
-    when(this.publicationCatalogService.findUnreadByTagValue(
-            "reader@example.com", ComicTagType.CHARACTER, "batman", pageable))
-        .thenReturn(new PageImpl<>(List.of(), pageable, 0));
-
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/unread/characters/batman")
-                .param("page", "2")
-                .param("size", "5")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE));
-
-    verify(this.publicationCatalogService)
-        .findUnreadByTagValue("reader@example.com", ComicTagType.CHARACTER, "batman", pageable);
-    verifyNoInteractions(this.publicationAcquisitionService);
   }
 
   @Test
@@ -1174,34 +1075,6 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/unread/unsupported/batman").accept(OPDS2PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isBadRequest());
-
-    verifyNoInteractions(this.publicationCatalogService);
-    verifyNoInteractions(this.publicationAcquisitionService);
-  }
-
-  @Test
-  @WithMockUser(roles = "READER")
-  void getAllComicsTagPublicationsWithNegativePageReturnsBadRequest() throws Exception {
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/all/characters/batman")
-                .param("page", "-1")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isBadRequest());
-
-    verifyNoInteractions(this.publicationCatalogService);
-    verifyNoInteractions(this.publicationAcquisitionService);
-  }
-
-  @Test
-  @WithMockUser(roles = "READER")
-  void getAllComicsTagPublicationsWithZeroSizeReturnsBadRequest() throws Exception {
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/all/characters/batman")
-                .param("size", "0")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.publicationCatalogService);
@@ -1259,9 +1132,8 @@ class CatalogNavigationHttpTest {
   @Test
   @WithMockUser(roles = "READER")
   void getAllComicsTagPublicationsAsOPDS1() throws Exception {
-    when(this.publicationCatalogService.findByTagValue(
-            ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.findByTagValue(ComicTagType.CHARACTER, "batman"))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(get("/opds/catalog/all/characters/batman").accept(OPDS1PublicationFeed.MEDIA_TYPE))
@@ -1273,17 +1145,15 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString(COVER_URL)))
         .andExpect(content().string(containsString(ACQUISITION_URL)));
 
-    verify(this.publicationCatalogService)
-        .findByTagValue(ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findByTagValue(ComicTagType.CHARACTER, "batman");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
   @WithMockUser(roles = "READER")
   void getAllComicsTagPublicationsAsOPDS2() throws Exception {
-    when(this.publicationCatalogService.findByTagValue(
-            ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.findByTagValue(ComicTagType.CHARACTER, "batman"))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(get("/opds/catalog/all/characters/batman").accept(OPDS2PublicationFeed.MEDIA_TYPE))
@@ -1293,8 +1163,7 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")))
         .andExpect(content().string(containsString(ACQUISITION_URL)));
 
-    verify(this.publicationCatalogService)
-        .findByTagValue(ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findByTagValue(ComicTagType.CHARACTER, "batman");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1302,8 +1171,8 @@ class CatalogNavigationHttpTest {
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void getUnreadComicsTagPublicationsAsOPDS1() throws Exception {
     when(this.publicationCatalogService.findUnreadByTagValue(
-            "reader@example.com", ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+            "reader@example.com", ComicTagType.CHARACTER, "batman"))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1317,8 +1186,7 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString(ACQUISITION_URL)));
 
     verify(this.publicationCatalogService)
-        .findUnreadByTagValue(
-            "reader@example.com", ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20));
+        .findUnreadByTagValue("reader@example.com", ComicTagType.CHARACTER, "batman");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1326,8 +1194,8 @@ class CatalogNavigationHttpTest {
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void getUnreadComicsTagPublicationsAsOPDS2() throws Exception {
     when(this.publicationCatalogService.findUnreadByTagValue(
-            "reader@example.com", ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+            "reader@example.com", ComicTagType.CHARACTER, "batman"))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1339,8 +1207,7 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString(ACQUISITION_URL)));
 
     verify(this.publicationCatalogService)
-        .findUnreadByTagValue(
-            "reader@example.com", ComicTagType.CHARACTER, "batman", PageRequest.of(0, 20));
+        .findUnreadByTagValue("reader@example.com", ComicTagType.CHARACTER, "batman");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1373,8 +1240,8 @@ class CatalogNavigationHttpTest {
   void getAllComicsSeriesPublicationsAsOPDS1() throws Exception {
     when(this.publicationCatalogService.findSeriesByName("amazing-spider-man"))
         .thenReturn(Optional.of(this.series));
-    when(this.publicationCatalogService.findBySeries(this.series, PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.findBySeries(this.series))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1387,7 +1254,7 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString(ACQUISITION_URL)));
 
     verify(this.publicationCatalogService).findSeriesByName("amazing-spider-man");
-    verify(this.publicationCatalogService).findBySeries(this.series, PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findBySeries(this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1396,8 +1263,8 @@ class CatalogNavigationHttpTest {
   void getAllComicsSeriesPublicationsAsOPDS2() throws Exception {
     when(this.publicationCatalogService.findSeriesByName("amazing-spider-man"))
         .thenReturn(Optional.of(this.series));
-    when(this.publicationCatalogService.findBySeries(this.series, PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.findBySeries(this.series))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1409,7 +1276,7 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString(ACQUISITION_URL)));
 
     verify(this.publicationCatalogService).findSeriesByName("amazing-spider-man");
-    verify(this.publicationCatalogService).findBySeries(this.series, PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findBySeries(this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1419,9 +1286,8 @@ class CatalogNavigationHttpTest {
     when(this.publicationCatalogService.findUnreadSeriesByName(
             "reader@example.com", "amazing-spider-man"))
         .thenReturn(Optional.of(this.series));
-    when(this.publicationCatalogService.findUnreadBySeries(
-            "reader@example.com", this.series, PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.findUnreadBySeries("reader@example.com", this.series))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1434,8 +1300,7 @@ class CatalogNavigationHttpTest {
 
     verify(this.publicationCatalogService)
         .findUnreadSeriesByName("reader@example.com", "amazing-spider-man");
-    verify(this.publicationCatalogService)
-        .findUnreadBySeries("reader@example.com", this.series, PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findUnreadBySeries("reader@example.com", this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1445,9 +1310,8 @@ class CatalogNavigationHttpTest {
     when(this.publicationCatalogService.findUnreadSeriesByName(
             "reader@example.com", "amazing-spider-man"))
         .thenReturn(Optional.of(this.series));
-    when(this.publicationCatalogService.findUnreadBySeries(
-            "reader@example.com", this.series, PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.findUnreadBySeries("reader@example.com", this.series))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1460,8 +1324,7 @@ class CatalogNavigationHttpTest {
 
     verify(this.publicationCatalogService)
         .findUnreadSeriesByName("reader@example.com", "amazing-spider-man");
-    verify(this.publicationCatalogService)
-        .findUnreadBySeries("reader@example.com", this.series, PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findUnreadBySeries("reader@example.com", this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1543,8 +1406,7 @@ class CatalogNavigationHttpTest {
 
     verify(this.publicationCatalogService).findPublisherByName("marvel");
     verify(this.publicationCatalogService).findSeriesByName(this.publisher, "amazing-spider-man");
-    verify(this.publicationCatalogService)
-        .findByPublisherAndSeries(this.publisher, this.series, PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).findByPublisherAndSeries(this.publisher, this.series);
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1731,8 +1593,7 @@ class CatalogNavigationHttpTest {
   @Test
   @WithMockUser(roles = "READER")
   void searchAsOPDS1() throws Exception {
-    when(this.publicationCatalogService.search("spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.search("spider-man")).thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1761,17 +1622,14 @@ class CatalogNavigationHttpTest {
           assertTrue(hasSearchLink, "Expected OPDS 1.2 search discovery link");
         });
 
-    verify(this.publicationCatalogService).search("spider-man", PageRequest.of(0, 20));
-    verify(this.publicationCatalogService, never())
-        .searchUnread(anyString(), anyString(), any(Pageable.class));
+    verify(this.publicationCatalogService).search("spider-man");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
   @WithMockUser(roles = "READER")
   void searchAsOPDS1OmitsPublicationWithoutAcquisition() throws Exception {
-    when(this.publicationCatalogService.search("spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.search("spider-man")).thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
 
@@ -1790,8 +1648,7 @@ class CatalogNavigationHttpTest {
   @Test
   @WithMockUser(roles = "READER")
   void searchAsOPDS1OmitsPublicationWithMissingArchive() throws Exception {
-    when(this.publicationCatalogService.search("spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.search("spider-man")).thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.of(createMissingArchiveAcquisition()));
 
@@ -1810,8 +1667,7 @@ class CatalogNavigationHttpTest {
   @Test
   @WithMockUser(roles = "READER")
   void searchAsOPDS2() throws Exception {
-    when(this.publicationCatalogService.search("spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.search("spider-man")).thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1824,17 +1680,14 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")))
         .andExpect(content().string(containsString(ACQUISITION_URL)));
 
-    verify(this.publicationCatalogService).search("spider-man", PageRequest.of(0, 20));
-    verify(this.publicationCatalogService, never())
-        .searchUnread(anyString(), anyString(), any(Pageable.class));
+    verify(this.publicationCatalogService).search("spider-man");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
   @WithMockUser(roles = "READER")
   void searchAsOPDS2OmitsPublicationWithoutAcquisition() throws Exception {
-    when(this.publicationCatalogService.search("spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.search("spider-man")).thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
 
@@ -1848,15 +1701,14 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString("\"numberOfItems\":1")))
         .andExpect(content().string(containsString("\"publications\":[]")));
 
-    verify(this.publicationCatalogService).search("spider-man", PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).search("spider-man");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
   @WithMockUser(roles = "READER")
   void searchAsOPDS2OmitsPublicationWithMissingArchive() throws Exception {
-    when(this.publicationCatalogService.search("spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.search("spider-man")).thenReturn(List.of(this.publication));
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.of(createMissingArchiveAcquisition()));
 
@@ -1870,16 +1722,15 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString("\"numberOfItems\":1")))
         .andExpect(content().string(containsString("\"publications\":[]")));
 
-    verify(this.publicationCatalogService).search("spider-man", PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).search("spider-man");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void searchUnreadAsOPDS1() throws Exception {
-    when(this.publicationCatalogService.searchUnread(
-            "reader@example.com", "spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.searchUnread("reader@example.com", "spider-man"))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1891,56 +1742,15 @@ class CatalogNavigationHttpTest {
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("Amazing Spider-Man #1")));
 
-    verify(this.publicationCatalogService)
-        .searchUnread("reader@example.com", "spider-man", PageRequest.of(0, 20));
-    verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
-  }
-
-  @Test
-  @WithMockUser(username = "reader@example.com", roles = "READER")
-  void searchUnreadAsOPDS1PreservesSearchParametersInPaginationLinks() throws Exception {
-    when(this.publicationCatalogService.searchUnread(
-            "reader@example.com", "spider-man", PageRequest.of(1, 5)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(1, 5), 15));
-
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/search?q=spider-man&unread=true&page=1&size=5")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
-        .andExpect(result -> {
-          final Document document = parseXml(result.getResponse().getContentAsString());
-          final NodeList links = document.getElementsByTagNameNS(ATOM_NAMESPACE, "link");
-
-          final Map<String, String> hrefs = new HashMap<>();
-          IntStream.range(0, links.getLength())
-              .mapToObj(index -> (Element) links.item(index))
-              .forEach(link -> hrefs.put(link.getAttribute("rel"), link.getAttribute("href")));
-
-          assertEquals(
-              "/opds/catalog/search?q=spider-man&unread=true&page=1&size=5", hrefs.get("self"));
-          assertEquals(
-              "/opds/catalog/search?q=spider-man&unread=true&page=0&size=5", hrefs.get("first"));
-          assertEquals(
-              "/opds/catalog/search?q=spider-man&unread=true&page=0&size=5", hrefs.get("previous"));
-          assertEquals(
-              "/opds/catalog/search?q=spider-man&unread=true&page=2&size=5", hrefs.get("next"));
-          assertEquals(
-              "/opds/catalog/search?q=spider-man&unread=true&page=2&size=5", hrefs.get("last"));
-        });
-
-    verify(this.publicationCatalogService)
-        .searchUnread("reader@example.com", "spider-man", PageRequest.of(1, 5));
+    verify(this.publicationCatalogService).searchUnread("reader@example.com", "spider-man");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void searchUnreadAsOPDS2() throws Exception {
-    when(this.publicationCatalogService.searchUnread(
-            "reader@example.com", "spider-man", PageRequest.of(0, 20)))
-        .thenReturn(new PageImpl<>(List.of(this.publication), PageRequest.of(0, 20), 1));
+    when(this.publicationCatalogService.searchUnread("reader@example.com", "spider-man"))
+        .thenReturn(List.of(this.publication));
 
     this.mockMvc
         .perform(
@@ -1952,8 +1762,7 @@ class CatalogNavigationHttpTest {
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")));
 
-    verify(this.publicationCatalogService)
-        .searchUnread("reader@example.com", "spider-man", PageRequest.of(0, 20));
+    verify(this.publicationCatalogService).searchUnread("reader@example.com", "spider-man");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
@@ -1972,51 +1781,6 @@ class CatalogNavigationHttpTest {
         .perform(
             get("/opds/catalog/search").param("query", " ").accept(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(status().isBadRequest());
-  }
-
-  @Test
-  @WithMockUser(roles = "READER")
-  void searchWithNegativePageReturnsBadRequest() throws Exception {
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/search")
-                .param("query", "spider-man")
-                .param("page", "-1")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isBadRequest());
-  }
-
-  @Test
-  @WithMockUser(roles = "READER")
-  void searchWithZeroSizeReturnsBadRequest() throws Exception {
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/search")
-                .param("query", "spider-man")
-                .param("size", "0")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
-        .andExpect(status().isBadRequest());
-  }
-
-  @Test
-  @WithMockUser(roles = "READER")
-  void searchWithCustomPaginationUsesRequestedPageAndSize() throws Exception {
-    final Pageable pageable = PageRequest.of(2, 5);
-
-    when(this.publicationCatalogService.search("spider-man", pageable))
-        .thenReturn(new PageImpl<>(List.of(), pageable, 0));
-
-    this.mockMvc
-        .perform(
-            get("/opds/catalog/search")
-                .param("query", "spider-man")
-                .param("page", "2")
-                .param("size", "5")
-                .accept(OPDS2NavigationFeed.MEDIA_TYPE))
-        .andExpect(status().isOk())
-        .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE));
-
-    verify(this.publicationCatalogService).search("spider-man", pageable);
   }
 
   @Test

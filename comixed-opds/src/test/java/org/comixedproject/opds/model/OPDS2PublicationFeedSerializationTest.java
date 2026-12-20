@@ -42,15 +42,12 @@ class OPDS2PublicationFeedSerializationTest {
   void writeValueAsString() throws Exception {
     final var feed =
         new OPDS2PublicationFeed(
-            new OPDS2PublicationFeedMetadata("Marvel - Amazing Spider-Man V2026", 45, 20, 1),
+            new OPDS2PublicationFeedMetadata("Marvel - Amazing Spider-Man V2026", 45),
             List.of(
                 new OPDS2Link(
                     "/opds/catalog/publishers/Marvel/series/Amazing%20Spider-Man%20V2026",
                     "self", OPDS2PublicationFeed.MEDIA_TYPE, null),
-                new OPDS2Link("/opds/catalog", "start", OPDS2NavigationFeed.MEDIA_TYPE, null),
-                new OPDS2Link(
-                    "/opds/catalog/publishers/Marvel/series/Amazing%20Spider-Man%20V2026?page=2",
-                    "next", OPDS2PublicationFeed.MEDIA_TYPE, null)),
+                new OPDS2Link("/opds/catalog", "start", OPDS2NavigationFeed.MEDIA_TYPE, null)),
             List.of(
                 new OPDS2Publication(
                     new OPDS2PublicationMetadata(
@@ -79,16 +76,15 @@ class OPDS2PublicationFeedSerializationTest {
     assertNotNull(metadata);
     assertEquals("Marvel - Amazing Spider-Man V2026", metadata.get("title").asString());
     assertEquals(45, metadata.get("numberOfItems").asInt());
-    assertEquals(20, metadata.get("itemsPerPage").asInt());
-    assertEquals(1, metadata.get("currentPage").asInt());
+    assertFalse(metadata.has("itemsPerPage"));
+    assertFalse(metadata.has("currentPage"));
 
     final JsonNode feedLinks = root.get("links");
     assertNotNull(feedLinks);
-    assertEquals(3, feedLinks.size());
-
+    assertEquals(2, feedLinks.size());
     assertEquals("self", feedLinks.get(0).get("rel").asString());
     assertEquals(OPDS2PublicationFeed.MEDIA_TYPE, feedLinks.get(0).get("type").asString());
-    assertEquals("next", feedLinks.get(2).get("rel").asString());
+    assertEquals("start", feedLinks.get(1).get("rel").asString());
 
     final JsonNode publications = root.get("publications");
     assertNotNull(publications);

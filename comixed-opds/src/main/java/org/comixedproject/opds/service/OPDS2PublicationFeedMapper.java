@@ -20,13 +20,15 @@ package org.comixedproject.opds.service;
 
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import lombok.NonNull;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.opds.model.*;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * <code>OPDS2PublicationFeedMapper</code>
@@ -38,10 +40,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class OPDS2PublicationFeedMapper {
   private static final String SELF_RELATION = "self";
   private static final String START_RELATION = "start";
-  private static final String FIRST_RELATION = "first";
-  private static final String LAST_RELATION = "last";
-  private static final String PREVIOUS_RELATION = "previous";
-  private static final String NEXT_RELATION = "next";
 
   private static final String ACQUISITION_RELATION = "http://opds-spec.org/acquisition";
   private static final String IMAGE_RELATION = "http://opds-spec.org/image";
@@ -50,22 +48,18 @@ public class OPDS2PublicationFeedMapper {
       DateTimeFormatter.ISO_INSTANT.withZone(ZoneOffset.UTC);
 
   public OPDS2PublicationFeed map(
-      @NonNull final Page<Publication> page,
+      @NonNull final List<Publication> publications,
+      final long numberOfItems,
       @NonNull final String title,
       @NonNull final String selfHref,
       @NonNull final String startHref,
       @NonNull final Map<UUID, PublicationAcquisition> acquisitions) {
     log.debug("Mapping publications to an OPDS 2.0 publication feed: {}", title);
 
-    final int pageNumber = page.getNumber();
-    final int pageSize = page.getSize();
-    final int totalPages = page.getTotalPages();
+    final List<OPDS2Link> feedLinks = createFeedLinks(selfHref, startHref);
 
-    final List<OPDS2Link> feedLinks =
-        createFeedLinks(selfHref, startHref, pageNumber, pageSize, totalPages);
-
-    final List<OPDS2Publication> publications =
-        page.getContent().stream()
+    final List<OPDS2Publication> mappedPublications =
+        publications.stream()
             .map(publication ->
                 map(
                     publication,
@@ -75,9 +69,7 @@ public class OPDS2PublicationFeedMapper {
             .toList();
 
     return new OPDS2PublicationFeed(
-        new OPDS2PublicationFeedMetadata(title, page.getTotalElements(), pageSize, pageNumber + 1),
-        feedLinks,
-        publications);
+        new OPDS2PublicationFeedMetadata(title, numberOfItems), feedLinks, mappedPublications);
   }
 
   public OPDS2Publication map(
@@ -119,62 +111,14 @@ public class OPDS2PublicationFeedMapper {
     return new OPDS2Publication(metadata, links);
   }
 
-  private List<OPDS2Link> createFeedLinks(
-      String selfHref, String startHref, int pageNumber, int pageSize, int totalPages) {
+  private List<OPDS2Link> createFeedLinks(String selfHref, String startHref) {
     final List<OPDS2Link> links = new ArrayList<>();
 
-    links.add(
-        new OPDS2Link(
-            pageHref(selfHref, pageNumber, pageSize),
-            SELF_RELATION,
-            OPDS2PublicationFeed.MEDIA_TYPE,
-            null));
+    links.add(new OPDS2Link(selfHref, SELF_RELATION, OPDS2PublicationFeed.MEDIA_TYPE, null));
 
     links.add(new OPDS2Link(startHref, START_RELATION, OPDS2NavigationFeed.MEDIA_TYPE, null));
 
-    if (totalPages > 0) {
-      links.add(
-          new OPDS2Link(
-              pageHref(selfHref, 0, pageSize),
-              FIRST_RELATION,
-              OPDS2PublicationFeed.MEDIA_TYPE,
-              null));
-
-      links.add(
-          new OPDS2Link(
-              pageHref(selfHref, totalPages - 1, pageSize),
-              LAST_RELATION,
-              OPDS2PublicationFeed.MEDIA_TYPE,
-              null));
-
-      if (pageNumber > 0) {
-        links.add(
-            new OPDS2Link(
-                pageHref(selfHref, pageNumber - 1, pageSize),
-                PREVIOUS_RELATION,
-                OPDS2PublicationFeed.MEDIA_TYPE,
-                null));
-      }
-
-      if (pageNumber + 1 < totalPages) {
-        links.add(
-            new OPDS2Link(
-                pageHref(selfHref, pageNumber + 1, pageSize),
-                NEXT_RELATION,
-                OPDS2PublicationFeed.MEDIA_TYPE,
-                null));
-      }
-    }
-
     return links;
-  }
-
-  private String pageHref(String baseHref, int pageNumber, int pageSize) {
-    return UriComponentsBuilder.fromUriString(baseHref)
-        .replaceQueryParam("page", pageNumber)
-        .replaceQueryParam("size", pageSize)
-        .build()
-        .toUriString();
   }
 
   private String effectiveSeriesName(Publication publication) {

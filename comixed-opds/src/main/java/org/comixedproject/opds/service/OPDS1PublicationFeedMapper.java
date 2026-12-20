@@ -29,9 +29,7 @@ import java.util.UUID;
 import lombok.NonNull;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.opds.model.*;
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * <code>OPDS1PublicationFeedMapper</code>
@@ -45,10 +43,6 @@ public class OPDS1PublicationFeedMapper {
 
   private static final String SELF_RELATION = "self";
   private static final String START_RELATION = "start";
-  private static final String FIRST_RELATION = "first";
-  private static final String LAST_RELATION = "last";
-  private static final String PREVIOUS_RELATION = "previous";
-  private static final String NEXT_RELATION = "next";
 
   private static final String ACQUISITION_RELATION = "http://opds-spec.org/acquisition";
   private static final String IMAGE_RELATION = "http://opds-spec.org/image";
@@ -62,7 +56,7 @@ public class OPDS1PublicationFeedMapper {
       "application/opensearchdescription+xml";
 
   public OPDS1PublicationFeed map(
-      @NonNull final Page<Publication> page,
+      @NonNull final List<Publication> publications,
       @NonNull final String title,
       @NonNull final String selfHref,
       @NonNull final String startHref,
@@ -71,15 +65,10 @@ public class OPDS1PublicationFeedMapper {
     log.debug("Mapping publications to an OPDS 1.2 publication feed: {}", title);
 
     final String updatedValue = DATE_TIME_FORMATTER.format(updated);
-    final int pageNumber = page.getNumber();
-    final int pageSize = page.getSize();
-    final int totalPages = page.getTotalPages();
-
-    final List<OPDS1Link> feedLinks =
-        createFeedLinks(selfHref, startHref, pageNumber, pageSize, totalPages);
+    final List<OPDS1Link> feedLinks = createFeedLinks(selfHref, startHref);
 
     final List<OPDS1PublicationEntry> entries =
-        page.getContent().stream()
+        publications.stream()
             .map(publication ->
                 mapEntry(publication, requireAcquisition(publication, acquisitions), updatedValue))
             .toList();
@@ -109,65 +98,17 @@ public class OPDS1PublicationFeedMapper {
         () -> "Missing acquisition for publication: " + publication.id());
   }
 
-  private List<OPDS1Link> createFeedLinks(
-      String selfHref, String startHref, int pageNumber, int pageSize, int totalPages) {
+  private List<OPDS1Link> createFeedLinks(String selfHref, String startHref) {
     final List<OPDS1Link> links = new ArrayList<>();
 
-    links.add(
-        new OPDS1Link(
-            SELF_RELATION,
-            pageHref(selfHref, pageNumber, pageSize),
-            OPDS1PublicationFeed.MEDIA_TYPE,
-            null));
+    links.add(new OPDS1Link(SELF_RELATION, selfHref, OPDS1PublicationFeed.MEDIA_TYPE, null));
 
     links.add(new OPDS1Link(START_RELATION, startHref, OPDS1Feed.MEDIA_TYPE, null));
     links.add(
         new OPDS1Link(
             SEARCH_RELATION, SEARCH_DESCRIPTION_HREF, SEARCH_DESCRIPTION_MEDIA_TYPE, null));
 
-    if (totalPages > 0) {
-      links.add(
-          new OPDS1Link(
-              FIRST_RELATION,
-              pageHref(selfHref, 0, pageSize),
-              OPDS1PublicationFeed.MEDIA_TYPE,
-              null));
-
-      links.add(
-          new OPDS1Link(
-              LAST_RELATION,
-              pageHref(selfHref, totalPages - 1, pageSize),
-              OPDS1PublicationFeed.MEDIA_TYPE,
-              null));
-
-      if (pageNumber > 0) {
-        links.add(
-            new OPDS1Link(
-                PREVIOUS_RELATION,
-                pageHref(selfHref, pageNumber - 1, pageSize),
-                OPDS1PublicationFeed.MEDIA_TYPE,
-                null));
-      }
-
-      if (pageNumber + 1 < totalPages) {
-        links.add(
-            new OPDS1Link(
-                NEXT_RELATION,
-                pageHref(selfHref, pageNumber + 1, pageSize),
-                OPDS1PublicationFeed.MEDIA_TYPE,
-                null));
-      }
-    }
-
     return links;
-  }
-
-  private String pageHref(String baseHref, int pageNumber, int pageSize) {
-    return UriComponentsBuilder.fromUriString(baseHref)
-        .replaceQueryParam("page", pageNumber)
-        .replaceQueryParam("size", pageSize)
-        .build()
-        .toUriString();
   }
 
   private OPDS1PublicationEntry mapEntry(

@@ -33,9 +33,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ContextConfiguration;
 
 @DataJpaTest
@@ -67,15 +64,12 @@ class ComicRepositoryTest extends AbstractRepositoryTest {
 
   @Test
   void findAllSummaries() {
-    final Page<ComicSummary> result =
-        repository.findAllSummaries(PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "uuid")));
+    final List<ComicSummary> result = repository.findAllSummaries();
 
-    assertEquals(3, result.getTotalElements());
-    assertEquals(1, result.getTotalPages());
-    assertEquals(3, result.getContent().size());
+    assertEquals(3, result.size());
 
     final ComicSummary summary =
-        result.getContent().stream()
+        result.stream()
             .filter(item -> item.uuid().equals(TEST_COMIC_UUID))
             .findFirst()
             .orElseThrow();
@@ -89,47 +83,19 @@ class ComicRepositoryTest extends AbstractRepositoryTest {
 
   @Test
   void findUnreadSummaries() {
-    final Page<ComicSummary> result =
-        repository.findUnreadSummaries(
-            "reader@comixedproject.org", PageRequest.of(0, 10, Sort.by("uuid")));
+    final List<ComicSummary> result = repository.findUnreadSummaries("reader@comixedproject.org");
 
-    assertEquals(2, result.getTotalElements());
-    assertEquals(2, result.getContent().size());
-    assertTrue(
-        result.getContent().stream().noneMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
+    assertEquals(2, result.size());
+    assertTrue(result.stream().noneMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
   }
 
   @Test
   void findUnreadSummaries_readStateIsUserSpecific() {
-    final Page<ComicSummary> result =
-        repository.findUnreadSummaries(
-            "reader2@comixedproject.org", PageRequest.of(0, 10, Sort.by("uuid")));
+    final List<ComicSummary> result = repository.findUnreadSummaries("reader2@comixedproject.org");
 
-    assertEquals(2, result.getTotalElements());
-    assertTrue(
-        result.getContent().stream().anyMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
-    assertFalse(
-        result.getContent().stream().anyMatch(summary -> summary.uuid().equals(SECOND_COMIC_UUID)));
-  }
-
-  @Test
-  void findUnreadSummaries_paginatesAfterFiltering() {
-    final Page<ComicSummary> firstPage =
-        repository.findUnreadSummaries(
-            "reader@comixedproject.org", PageRequest.of(0, 1, Sort.by("uuid")));
-
-    assertEquals(2, firstPage.getTotalElements());
-    assertEquals(1, firstPage.getContent().size());
-    assertEquals(2, firstPage.getTotalPages());
-
-    final Page<ComicSummary> secondPage =
-        repository.findUnreadSummaries(
-            "reader@comixedproject.org", PageRequest.of(1, 1, Sort.by("uuid")));
-
-    assertEquals(2, secondPage.getTotalElements());
-    assertEquals(1, secondPage.getContent().size());
-    assertNotEquals(
-        firstPage.getContent().getFirst().uuid(), secondPage.getContent().getFirst().uuid());
+    assertEquals(2, result.size());
+    assertTrue(result.stream().anyMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
+    assertFalse(result.stream().anyMatch(summary -> summary.uuid().equals(SECOND_COMIC_UUID)));
   }
 
   @Test
@@ -149,15 +115,13 @@ class ComicRepositoryTest extends AbstractRepositoryTest {
 
   @Test
   void findSummariesByPublisherAndSeries() {
-    final Page<ComicSummary> result =
-        repository.findSummariesByPublisherAndSeries(
-            "the publisher", "the series v2026", PageRequest.of(0, 10));
+    final List<ComicSummary> result =
+        repository.findSummariesByPublisherAndSeries("the publisher", "the series v2026");
 
-    assertEquals(3, result.getTotalElements());
-    assertEquals(3, result.getContent().size());
+    assertEquals(3, result.size());
 
     assertTrue(
-        result.getContent().stream()
+        result.stream()
             .allMatch(summary ->
                 summary.publisher().equals("The Publisher")
                     && summary.series().equals("The Series")
@@ -166,188 +130,152 @@ class ComicRepositoryTest extends AbstractRepositoryTest {
 
   @Test
   void findSummariesBySeries() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySeries("the series v2026", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySeries("the series v2026");
 
-    assertEquals(3, result.getTotalElements());
-    assertEquals(3, result.getContent().size());
+    assertEquals(3, result.size());
     assertTrue(
-        result.getContent().stream()
+        result.stream()
             .allMatch(summary ->
                 summary.series().equals("The Series") && summary.volume().equals("2026")));
   }
 
   @Test
   void findUnreadSummariesBySeries() {
-    final Page<ComicSummary> result =
-        repository.findUnreadSummariesBySeries(
-            "reader@comixedproject.org", "the series v2026", PageRequest.of(0, 10));
+    final List<ComicSummary> result =
+        repository.findUnreadSummariesBySeries("reader@comixedproject.org", "the series v2026");
 
-    assertEquals(2, result.getTotalElements());
-    assertEquals(2, result.getContent().size());
-    assertTrue(
-        result.getContent().stream().noneMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
+    assertEquals(2, result.size());
+    assertTrue(result.stream().noneMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
   }
 
   @Test
   void findUnreadSummariesBySeries_readStateIsUserSpecific() {
-    final Page<ComicSummary> result =
-        repository.findUnreadSummariesBySeries(
-            "reader2@comixedproject.org", "the series v2026", PageRequest.of(0, 10));
+    final List<ComicSummary> result =
+        repository.findUnreadSummariesBySeries("reader2@comixedproject.org", "the series v2026");
 
-    assertEquals(2, result.getTotalElements());
-    assertTrue(
-        result.getContent().stream().anyMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
-    assertFalse(
-        result.getContent().stream().anyMatch(summary -> summary.uuid().equals(SECOND_COMIC_UUID)));
+    assertEquals(2, result.size());
+    assertTrue(result.stream().anyMatch(summary -> summary.uuid().equals(TEST_COMIC_UUID)));
+    assertFalse(result.stream().anyMatch(summary -> summary.uuid().equals(SECOND_COMIC_UUID)));
   }
 
   @Test
   void findSummariesBySearchTerm_matchesTitle() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("Amazing Spider-Man", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("Amazing Spider-Man");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals("Amazing Spider-Man", result.getContent().getFirst().title());
+    assertEquals(1, result.size());
+    assertEquals("Amazing Spider-Man", result.getFirst().title());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesDescription() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("new adventure", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("new adventure");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals(TEST_COMIC_UUID, result.getContent().getFirst().uuid());
+    assertEquals(1, result.size());
+    assertEquals(TEST_COMIC_UUID, result.getFirst().uuid());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesPublisher() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("publisher", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("publisher");
 
-    assertEquals(3, result.getTotalElements());
+    assertEquals(3, result.size());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesSeries() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("series", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("series");
 
-    assertEquals(3, result.getTotalElements());
+    assertEquals(3, result.size());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesIssueNumber() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("2", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("2");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals("2", result.getContent().getFirst().issueNumber());
+    assertEquals(1, result.size());
+    assertEquals("2", result.getFirst().issueNumber());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesCharacterTag() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("spider-man", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("spider-man");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals(TEST_COMIC_UUID, result.getContent().getFirst().uuid());
+    assertEquals(1, result.size());
+    assertEquals(TEST_COMIC_UUID, result.getFirst().uuid());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesTeamTag() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("avengers", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("avengers");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals(TEST_COMIC_UUID, result.getContent().getFirst().uuid());
+    assertEquals(1, result.size());
+    assertEquals(TEST_COMIC_UUID, result.getFirst().uuid());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesLocationTag() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("gotham", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("gotham");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals("Batman", result.getContent().getFirst().title());
+    assertEquals(1, result.size());
+    assertEquals("Batman", result.getFirst().title());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesStoryTag() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("dark knight", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("dark knight");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals("Batman", result.getContent().getFirst().title());
+    assertEquals(1, result.size());
+    assertEquals("Batman", result.getFirst().title());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesWriterTag() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("stan lee", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("stan lee");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals(TEST_COMIC_UUID, result.getContent().getFirst().uuid());
+    assertEquals(1, result.size());
+    assertEquals(TEST_COMIC_UUID, result.getFirst().uuid());
   }
 
   @Test
   void findSummariesBySearchTerm_doesNotDuplicateComicsMatchingMultipleFields() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("new", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("new");
 
-    assertEquals(2, result.getTotalElements());
-    assertEquals(2, result.getContent().size());
+    assertEquals(2, result.size());
   }
 
   @Test
   void findSummariesBySearchTerm_isCaseInsensitive() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("THE PUBLISHER", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("THE PUBLISHER");
 
-    assertEquals(3, result.getTotalElements());
+    assertEquals(3, result.size());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesPartialTerms() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("publish", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("publish");
 
-    assertEquals(3, result.getTotalElements());
+    assertEquals(3, result.size());
   }
 
   @Test
-  void findSummariesBySearchTerm_paginatesResults() {
-    final Page<ComicSummary> firstPage =
-        repository.findSummariesBySearchTerm("publisher", PageRequest.of(0, 2));
+  void findSummariesBySearchTerm_returnsAllMatchingResults() {
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("publisher");
 
-    assertEquals(3, firstPage.getTotalElements());
-    assertEquals(2, firstPage.getContent().size());
-    assertEquals(2, firstPage.getTotalPages());
-
-    final Page<ComicSummary> secondPage =
-        repository.findSummariesBySearchTerm("publisher", PageRequest.of(1, 2));
-
-    assertEquals(3, secondPage.getTotalElements());
-    assertEquals(1, secondPage.getContent().size());
-    assertNotEquals(
-        firstPage.getContent().getFirst().uuid(), secondPage.getContent().getFirst().uuid());
+    assertEquals(3, result.size());
   }
 
   @Test
-  void findSummariesBySearchTerm_returnsEmptyPageWhenNoMatches() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("no matching comic", PageRequest.of(0, 10));
+  void findSummariesBySearchTerm_returnsEmptyListWhenNoMatches() {
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("no matching comic");
 
     assertTrue(result.isEmpty());
-    assertEquals(0, result.getTotalElements());
   }
 
   @Test
   void findSummariesBySearchTerm_matchesOtherTag() {
-    final Page<ComicSummary> result =
-        repository.findSummariesBySearchTerm("gotham gazette", PageRequest.of(0, 10));
+    final List<ComicSummary> result = repository.findSummariesBySearchTerm("gotham gazette");
 
-    assertEquals(1, result.getTotalElements());
-    assertEquals("Batman", result.getContent().getFirst().title());
+    assertEquals(1, result.size());
+    assertEquals("Batman", result.getFirst().title());
   }
 }

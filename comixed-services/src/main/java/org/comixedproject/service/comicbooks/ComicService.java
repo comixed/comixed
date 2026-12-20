@@ -37,8 +37,6 @@ import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
 import org.comixedproject.service.comicpages.ComicPageException;
 import org.comixedproject.service.comicpages.PageCacheService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -74,15 +72,14 @@ public class ComicService {
     return this.comicRepository.findByComicId(id);
   }
 
-  public Page<ComicSummary> findAllSummaries(@NonNull final Pageable pageable) {
+  public List<ComicSummary> findAllSummaries() {
     log.debug("Finding all summaries");
-    return this.comicRepository.findAllSummaries(pageable);
+    return this.comicRepository.findAllSummaries();
   }
 
-  public Page<ComicSummary> findUnreadSummaries(
-      @NonNull final String email, @NonNull final Pageable pageable) {
+  public List<ComicSummary> findUnreadSummaries(@NonNull final String email) {
     log.debug("Finding unread summaries: {}", email);
-    return this.comicRepository.findUnreadSummaries(email, pageable);
+    return this.comicRepository.findUnreadSummaries(email);
   }
 
   public List<PublisherSummary> findAllPublishers() {
@@ -136,29 +133,23 @@ public class ComicService {
     return this.mapTagValues(this.comicRepository.findUnreadTagValuesByType(email, type));
   }
 
-  public Page<ComicSummary> findSummariesByTagValue(
-      @NonNull final ComicTagType type,
-      @NonNull final String value,
-      @NonNull final Pageable pageable) {
+  public List<ComicSummary> findSummariesByTagValue(
+      @NonNull final ComicTagType type, @NonNull final String value) {
     final String normalizedValue = value.trim().toLowerCase(Locale.ROOT);
 
     log.debug("Finding comics for tag type: {}, value: {}", type, normalizedValue);
 
-    return this.comicRepository.findSummariesByTagValue(type, normalizedValue, pageable);
+    return this.comicRepository.findSummariesByTagValue(type, normalizedValue);
   }
 
-  public Page<ComicSummary> findUnreadSummariesByTagValue(
-      @NonNull final String email,
-      @NonNull final ComicTagType type,
-      @NonNull final String value,
-      @NonNull final Pageable pageable) {
+  public List<ComicSummary> findUnreadSummariesByTagValue(
+      @NonNull final String email, @NonNull final ComicTagType type, @NonNull final String value) {
     final String normalizedValue = value.trim().toLowerCase(Locale.ROOT);
 
     log.debug(
         "Finding unread comics for tag type: {}, value: {} ({})", type, normalizedValue, email);
 
-    return this.comicRepository.findUnreadSummariesByTagValue(
-        email, type, normalizedValue, pageable);
+    return this.comicRepository.findUnreadSummariesByTagValue(email, type, normalizedValue);
   }
 
   private List<String> mapTagValues(@NonNull final List<String> tagValues) {
@@ -232,49 +223,36 @@ public class ComicService {
     return this.comicRepository.findAllWithTagsByUuidIn(uuids);
   }
 
-  public Page<ComicSummary> findSummariesByPublisherAndSeries(
-      @NonNull final String publisher,
-      @NonNull final String series,
-      @NonNull final Pageable pageable) {
+  public List<ComicSummary> findSummariesByPublisherAndSeries(
+      @NonNull final String publisher, @NonNull final String series) {
     log.debug("Finding summaries for publisher: {}, series: {}", publisher, series);
 
     return this.comicRepository.findSummariesByPublisherAndSeries(
-        publisher.trim().toLowerCase(Locale.ROOT),
-        series.trim().toLowerCase(Locale.ROOT),
-        pageable);
+        publisher.trim().toLowerCase(Locale.ROOT), series.trim().toLowerCase(Locale.ROOT));
   }
 
-  public Page<ComicSummary> findUnreadSummariesByPublisherAndSeries(
-      @NonNull final String email,
-      @NonNull final String publisher,
-      @NonNull final String series,
-      @NonNull final Pageable pageable) {
+  public List<ComicSummary> findUnreadSummariesByPublisherAndSeries(
+      @NonNull final String email, @NonNull final String publisher, @NonNull final String series) {
     log.debug(
         "Finding unread summaries for publisher: {}, series: {} ({})", publisher, series, email);
 
     return this.comicRepository.findUnreadSummariesByPublisherAndSeries(
-        email,
-        publisher.trim().toLowerCase(Locale.ROOT),
-        series.trim().toLowerCase(Locale.ROOT),
-        pageable);
+        email, publisher.trim().toLowerCase(Locale.ROOT), series.trim().toLowerCase(Locale.ROOT));
   }
 
-  public Page<ComicSummary> findSummariesBySeries(
-      @NonNull final String series, @NonNull final Pageable pageable) {
+  public List<ComicSummary> findSummariesBySeries(@NonNull final String series) {
     log.debug("Finding comics for series: {}", series);
-    return this.comicRepository.findSummariesBySeries(
-        series.trim().toLowerCase(Locale.ROOT), pageable);
+    return this.comicRepository.findSummariesBySeries(series.trim().toLowerCase(Locale.ROOT));
   }
 
-  public Page<ComicSummary> findUnreadSummariesBySeries(
-      @NonNull final String email, @NonNull final String series, @NonNull final Pageable pageable) {
+  public List<ComicSummary> findUnreadSummariesBySeries(
+      @NonNull final String email, @NonNull final String series) {
     log.debug("Finding unread comics for series: {} ({})", series, email);
     return this.comicRepository.findUnreadSummariesBySeries(
-        email, series.trim().toLowerCase(Locale.ROOT), pageable);
+        email, series.trim().toLowerCase(Locale.ROOT));
   }
 
-  public Page<ComicSummary> findSummariesBySearchTerm(
-      @NonNull final String searchTerm, @NonNull final Pageable pageable) {
+  public List<ComicSummary> findSummariesBySearchTerm(@NonNull final String searchTerm) {
     final String normalizedSearchTerm = searchTerm.trim().toLowerCase(Locale.ROOT);
 
     if (normalizedSearchTerm.isEmpty()) {
@@ -283,13 +261,11 @@ public class ComicService {
 
     log.debug("Searching comic summaries: {}", normalizedSearchTerm);
 
-    return this.comicRepository.findSummariesBySearchTerm(normalizedSearchTerm, pageable);
+    return this.comicRepository.findSummariesBySearchTerm(normalizedSearchTerm);
   }
 
-  public Page<ComicSummary> findUnreadSummariesBySearchTerm(
-      @NonNull final String email,
-      @NonNull final String searchTerm,
-      @NonNull final Pageable pageable) {
+  public List<ComicSummary> findUnreadSummariesBySearchTerm(
+      @NonNull final String email, @NonNull final String searchTerm) {
     final String normalizedSearchTerm = searchTerm.trim().toLowerCase(Locale.ROOT);
 
     if (normalizedSearchTerm.isEmpty()) {
@@ -298,7 +274,6 @@ public class ComicService {
 
     log.debug("Searching unread comic summaries for {}: {}", email, normalizedSearchTerm);
 
-    return this.comicRepository.findUnreadSummariesBySearchTerm(
-        email, normalizedSearchTerm, pageable);
+    return this.comicRepository.findUnreadSummariesBySearchTerm(email, normalizedSearchTerm);
   }
 }
