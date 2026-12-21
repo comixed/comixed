@@ -28,6 +28,9 @@ export const BatchProcessListActions = createActionGroup({
     Update: props<{ update: BatchProcess }>(),
     DeleteCompleted: emptyProps(),
     DeleteCompletedSuccess: props<{ entries: BatchProcess[] }>(),
-    DeleteCompletedFailure: emptyProps()
+    DeleteCompletedFailure: emptyProps(),
+    DeleteSelected: props<{ jobIds: number[] }>(),
+    DeleteSelectedSuccess: props<{ entries: BatchProcess[] }>(),
+    DeleteSelectedFailure: emptyProps()
   }
 });

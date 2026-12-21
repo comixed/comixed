@@ -139,6 +139,80 @@ describe('BatchProcessListPage', () => {
     });
   });
 
+  describe('selecting processes', () => {
+    beforeEach(() => {
+      store.setState({
+        ...initialState,
+        [BATCH_PROCESS_LIST_FEATURE_KEY]: batchProcessListAdapter.setAll(
+          TEST_BATCH_PROCESS_LIST,
+          initialBatchProcessListState
+        )
+      });
+      const checkbox: HTMLInputElement = fixture.nativeElement.querySelector(
+        `#process-select-checkbox-${TEST_BATCH_PROCESS_LIST[0].jobId} input[type="checkbox"]`
+      );
+      expect(checkbox).not.toBeNull();
+      checkbox.click();
+      fixture.detectChanges();
+    });
+
+    it('should enable the delete selected processes button', () => {
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+        '#delete-selected-processes-button button'
+      );
+      expect(button.disabled).toBeFalsy();
+    });
+
+    describe('deselecting a process', () => {
+      beforeEach(() => {
+        const checkbox: HTMLInputElement = fixture.nativeElement.querySelector(
+          `#process-select-checkbox-${TEST_BATCH_PROCESS_LIST[0].jobId} input[type="checkbox"]`
+        );
+        expect(checkbox).not.toBeNull();
+        checkbox.click();
+        fixture.detectChanges();
+      });
+
+      it('should disabled the delete selected processes button', () => {
+        const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+          '#delete-selected-processes-button button'
+        );
+        expect(button.disabled).toBeTruthy();
+      });
+    });
+
+    describe('deleting the selected processes', () => {
+      let confirmSpy: Mock;
+      let dispatchSpy: Mock;
+
+      beforeEach(() => {
+        dispatchSpy = vi.spyOn(store, 'dispatch');
+        confirmSpy = vi
+          .spyOn(component.confirmationService, 'confirm')
+          .mockImplementation((confirm: Confirmation) => {
+            confirm.accept?.();
+            return component.confirmationService;
+          });
+        const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+          '#delete-selected-processes-button button'
+        );
+        button.click();
+      });
+
+      it('should confirm with the user', () => {
+        expect(confirmSpy).toHaveBeenCalled();
+      });
+
+      it('should dispatch an action', () => {
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          BatchProcessListActions.deleteSelected({
+            jobIds: [TEST_BATCH_PROCESS_LIST[0].jobId]
+          })
+        );
+      });
+    });
+  });
+
   it('should process sort events', () => {
     const event: SortEvent = {
       field: 'jobId',

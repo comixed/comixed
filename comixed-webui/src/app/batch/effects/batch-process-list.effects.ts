@@ -96,4 +96,39 @@ export class BatchProcessListEffects {
       })
     );
   });
+
+  deleteSelectedBatchProcesses$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(BatchProcessListActions.deleteSelected),
+      tap(() => this.logger.debug('Deleting selected batch processes')),
+      switchMap(action =>
+        this.batchProcessService
+          .deleteSelectedBatchProcesses({ jobIds: action.jobIds })
+          .pipe(
+            tap(response => this.logger.debug('Response received:', response)),
+            map(response =>
+              BatchProcessListActions.deleteSelectedSuccess({
+                entries: response
+              })
+            ),
+            catchError(error => {
+              this.logger.error('Service failure:', error);
+              this.alertService.error(
+                this.translateService.instant(
+                  'batch-process-list-effects.delete-selected-batch-processes.service-failure'
+                )
+              );
+              return of(BatchProcessListActions.deleteSelectedFailure());
+            })
+          )
+      ),
+      catchError(error => {
+        this.logger.error('General failure:', error);
+        this.alertService.error(
+          this.translateService.instant('app.effects.general-failure')
+        );
+        return of(BatchProcessListActions.deleteSelectedFailure());
+      })
+    );
+  });
 }

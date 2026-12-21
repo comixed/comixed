@@ -36,6 +36,9 @@ import {
 
 describe('BatchProcessListEffects', () => {
   const TEST_BATCH_PROCESS_LIST = [BATCH_PROCESS_1, BATCH_PROCESS_2];
+  const TEST_BATCH_PROCESS_ID_LIST = TEST_BATCH_PROCESS_LIST.map(
+    entry => entry.jobId
+  );
   const initialState = { [MESSAGING_FEATURE_KEY]: initialMessagingState };
 
   let actions$: Observable<unknown>;
@@ -176,6 +179,75 @@ describe('BatchProcessListEffects', () => {
       ).resolves.toEqual(outcome);
 
       expect(deleteSpy).toHaveBeenCalled();
+      expect(alertSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleting selected batch processes', () => {
+    it('should dispatch an action on success', async () => {
+      const serviceResponse = TEST_BATCH_PROCESS_LIST;
+      const action = BatchProcessListActions.deleteSelected({
+        jobIds: TEST_BATCH_PROCESS_ID_LIST
+      });
+      const outcome = BatchProcessListActions.deleteSelectedSuccess({
+        entries: TEST_BATCH_PROCESS_LIST
+      });
+
+      const deleteSpy = vi
+        .spyOn(batchProcessService, 'deleteSelectedBatchProcesses')
+        .mockReturnValue(of(serviceResponse));
+
+      actions$ = of(action);
+      await expect(
+        firstValueFrom(effects.deleteSelectedBatchProcesses$)
+      ).resolves.toEqual(outcome);
+      expect(deleteSpy).toHaveBeenCalledWith({
+        jobIds: TEST_BATCH_PROCESS_ID_LIST
+      });
+    });
+
+    it('should dispatch an action on service failure', async () => {
+      const serviceResponse = new Error('Service failure');
+      const action = BatchProcessListActions.deleteSelected({
+        jobIds: TEST_BATCH_PROCESS_ID_LIST
+      });
+      const outcome = BatchProcessListActions.deleteSelectedFailure();
+
+      const deleteSpy = vi
+        .spyOn(batchProcessService, 'deleteSelectedBatchProcesses')
+        .mockReturnValue(throwError(() => serviceResponse));
+      const alertSpy = vi.spyOn(alertService, 'error');
+
+      actions$ = of(action);
+      await expect(
+        firstValueFrom(effects.deleteSelectedBatchProcesses$)
+      ).resolves.toEqual(outcome);
+
+      expect(deleteSpy).toHaveBeenCalledWith({
+        jobIds: TEST_BATCH_PROCESS_ID_LIST
+      });
+      expect(alertSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action on general failure', async () => {
+      const action = BatchProcessListActions.deleteSelected({
+        jobIds: TEST_BATCH_PROCESS_ID_LIST
+      });
+      const outcome = BatchProcessListActions.deleteSelectedFailure();
+
+      const deleteSpy = vi
+        .spyOn(batchProcessService, 'deleteSelectedBatchProcesses')
+        .mockThrow(new Error('Expected'));
+      const alertSpy = vi.spyOn(alertService, 'error');
+
+      actions$ = of(action);
+      await expect(
+        firstValueFrom(effects.deleteSelectedBatchProcesses$)
+      ).resolves.toEqual(outcome);
+
+      expect(deleteSpy).toHaveBeenCalledWith({
+        jobIds: TEST_BATCH_PROCESS_ID_LIST
+      });
       expect(alertSpy).toHaveBeenCalled();
     });
   });

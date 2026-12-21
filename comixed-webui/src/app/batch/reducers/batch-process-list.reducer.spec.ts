@@ -31,6 +31,9 @@ describe('BatchProcessList Reducer', () => {
   const TEST_BATCH_PROCESS = BATCH_PROCESS_1;
   const TEST_EXISTING_PROCESS = BATCH_PROCESS_2;
   const TEST_BATCH_PROCESS_LIST = [TEST_BATCH_PROCESS, TEST_EXISTING_PROCESS];
+  const TEST_BATCH_PROCESS_ID_LIST = TEST_BATCH_PROCESS_LIST.map(
+    entry => entry.jobId
+  );
 
   let state: BatchProcessListState;
 
@@ -168,6 +171,64 @@ describe('BatchProcessList Reducer', () => {
             busy: true
           }),
           BatchProcessListActions.deleteCompletedFailure()
+        );
+      });
+
+      it('should clear the busy flag', () => {
+        expect(state.busy).toBeFalsy();
+      });
+    });
+  });
+
+  describe('deleting selected processes', () => {
+    beforeEach(() => {
+      state = batchProcessListReducer(
+        {
+          ...state,
+          busy: false
+        },
+        BatchProcessListActions.deleteSelected({
+          jobIds: TEST_BATCH_PROCESS_ID_LIST
+        })
+      );
+    });
+
+    it('should set the busy flag', () => {
+      expect(state.busy).toBeTruthy();
+    });
+
+    describe('success', () => {
+      beforeEach(() => {
+        state = batchProcessListReducer(
+          batchProcessListAdapter.setAll([], {
+            ...state,
+            busy: true
+          }),
+          BatchProcessListActions.deleteSelectedSuccess({
+            entries: TEST_BATCH_PROCESS_LIST
+          })
+        );
+      });
+
+      it('should clear the busy flag', () => {
+        expect(state.busy).toBeFalsy();
+      });
+
+      it('should update the batch process list', () => {
+        expect(
+          batchProcessListAdapter.getSelectors().selectAll(state)
+        ).toStrictEqual(TEST_BATCH_PROCESS_LIST);
+      });
+    });
+
+    describe('failure', () => {
+      beforeEach(() => {
+        state = batchProcessListReducer(
+          batchProcessListAdapter.setAll([], {
+            ...state,
+            busy: true
+          }),
+          BatchProcessListActions.deleteSelectedFailure()
         );
       });
 

@@ -63,6 +63,20 @@ export const batchProcessListReducer = createReducer(
   on(BatchProcessListActions.deleteCompletedFailure, state => ({
     ...state,
     busy: false
+  })),
+  on(BatchProcessListActions.deleteSelected, state => ({
+    ...state,
+    busy: true
+  })),
+  on(BatchProcessListActions.deleteSelectedSuccess, (state, action) => {
+    return batchProcessListAdapter.setAll(action.entries, {
+      ...state,
+      busy: false
+    });
+  }),
+  on(BatchProcessListActions.deleteSelectedFailure, state => ({
+    ...state,
+    busy: false
   }))
 );
 

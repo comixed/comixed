@@ -48,6 +48,9 @@ import {
 import { QueryParameterService } from '@app/layout/services/query-parameter.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { sortDirectionFrom } from '@app/library/library-functions';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { FormsModule } from '@angular/forms';
+import { BatchProcess } from '@app/batch/models/batch-process';
 
 @Component({
   imports: [
@@ -59,7 +62,9 @@ import { sortDirectionFrom } from '@app/library/library-functions';
     Button,
     Tooltip,
     ProgressBar,
-    DecimalPipe
+    DecimalPipe,
+    Checkbox,
+    FormsModule
   ],
   selector: 'app-batch-list-page',
   styleUrl: './batch-process-list-page.scss',
@@ -83,11 +88,13 @@ export class BatchProcessListPage {
   readonly batchProcessingStatusEntries = this.store.selectSignal(
     selectBatchProcessStatusEntries
   );
+  readonly selectedBatchProcessingEntries = signal<number[]>([]);
   readonly batchProcessStatusRowEntries = computed<BatchProcessStatusRecord[]>(
     () =>
       this.batchProcessListEntries().map(entry => {
         return {
           process: entry,
+          selected: this.selectedBatchProcessingEntries().includes(entry.jobId),
           status:
             this.batchProcessingStatusEntries().find(
               status => status.jobId === entry.jobId
@@ -118,8 +125,22 @@ export class BatchProcessListPage {
     this.doLoadTranslations();
   }
 
+  get nothingSelected(): boolean {
+    return !this.batchProcessStatusRowEntries().some(entry => entry.selected);
+  }
+
   get sortOrder(): number {
     return sortDirectionFrom(this.batchProcessListSortDirection());
+  }
+
+  onSelectProcess(process: BatchProcess, selected: boolean) {
+    this.logger.debug('Toggling batch selected state:', process, selected);
+    const current = this.selectedBatchProcessingEntries().filter(
+      entry => entry !== process.jobId
+    );
+    this.selectedBatchProcessingEntries.set(
+      selected ? [...current, process.jobId] : current
+    );
   }
 
   progressFor(status: BatchProcessingStatus): number {
@@ -160,6 +181,32 @@ export class BatchProcessListPage {
       accept: () => {
         this.logger.debug('Deleting completed batch processes');
         this.store.dispatch(BatchProcessListActions.deleteCompleted());
+      }
+    });
+  }
+
+  onDeleteSelectedProcesses(): void {
+    this.confirmationService.confirm({
+      message: this.translateService.instant(
+        'batch-process-list-page.delete-selected-processes.confirmation-message'
+      ),
+      header: this.translateService.instant(
+        'batch-process-list-page.delete-selected-processes.confirmation-title'
+      ),
+      rejectButtonProps: {
+        label: this.translateService.instant('app.button.cancel'),
+        severity: 'danger'
+      },
+      acceptButtonProps: {
+        label: this.translateService.instant('app.button.confirm'),
+        severity: 'primary'
+      },
+      accept: () => {
+        this.logger.debug('Deleting selected batch processes');
+        const jobIds = this.batchProcessStatusRowEntries()
+          .filter(entry => entry.selected)
+          .map(entry => entry.process.jobId);
+        this.store.dispatch(BatchProcessListActions.deleteSelected({ jobIds }));
       }
     });
   }

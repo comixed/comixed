@@ -25,6 +25,7 @@ import {
   BATCH_PROCESS_LIST_UPDATE_TOPIC,
   BATCH_PROCESSING_STATUS_UPDATE_TOPIC,
   DELETE_COMPLETED_BATCH_PROCESSES_URL,
+  DELETE_SELECTED_BATCH_PROCESSES_URL,
   LOAD_BATCH_PROCESS_LIST_URL
 } from '@app/batch/batch-constants';
 import { BatchProcess } from '@app/batch/models/batch-process';
@@ -34,6 +35,7 @@ import { HttpClient } from '@angular/common/http';
 import { interpolate } from '@app/app-functions';
 import { BatchProcessingStatus } from '@app/batch/models/batch-processing-status';
 import { BatchProcessingStatusActions } from '@app/batch/actions/batch-processing-status.actions';
+import { DeleteSelectedJobsRequest } from '@app/batch/models/net/delete-selected-jobs-request';
 
 @Service()
 class BatchProcessService {
@@ -79,10 +81,18 @@ class BatchProcessService {
   }
 
   deleteCompletedBatchProcesses(): Observable<BatchProcess[]> {
-    this.logger.trace('Deleted completed batch processes');
+    this.logger.trace('Deleting completed batch processes');
     return this.http.post<BatchProcess[]>(
       interpolate(DELETE_COMPLETED_BATCH_PROCESSES_URL),
       {} as unknown
+    );
+  }
+
+  deleteSelectedBatchProcesses(args: { jobIds: number[] }) {
+    this.logger.trace('Deleting selected processes:', args);
+    return this.http.post<BatchProcess[]>(
+      interpolate(DELETE_SELECTED_BATCH_PROCESSES_URL),
+      { jobIds: args.jobIds } as DeleteSelectedJobsRequest
     );
   }
 }
