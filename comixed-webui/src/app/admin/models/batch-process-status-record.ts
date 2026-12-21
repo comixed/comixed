@@ -22,4 +22,5 @@ import { BatchProcessingStatus } from '@app/batch/models/batch-processing-status
 export interface BatchProcessStatusRecord {
   process: BatchProcess;
   status: BatchProcessingStatus | null;
+  selected: boolean;
 }

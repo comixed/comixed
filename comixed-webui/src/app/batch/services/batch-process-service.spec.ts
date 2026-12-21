@@ -27,6 +27,7 @@ import {
 import { beforeEach, Mock } from 'vitest';
 import {
   DELETE_COMPLETED_BATCH_PROCESSES_URL,
+  DELETE_SELECTED_BATCH_PROCESSES_URL,
   LOAD_BATCH_PROCESS_LIST_URL
 } from '@app/batch/batch-constants';
 import {
@@ -43,6 +44,7 @@ import { interpolate } from '@app/app-functions';
 import { BatchProcessListActions } from '@app/batch/actions/batch-process-list.actions';
 import { Subscription } from 'rxjs';
 import { BatchProcessingStatusActions } from '@app/batch/actions/batch-processing-status.actions';
+import { DeleteSelectedJobsRequest } from '@app/batch/models/net/delete-selected-jobs-request';
 
 describe('BatchProcessService', () => {
   const initialState = { [MESSAGING_FEATURE_KEY]: initialMessagingState };
@@ -52,6 +54,9 @@ describe('BatchProcessService', () => {
     TEST_BATCH_PROCESS,
     TEST_OTHER_BATCH_PROCESS
   ];
+  const TEST_BATCH_PROCESS_ID_LIST = TEST_BATCH_PROCESS_LIST.map(
+    entry => entry.jobId
+  );
   const TEST_BATCH_PROCESSING_STATUS = BATCH_PROCESSING_STATUS_1;
 
   let service: BatchProcessService;
@@ -157,6 +162,26 @@ describe('BatchProcessService', () => {
     );
     expect(req.request.method).toEqual('POST');
     expect(req.request.body).toEqual({});
+    req.flush(serverResponse);
+    httpController.verify();
+  });
+
+  it('should delete selected processes', () => {
+    const serverResponse = TEST_BATCH_PROCESS_LIST;
+
+    service
+      .deleteSelectedBatchProcesses({ jobIds: TEST_BATCH_PROCESS_ID_LIST })
+      .subscribe({
+        next: response => expect(response).toStrictEqual(serverResponse)
+      });
+
+    const req = httpController.expectOne(
+      interpolate(DELETE_SELECTED_BATCH_PROCESSES_URL)
+    );
+    expect(req.request.method).toEqual('POST');
+    expect(req.request.body).toEqual({
+      jobIds: TEST_BATCH_PROCESS_ID_LIST
+    } as DeleteSelectedJobsRequest);
     req.flush(serverResponse);
     httpController.verify();
   });

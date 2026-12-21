@@ -5,19 +5,34 @@
 
       <div class="cx-spacer"></div>
 
-      <p-button
-        id="delete-completed-processes-button"
-        class="cx-padding-15"
-        icon="pi pi-trash"
-        severity="danger"
-        [loading]="batchProcessListBusy()"
-        [pTooltip]="
-          'batch-process-list-page.tooltip.delete-completed-processes'
-            | translate
-        "
-        tooltipPosition="left"
-        (onClick)="onDeleteCompletedProcesses()"
-      />
+      <div class="cx-justify-end">
+        <p-button
+          id="delete-completed-processes-button"
+          class="cx-padding-15"
+          icon="pi pi-trash"
+          severity="warn"
+          [disabled]="batchProcessListBusy()"
+          [pTooltip]="
+            'batch-process-list-page.tooltip.delete-completed-processes'
+              | translate
+          "
+          tooltipPosition="left"
+          (onClick)="onDeleteCompletedProcesses()"
+        />
+        <p-button
+          id="delete-selected-processes-button"
+          class="cx-padding-15"
+          icon="pi pi-trash"
+          severity="danger"
+          [disabled]="batchProcessListBusy() || nothingSelected"
+          [pTooltip]="
+            'batch-process-list-page.tooltip.delete-selected-processes'
+              | translate
+          "
+          tooltipPosition="left"
+          (onClick)="onDeleteSelectedProcesses()"
+        />
+      </div>
     </div>
   </ng-template>
 
@@ -36,6 +51,7 @@
   >
     <ng-template #header>
       <tr>
+        <th pSortableColumn="process.selected"></th>
         <th pSortableColumn="process.jobId">
           {{ "batch-process-list-page.label.job-id" | translate }}
           <p-sortIcon field="process.jobName" />
@@ -74,6 +90,14 @@
 
     <ng-template #body let-entry>
       <tr>
+        <td>
+          <p-check-box
+            [id]="'process-select-checkbox-' + entry.process.jobId"
+            [binary]="true"
+            [ngModel]="entry.selected"
+            (onChange)="onSelectProcess(entry.process, $event.checked)"
+          />
+        </td>
         <td>{{ entry.process.jobId }}</td>
         <td>{{ entry.process.jobName }}</td>
         <td>

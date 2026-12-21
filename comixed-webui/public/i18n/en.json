@@ -41,6 +41,9 @@
     "delete-completed-batch-processes": {
       "service-failure": "Failed to delete completed batch processes..."
     },
+    "delete-selected-batch-processes": {
+      "service-failure": "Failed to delete selected batch processes..."
+    },
     "load-batch-process-list": {
       "service-failure": "Failed to load batch processes..."
     }
@@ -49,6 +52,10 @@
     "delete-completed-processes": {
       "confirmation-message": "Are you sure you want to delete the completed batches?",
       "confirmation-title": "Delete Completed Batches"
+    },
+    "delete-selected-processes": {
+      "confirmation-message": "Are you sure you want to delete the selected batches?",
+      "confirmation-title": "Delete Selected Batches"
     },
     "label": {
       "create-time": "Created",
@@ -64,7 +71,8 @@
     "page-title": "Batch Processes",
     "tab-title": "Batch Processes",
     "tooltip": {
-      "delete-completed-processes": "Delete completed batch processes"
+      "delete-completed-processes": "Delete completed batch processes",
+      "delete-selected-processes": "Delete selected batch processes"
     }
   },
   "batch-scrape-comics-effects": {
