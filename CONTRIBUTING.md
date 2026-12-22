@@ -29,6 +29,7 @@ pnpm test
 ComiXed uses **semantic-release** to automatically calculate version numbers, generate `CHANGELOG.md`, and publish GitHub Releases and Docker images.
 
 ### Conventional Commits
+
 All pull requests are **squash-merged** into `main`, using the **Pull Request Title** as the final commit message. Your PR title **must** follow the [Conventional Commits](https://conventionalcommits.org) specification:
 
 ```text
@@ -37,12 +38,19 @@ All pull requests are **squash-merged** into `main`, using the **Pull Request Ti
 
 | Prefix | Release Impact | Example |
 | :--- | :--- | :--- |
-| `fix:` | Patch release (`4.1.0` → `4.1.1`) | `fix(rest): handle missing comic metadata gracefully` |
-| `feat:` | Minor release (`4.1.0` → `4.2.0`) | `feat(opds): add reading list feed support` |
-| `feat!:` / `fix!:` | Major release (`4.1.0` → `5.0.0`) | `feat(api)!: remove deprecated v1 comic endpoints` |
+| `fix:` | Patch release (`5.0.0` → `5.0.1`) | `fix(rest): handle missing comic metadata gracefully` |
+| `feat:` | Minor release (`5.0.0` → `5.1.0`) | `feat(opds): add reading list feed support` |
+| `feat!:` / `fix!:` | Major release (`5.0.0` → `6.0.0`) | `feat(api)!: remove deprecated v1 comic endpoints` |
 | `docs:`, `chore:`, `refactor:`, `test:`, `ci:` | No release triggered | `chore(deps): bump spring boot version` |
 
 ### Branch & Release Model
-* **`main` (Development Prereleases):** Every PR merged to `main` automatically triggers a prerelease build tagged as `vX.Y.Z-dev.N` (e.g., `v4.1.0-dev.1`) and pushes a matching `:4.1.0-dev.1` Docker image.
-* **`release/vX.Y` (Production Releases):** Stable releases are cut from `release/vX.Y` branches (e.g., `release/v4.1`), which publish `v4.1.0`, update `CHANGELOG.md`, and tag the `:latest` Docker image.
-* **Do Not Manually Edit Versions:** Never manually modify `<revision>` in `pom.xml` or `"version"` in `comixed-webui/package.json` inside a pull request—CI updates both automatically during release builds.
+
+* **`main` (Next-Major Development):** Development for the next major version happens on `main`. When a new major release branch is created, manually advance the Maven revision and Angular package version on `main` to the next major snapshot (for example, `6.0-SNAPSHOT` after creating `v5`).
+* **`vMAJOR` (Stable Releases):** Each major version has a release branch named with its major version, such as `v5`. Commits on that branch determine the minor and patch release numbers:
+  * `fix:` produces a patch release (for example, `5.0.0` → `5.0.1`).
+  * `feat:` produces a minor release (for example, `5.0.0` → `5.1.0`).
+  * Breaking changes that require a new major version belong on `main`, not on an existing `vMAJOR` branch.
+  * Release automation publishes the matching `vMAJOR.MINOR.PATCH` tag and updates the `:latest` Docker image.
+* **Nightly Releases:** The scheduled release workflow publishes nightly prereleases from `main`.
+* **Epic Branches:** Branches named `epic/issue-N` continue to publish issue-specific prereleases.
+* **Version Bumps:** After a stable release, automation creates a pull request to update the Maven revision and Angular package version on that release branch. When creating a new major release branch, advancing `main` to the next major snapshot is a separate manual change.

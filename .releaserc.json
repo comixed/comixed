@@ -1,7 +1,7 @@
 {
   "repositoryUrl": "https://github.com/comixed/comixed.git",
   "branches": [
-    "release/**",
+    "v[0-9]*",
     {
       "name": "main",
       "prerelease": "nightly"
@@ -17,6 +17,7 @@
     [
       "@semantic-release/exec",
       {
+        "verifyReleaseCmd": "node -e 'const [branch, version] = process.argv.slice(1); if (/^v[0-9]+$/.test(branch) && branch.slice(1) !== version.split(\".\")[0]) { console.error(\"Release \" + version + \" does not belong on branch \" + branch); process.exit(1); }' '${branch.name}' '${nextRelease.version}'",
         "prepareCmd": "cd comixed-webui && pnpm pkg set \"version=${nextRelease.version}\" && cd .. && mvn versions:set-property -Dproperty=revision -DnewVersion=${nextRelease.version} -DgenerateBackupPoms=false"
       }
     ],

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - 'release/**'
+      - 'v[0-9]*'
       - 'epic/**'
   schedule:
     - cron: '15 6 * * *'
@@ -37,6 +37,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Validate release branch name
+        if: startsWith(github.ref_name, 'v')
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+$ ]]; then
+            echo "::error::Release branches must use the format vMAJOR (for example, v5)."
+            exit 1
+          fi
 
       - name: Fetch semantic-release notes
         run: |
@@ -183,7 +192,7 @@ jobs:
     needs: release
     if: >-
       needs.release.outputs.version != '' &&
-      startsWith(needs.release.outputs.branch, 'release/')
+      startsWith(needs.release.outputs.branch, 'v')
     runs-on: ubuntu-latest
 
     steps:
@@ -223,7 +232,7 @@ jobs:
     needs: release
     if: >-
       needs.release.outputs.version != '' &&
-      startsWith(needs.release.outputs.branch, 'release/')
+      startsWith(needs.release.outputs.branch, 'v')
     runs-on: ubuntu-latest
 
     steps:
