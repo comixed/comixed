@@ -22,7 +22,7 @@ concurrency:
 jobs:
   release:
     name: Create Release
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
 
     env:
@@ -293,7 +293,7 @@ jobs:
 
   snapshot:
     name: Publish Maven snapshot
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
