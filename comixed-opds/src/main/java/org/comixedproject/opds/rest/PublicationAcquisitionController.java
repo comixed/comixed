@@ -49,9 +49,10 @@ public class PublicationAcquisitionController {
     final PublicationAcquisition acquisition =
         this.publicationAcquisitionService
             .findByPublicationId(publicationId)
-            .orElseThrow(() ->
-                new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Publication not found: " + publicationId));
+            .orElseThrow(
+                () ->
+                    new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Publication not found: " + publicationId));
 
     if (!acquisition.file().isFile() || !acquisition.file().canRead()) {
       throw new ResponseStatusException(

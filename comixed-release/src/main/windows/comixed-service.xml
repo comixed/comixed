@@ -1,7 +1,7 @@
 <service>
     <id>comixed</id>
     <name>ComiXed</name>
-    <description>The ComiXed digital comic book management system v2${project.version}.</description>
+    <description>The ComiXed digital comic book management system v${project.version}.</description>
     <executable>"%BASE%\run.bat"</executable>
     <log mode="roll"></log>
 </service>

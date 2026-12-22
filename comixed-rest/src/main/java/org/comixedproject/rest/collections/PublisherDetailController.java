@@ -18,7 +18,6 @@
 
 package org.comixedproject.rest.collections;
 
-import io.micrometer.core.annotation.Timed;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.collections.PublisherDetail;
 import org.comixedproject.model.net.collections.LoadPublisherDetailRequest;
@@ -54,7 +53,6 @@ public class PublisherDetailController {
    */
   @PostMapping(value = "/api/collections/publishers")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.publishers.load-list")
   public LoadPublisherListResponse loadPublisherList(
       @RequestBody final LoadPublisherListRequest request) {
     final String searchText = request.getSearchText();
@@ -83,7 +81,6 @@ public class PublisherDetailController {
    */
   @PostMapping(value = "/api/collections/publishers/{name}")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.publishers.load-detail")
   public LoadPublisherDetailResponse getPublisherDetail(
       @PathVariable("name") final String name,
       @RequestBody final LoadPublisherDetailRequest request) {

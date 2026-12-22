@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
-import org.apache.commons.lang3.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.metadata.MetadataSource;
 import org.comixedproject.model.net.metadata.UpdateMetadataSourceProperty;
 import org.comixedproject.model.net.metadata.UpdateMetadataSourceRequest;
@@ -39,7 +39,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class MetadataSourceControllerTest {
   private static final Long TEST_SOURCE_ID = 237L;
   private static final String TEST_SOURCE_NAME = "My Metadata Source";
-  private static final Boolean TEST_PREFERRED = RandomUtils.secure().randomBoolean();
+  private static final Boolean TEST_PREFERRED = ThreadLocalRandom.current().nextBoolean();
 
   @InjectMocks private MetadataSourceController controller;
   @Mock private MetadataSourceService metadataSourceService;

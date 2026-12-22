@@ -27,7 +27,6 @@ import javax.imageio.ImageIO;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.comixedproject.adaptors.archive.ArchiveAdaptor;
@@ -46,6 +45,7 @@ import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicpages.ComicPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 /**
  * <code>ComicAdaptor</code> provides APIs for working with comic book files.
@@ -177,7 +177,7 @@ public class ComicAdaptor {
               final BufferedImage image = ImageIO.read(new ByteArrayInputStream(entryContent));
               page.setWidth(image.getWidth());
               page.setHeight(image.getHeight());
-              if (!StringUtils.isBlank((pageRenamingRule))) {
+              if (StringUtils.hasText(pageRenamingRule)) {
                 final String pageFilename =
                     this.comicPageAdaptor.createFilenameFromRule(
                         FilenameUtils.getExtension(entryFilename),
@@ -338,8 +338,9 @@ public class ComicAdaptor {
       log.trace("Finding first image in file");
       final Optional<ComicArchiveEntry> entry =
           entries.stream()
-              .filter(comicArchiveEntry ->
-                  comicArchiveEntry.getArchiveEntryType() == ArchiveEntryType.IMAGE)
+              .filter(
+                  comicArchiveEntry ->
+                      comicArchiveEntry.getArchiveEntryType() == ArchiveEntryType.IMAGE)
               .findFirst();
       if (entry.isPresent()) {
         result = archiveAdaptor.readEntry(readHandle, entry.get().getFilename());

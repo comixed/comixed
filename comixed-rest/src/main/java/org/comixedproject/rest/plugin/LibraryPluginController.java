@@ -21,7 +21,6 @@ package org.comixedproject.rest.plugin;
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
 import java.util.List;
@@ -65,7 +64,6 @@ public class LibraryPluginController {
    */
   @GetMapping(value = "/api/plugins", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasAnyRole('READER', 'ADMIN')")
-  @Timed(value = "comixed.plugins.get-all")
   @JsonView(View.LibraryPluginListView.class)
   public List<LibraryPlugin> getAllPlugins(final Principal principal)
       throws LibraryPluginException {
@@ -86,7 +84,6 @@ public class LibraryPluginController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.plugins.create")
   @JsonView(View.LibraryPluginListView.class)
   public LibraryPlugin createPlugin(@RequestBody final CreatePluginRequest request)
       throws LibraryPluginException {
@@ -109,7 +106,6 @@ public class LibraryPluginController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.plugins.update")
   @JsonView(View.LibraryPluginListView.class)
   public LibraryPlugin updatePlugin(
       @PathVariable("pluginId") final long id, @RequestBody final UpdatePluginRequest request)
@@ -129,7 +125,6 @@ public class LibraryPluginController {
    */
   @DeleteMapping(value = "/api/plugins/{pluginId}")
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.plugins.delete")
   @JsonView(View.LibraryPluginListView.class)
   public void deletePlugin(@PathVariable("pluginId") final long id) throws LibraryPluginException {
     log.info("Deleting plugin: id={}", id);
@@ -144,7 +139,6 @@ public class LibraryPluginController {
    * @throws LibraryPluginException if an error occurs
    */
   @PostMapping(value = "/api/plugins/{pluginId}/comics/{comicId}")
-  @Timed(value = "comixed.plugins.run-single-comic-book")
   public void runLibraryPluginOnOneComic(
       @PathVariable("pluginId") final long pluginId, @PathVariable("comicId") final Long comicId)
       throws LibraryPluginException {
@@ -162,7 +156,6 @@ public class LibraryPluginController {
    * @throws LibraryPluginException if an error occurs
    */
   @PostMapping(value = "/api/plugins/{pluginId}/comics/selected")
-  @Timed(value = "comixed.plugins.run-selected-comic-books")
   public void runLibraryPluginOnSelectedComics(
       final HttpSession session,
       final Principal principal,

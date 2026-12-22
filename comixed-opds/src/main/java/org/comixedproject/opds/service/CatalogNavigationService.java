@@ -110,8 +110,9 @@ public class CatalogNavigationService {
 
     final List<CatalogNavigationEntry> entries =
         java.util.stream.IntStream.range(0, CATEGORY_IDS.size())
-            .mapToObj(index ->
-                createCategoryEntry(scope, CATEGORY_IDS.get(index), CATEGORY_TITLES.get(index)))
+            .mapToObj(
+                index ->
+                    createCategoryEntry(scope, CATEGORY_IDS.get(index), CATEGORY_TITLES.get(index)))
             .toList();
 
     final String title =
@@ -148,27 +149,28 @@ public class CatalogNavigationService {
 
     final List<CatalogNavigationEntry> entries =
         tagValues.stream()
-            .map(value -> {
-              final String normalizedValue = value.toLowerCase(java.util.Locale.ROOT);
-              final String href =
-                  String.format(
-                      SCOPED_TAG_NAVIGATION_URL,
-                      scope,
-                      category,
-                      this.catalogUrlUtils.encodePathSegment(normalizedValue));
+            .map(
+                value -> {
+                  final String normalizedValue = value.toLowerCase(java.util.Locale.ROOT);
+                  final String href =
+                      String.format(
+                          SCOPED_TAG_NAVIGATION_URL,
+                          scope,
+                          category,
+                          this.catalogUrlUtils.encodePathSegment(normalizedValue));
 
-              return new CatalogNavigationEntry(
-                  normalizedValue,
-                  value,
-                  null,
-                  List.of(
-                      new CatalogNavigationLink(
-                          CHILDREN_RELATION,
-                          href,
-                          OPDS_JSON_MEDIA_TYPE,
-                          value,
-                          TargetType.PUBLICATIONS)));
-            })
+                  return new CatalogNavigationEntry(
+                      normalizedValue,
+                      value,
+                      null,
+                      List.of(
+                          new CatalogNavigationLink(
+                              CHILDREN_RELATION,
+                              href,
+                              OPDS_JSON_MEDIA_TYPE,
+                              value,
+                              TargetType.PUBLICATIONS)));
+                })
             .toList();
 
     final String scopeTitle =
@@ -196,25 +198,26 @@ public class CatalogNavigationService {
 
     final List<CatalogNavigationEntry> entries =
         series.stream()
-            .map(item -> {
-              final String href =
-                  String.format(
-                      SCOPED_GLOBAL_SERIES_NAVIGATION_URL,
-                      scope,
-                      this.catalogUrlUtils.encodePathSegment(item.normalizedName()));
+            .map(
+                item -> {
+                  final String href =
+                      String.format(
+                          SCOPED_GLOBAL_SERIES_NAVIGATION_URL,
+                          scope,
+                          this.catalogUrlUtils.encodePathSegment(item.normalizedName()));
 
-              return new CatalogNavigationEntry(
-                  item.normalizedName(),
-                  item.displayName(),
-                  null,
-                  List.of(
-                      new CatalogNavigationLink(
-                          CHILDREN_RELATION,
-                          href,
-                          OPDS_JSON_MEDIA_TYPE,
-                          item.displayName(),
-                          TargetType.PUBLICATIONS)));
-            })
+                  return new CatalogNavigationEntry(
+                      item.normalizedName(),
+                      item.displayName(),
+                      null,
+                      List.of(
+                          new CatalogNavigationLink(
+                              CHILDREN_RELATION,
+                              href,
+                              OPDS_JSON_MEDIA_TYPE,
+                              item.displayName(),
+                              TargetType.PUBLICATIONS)));
+                })
             .toList();
 
     final String title =
@@ -295,26 +298,27 @@ public class CatalogNavigationService {
 
     final List<CatalogNavigationEntry> entries =
         series.stream()
-            .map(item -> {
-              final String href =
-                  String.format(
-                      SCOPED_SERIES_NAVIGATION_URL,
-                      scope,
-                      encodedPublisher,
-                      this.catalogUrlUtils.encodePathSegment(item.normalizedName()));
+            .map(
+                item -> {
+                  final String href =
+                      String.format(
+                          SCOPED_SERIES_NAVIGATION_URL,
+                          scope,
+                          encodedPublisher,
+                          this.catalogUrlUtils.encodePathSegment(item.normalizedName()));
 
-              return new CatalogNavigationEntry(
-                  item.normalizedName(),
-                  item.displayName(),
-                  null,
-                  List.of(
-                      new CatalogNavigationLink(
-                          CHILDREN_RELATION,
-                          href,
-                          OPDS_JSON_MEDIA_TYPE,
-                          item.displayName(),
-                          TargetType.PUBLICATIONS)));
-            })
+                  return new CatalogNavigationEntry(
+                      item.normalizedName(),
+                      item.displayName(),
+                      null,
+                      List.of(
+                          new CatalogNavigationLink(
+                              CHILDREN_RELATION,
+                              href,
+                              OPDS_JSON_MEDIA_TYPE,
+                              item.displayName(),
+                              TargetType.PUBLICATIONS)));
+                })
             .toList();
 
     return new CatalogNavigation(publisher.normalizedName(), publisher.displayName(), entries);

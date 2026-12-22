@@ -7,7 +7,9 @@ on:
   schedule:
     - cron: "0 0 * * *"
   issue_comment:
-    types: [created, edited, reopened]
+    types: [created, edited]
+  issues:
+    types: [reopened]
 
 jobs:
   build:

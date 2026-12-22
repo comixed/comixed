@@ -18,9 +18,6 @@
 
 package org.comixedproject.adaptors.content;
 
-import static org.apache.commons.lang3.StringUtils.trim;
-import static org.apache.commons.lang3.StringUtils.truncate;
-
 import java.io.ByteArrayInputStream;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -49,6 +46,15 @@ import tools.jackson.databind.DeserializationFeature;
 public class ComicInfoXmlFilenameContentAdaptor implements FilenameContentAdaptor {
   @Getter private ArchiveEntryType archiveEntryType = ArchiveEntryType.FILE;
 
+  private static String trimValue(final String value) {
+    return value == null ? null : value.trim();
+  }
+
+  private static String truncateVolume(final String value) {
+    final String trimmed = trimValue(value);
+    return trimmed == null ? null : trimmed.substring(0, Math.min(trimmed.length(), 4));
+  }
+
   private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
   private final JacksonXmlHttpMessageConverter xmlConverter;
 
@@ -72,24 +78,24 @@ public class ComicInfoXmlFilenameContentAdaptor implements FilenameContentAdapto
               .getMapper()
               .readValue(new ByteArrayInputStream(content), ComicInfo.class);
       log.trace("Setting comic metadata");
-      comic.setPublisher(trim(comicInfo.getPublisher()));
-      comic.setSeries(trim(comicInfo.getSeries()));
-      comic.setVolume(truncate(trim(comicInfo.getVolume()), 0, 4));
-      comic.setIssueNumber(trim(comicInfo.getIssueNumber()));
+      comic.setPublisher(trimValue(comicInfo.getPublisher()));
+      comic.setSeries(trimValue(comicInfo.getSeries()));
+      comic.setVolume(truncateVolume(comicInfo.getVolume()));
+      comic.setIssueNumber(trimValue(comicInfo.getIssueNumber()));
       if (comicInfo.getYear() != null && comicInfo.getMonth() != null) {
         GregorianCalendar gc =
             new GregorianCalendar(comicInfo.getYear(), comicInfo.getMonth() - 1, 1);
         comic.setCoverDate(gc.getTime());
       }
-      comic.setTitle(trim(comicInfo.getTitle()));
-      comic.setDescription(trim(comicInfo.getSummary()));
-      comic.setNotes(trim(comicInfo.getNotes()));
+      comic.setTitle(trimValue(comicInfo.getTitle()));
+      comic.setDescription(trimValue(comicInfo.getSummary()));
+      comic.setNotes(trimValue(comicInfo.getNotes()));
       if (comicInfo.getMetadata() != null
           && StringUtils.hasLength(comicInfo.getMetadata().getName())
           && StringUtils.hasLength(comicInfo.getMetadata().getReferenceId())) {
         log.debug("Loading comic metadata source details");
         comic.setMetadataSourceName(comicInfo.getMetadata().getName());
-        comic.setMetadataReferenceId(trim(comicInfo.getMetadata().getReferenceId()));
+        comic.setMetadataReferenceId(trimValue(comicInfo.getMetadata().getReferenceId()));
         if (StringUtils.hasLength(comicInfo.getMetadata().getLastScrapedDate())) {
           try {
             comic.setLastScrapedDate(
@@ -104,36 +110,51 @@ public class ComicInfoXmlFilenameContentAdaptor implements FilenameContentAdapto
       comic.getTags().clear();
       this.commandSeparatedList(comicInfo.getCharacters())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.CHARACTER, trim(name))));
+              name ->
+                  comic
+                      .getTags()
+                      .add(new ComicTag(comic, ComicTagType.CHARACTER, trimValue(name))));
       this.commandSeparatedList(comicInfo.getTeams())
-          .forEach(name -> comic.getTags().add(new ComicTag(comic, ComicTagType.TEAM, trim(name))));
+          .forEach(
+              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.TEAM, trimValue(name))));
       this.commandSeparatedList(comicInfo.getLocations())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.LOCATION, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.LOCATION, trimValue(name))));
       this.commandSeparatedList(comicInfo.getAlternateSeries())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.STORY, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.STORY, trimValue(name))));
       this.commandSeparatedList(comicInfo.getWriter())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.WRITER, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.WRITER, trimValue(name))));
       this.commandSeparatedList(comicInfo.getEditor())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.EDITOR, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.EDITOR, trimValue(name))));
       this.commandSeparatedList(comicInfo.getPenciller())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.PENCILLER, trim(name))));
+              name ->
+                  comic
+                      .getTags()
+                      .add(new ComicTag(comic, ComicTagType.PENCILLER, trimValue(name))));
       this.commandSeparatedList(comicInfo.getInker())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.INKER, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.INKER, trimValue(name))));
       this.commandSeparatedList(comicInfo.getColorist())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.COLORIST, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.COLORIST, trimValue(name))));
       this.commandSeparatedList(comicInfo.getLetterer())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.LETTERER, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.LETTERER, trimValue(name))));
       this.commandSeparatedList(comicInfo.getCoverArtist())
           .forEach(
-              name -> comic.getTags().add(new ComicTag(comic, ComicTagType.COVER, trim(name))));
+              name ->
+                  comic.getTags().add(new ComicTag(comic, ComicTagType.COVER, trimValue(name))));
       log.debug("Loading page metadata");
       for (int index = 0; index < comicInfo.getPages().size(); index++) {
         final PageInfo pageInfo = comicInfo.getPages().get(index);
@@ -141,9 +162,10 @@ public class ComicInfoXmlFilenameContentAdaptor implements FilenameContentAdapto
         if (Objects.nonNull(pageInfo) && StringUtils.hasLength(pageInfo.getFilename())) {
           final Optional<ComicPage> optionalPage =
               comic.getPages().stream()
-                  .filter(comicPage ->
-                      Objects.nonNull(comicPage)
-                          && comicPage.getFilename().equals(pageInfo.getFilename()))
+                  .filter(
+                      comicPage ->
+                          Objects.nonNull(comicPage)
+                              && comicPage.getFilename().equals(pageInfo.getFilename()))
                   .findFirst();
           if (optionalPage.isPresent()) {
             final ComicPage page = optionalPage.get();
@@ -172,7 +194,7 @@ public class ComicInfoXmlFilenameContentAdaptor implements FilenameContentAdapto
     var tokens = new StringTokenizer(text, ",");
 
     while (tokens.hasMoreTokens()) {
-      result.add(tokens.nextToken().trim());
+      result.add(trimValue(tokens.nextToken()));
     }
 
     return result;

@@ -47,9 +47,10 @@ public abstract class AbstractComicWriter implements ItemWriter<Comic> {
 
   @Override
   public void write(final Chunk<? extends Comic> comicList) {
-    comicList.forEach(comic -> {
-      log.trace("Firing event: {}", this.comicEvent);
-      this.comicStateAdaptor.fireEvent(comic, this.comicEvent);
-    });
+    comicList.forEach(
+        comic -> {
+          log.trace("Firing event: {}", this.comicEvent);
+          this.comicStateAdaptor.fireEvent(comic, this.comicEvent);
+        });
   }
 }

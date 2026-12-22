@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.commons.lang.RandomStringUtils;
 import org.comixedproject.adaptors.csv.CsvAdaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +38,7 @@ class CsvAdaptorTest {
   @BeforeEach
   void setUp() {
     for (int index = 0; index < 25; index++) {
-      records.add(RandomStringUtils.random(32, true, true));
+      records.add(java.util.UUID.randomUUID().toString().replace("-", ""));
     }
   }
 

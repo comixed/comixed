@@ -39,9 +39,10 @@ public class CreateImageCacheEntriesWriter implements ItemWriter<String> {
 
   @Override
   public void write(final Chunk<? extends String> hashList) {
-    hashList.forEach(hash -> {
-      log.debug("Updating all pages with hash: {}", hash);
-      this.comicPageService.markPagesAsHavingCacheEntry(hash);
-    });
+    hashList.forEach(
+        hash -> {
+          log.debug("Updating all pages with hash: {}", hash);
+          this.comicPageService.markPagesAsHavingCacheEntry(hash);
+        });
   }
 }

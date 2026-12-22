@@ -27,8 +27,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
-import org.apache.commons.lang.math.RandomUtils;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.comicbooks.PublishComicSelectionStateAction;
 import org.comixedproject.model.archives.ArchiveType;
@@ -61,11 +61,11 @@ class ComicSelectionServiceTest {
   private static final Integer TEST_YEAR = 2025;
   private static final Integer TEST_MONTH = 1;
   private static final ArchiveType TEST_ARCHIVE_TYPE =
-      ArchiveType.values()[RandomUtils.nextInt(ArchiveType.values().length)];
+      ArchiveType.values()[ThreadLocalRandom.current().nextInt(ArchiveType.values().length)];
   private static final ComicType TEST_COMIC_TYPE =
-      ComicType.values()[RandomUtils.nextInt(ComicType.values().length)];
+      ComicType.values()[ThreadLocalRandom.current().nextInt(ComicType.values().length)];
   private static final ComicState TEST_COMIC_STATE =
-      ComicState.values()[RandomUtils.nextInt(ComicState.values().length)];
+      ComicState.values()[ThreadLocalRandom.current().nextInt(ComicState.values().length)];
   private static final String TEST_SEARCH_TEXT = "The search text";
   private static final Integer TEST_PAGE_COUNT = 72;
   private static final String TEST_EMAIL = "user@comixedproject.org";

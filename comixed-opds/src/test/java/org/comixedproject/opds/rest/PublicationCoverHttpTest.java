@@ -20,6 +20,7 @@ package org.comixedproject.opds.rest;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,6 +38,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -53,13 +55,13 @@ import org.springframework.test.web.servlet.MvcResult;
 class PublicationCoverHttpTest {
   @SpringBootConfiguration
   @EnableAutoConfiguration
+  @EnableWebSecurity
   static class TestApplication {}
 
   private static final UUID PUBLICATION_ID =
       UUID.fromString("12345678-1234-5678-1234-567812345678");
 
   @Autowired private MockMvc mockMvc;
-
   @MockitoBean private ComicService comicService;
 
   @MockitoBean private ComiXedAuthenticationProvider authenticationProvider;
@@ -84,7 +86,9 @@ class PublicationCoverHttpTest {
 
     final MvcResult result =
         this.mockMvc
-            .perform(get("/opds/publications/{publicationId}/cover", PUBLICATION_ID))
+            .perform(
+                get("/opds/publications/{publicationId}/cover", PUBLICATION_ID)
+                    .with(user("reader").roles("READER")))
             .andExpect(status().isOk())
             .andExpect(header().string("Content-Type", MediaType.IMAGE_JPEG_VALUE))
             .andExpect(header().string("Content-Length", String.valueOf(content.length)))
@@ -112,7 +116,9 @@ class PublicationCoverHttpTest {
     when(this.comicService.getCoverPageContent(PUBLICATION_ID)).thenReturn(Optional.empty());
 
     this.mockMvc
-        .perform(get("/opds/publications/{publicationId}/cover", PUBLICATION_ID))
+        .perform(
+            get("/opds/publications/{publicationId}/cover", PUBLICATION_ID)
+                .with(user("reader").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.comicService).getCoverPageContent(PUBLICATION_ID);

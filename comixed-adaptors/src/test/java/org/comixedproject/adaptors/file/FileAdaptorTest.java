@@ -22,57 +22,61 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
-import org.apache.commons.lang.SystemUtils;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class FileAdaptorTest {
+  @TempDir Path tempDir;
 
-  private static final File TEST_DELETABLE_FILE = new File("target/test-classes/deletable-file");
-  private static final File TEST_FILE_1 = new File("target/maven-javadoc-stale-data.txt");
-  private static final File TEST_FILE_1_NAME_UPPER_CASE =
-      new File(TEST_FILE_1.getAbsolutePath().toUpperCase());
-  private static final File TEST_NOT_FILE_1 = new File("target/maven-javadoc-stale-data.txt");
+  private File testDeletableFile;
+  private File testFile1;
+  private File testFile1NameUpperCase;
+  private File testNotFile1;
 
   @InjectMocks private FileAdaptor adaptor;
 
   @BeforeEach
   void setUp() throws IOException {
-    FileWriter output = new FileWriter(TEST_DELETABLE_FILE);
-    output.write("Here is some content");
-    output.close();
+    testDeletableFile = tempDir.resolve("deletable-file").toFile();
+    testFile1 = tempDir.resolve("test-file-1.txt").toFile();
+    testFile1NameUpperCase = new File(testFile1.getAbsolutePath().toUpperCase());
+    testNotFile1 = new File(testFile1.getAbsolutePath());
+
+    Files.writeString(testDeletableFile.toPath(), "Here is some content");
   }
 
   @Test
   void testDeleteFile() {
-    adaptor.deleteFile(TEST_DELETABLE_FILE);
+    adaptor.deleteFile(testDeletableFile);
 
-    assertFalse(TEST_DELETABLE_FILE.exists());
+    assertFalse(testDeletableFile.exists());
   }
 
   @Test
   void testSameFile() {
-    assertTrue(adaptor.sameFile(TEST_FILE_1, TEST_FILE_1));
+    assertTrue(adaptor.sameFile(testFile1, testFile1));
   }
 
   @Test
   void testSameFileNotSameFile() {
-    assertTrue(adaptor.sameFile(TEST_FILE_1, TEST_NOT_FILE_1));
+    assertTrue(adaptor.sameFile(testFile1, testNotFile1));
   }
 
   @Test
   void testSameFileForWindows() {
     // since windows is case insensitive, this test ensures that both Windows and *nix are doing
     // what we expect
-    final boolean result = adaptor.sameFile(TEST_FILE_1, TEST_FILE_1_NAME_UPPER_CASE);
+    final boolean result = adaptor.sameFile(testFile1, testFile1NameUpperCase);
 
-    if (SystemUtils.IS_OS_WINDOWS) {
+    if (File.separatorChar == '\\') {
       assertTrue(result);
     } else {
       assertFalse(result);

@@ -21,7 +21,6 @@ package org.comixedproject.rest.comicbooks;
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
 import java.util.HashSet;
@@ -67,7 +66,6 @@ public class ComicController {
    * @throws ComicException if the id is invalid
    */
   @GetMapping(value = "/api/comics/{comicId}", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.get-one")
   @JsonView(ComicView.class)
   public ComicDataSet getComic(@PathVariable("comicId") long comicId) throws ComicException {
     log.info("Getting comic: id={}", comicId);
@@ -82,7 +80,6 @@ public class ComicController {
    * @throws ComicException if an error occurs
    */
   @GetMapping(value = "/api/comics/{comicId}/download")
-  @Timed(value = "comixed.comic-book.download")
   public DownloadDocument downloadComic(@PathVariable("comicId") long comicId)
       throws ComicException {
     log.info("Download comic book: id={}", comicId);
@@ -97,7 +94,6 @@ public class ComicController {
    * @throws ComicPageException if an error occurs
    */
   @GetMapping(value = "/api/comics/{comicId}/cover/content")
-  @Timed(value = "comixed.comic-book.pages.get-cover")
   public ResponseEntity<byte[]> getCoverImage(@PathVariable("comicId") final long comicId)
       throws ComicPageException {
     log.info("Getting comic cover content: id={}", comicId);
@@ -114,7 +110,6 @@ public class ComicController {
   @PostMapping(
       value = "/api/comics/{comicId}/pages/order",
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.pages.update-order")
   @PreAuthorize("hasRole('ADMIN')")
   public void savePageOrder(
       @PathVariable("comicId") final long comicId, @RequestBody final SavePageOrderRequest request)
@@ -135,7 +130,6 @@ public class ComicController {
       value = "/api/comics/{comicId}",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.metadata.update")
   @JsonView(ComicView.class)
   public ComicDataSet updateComic(
       @PathVariable("comicId") long comicId, @RequestBody UpdateComicRequest request)
@@ -163,7 +157,6 @@ public class ComicController {
    * @throws ComicException if the id is invalid
    */
   @DeleteMapping(value = "/api/comics/{comicId}", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.mark-one.deleted")
   @JsonView({ComicView.class})
   public void deleteComic(@PathVariable("comicId") long comicId) throws ComicException {
     log.info("Deleting comic book: id={}", comicId);
@@ -177,7 +170,6 @@ public class ComicController {
    * @throws ComicException if the id is invalid
    */
   @PutMapping(value = "/api/comics/{comicId}/undelete", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.mark-one.undeleted")
   @JsonView({ComicView.class})
   public void undeleteComic(@PathVariable("comicId") long comicId) throws ComicException {
     log.info("Undeleting comic book: id={}", comicId);
@@ -192,7 +184,6 @@ public class ComicController {
    * @throws ComicException if an error occurs
    */
   @DeleteMapping(value = "/api/comics/mark/deleted/selected")
-  @Timed(value = "comixed.comics.mark-many.delete-selected")
   public void deleteSelectedComics(final HttpSession session, final Principal principal)
       throws ComicException {
     try {
@@ -218,7 +209,6 @@ public class ComicController {
   @PutMapping(
       value = "/api/comics/mark/deleted/selected",
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comics.mark-many.undelete-selected")
   public void undeleteSelectedComics(final HttpSession session, final Principal principal)
       throws ComicException {
     try {

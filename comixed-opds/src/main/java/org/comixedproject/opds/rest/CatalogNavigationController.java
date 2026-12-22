@@ -742,17 +742,19 @@ public class CatalogNavigationController {
   private SeriesSummary findGlobalSeries(String normalizedName) {
     return this.publicationCatalogService
         .findSeriesByName(normalizedName)
-        .orElseThrow(() ->
-            new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
+        .orElseThrow(
+            () ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
   }
 
   private SeriesSummary findUnreadGlobalSeries(String email, String normalizedName) {
     return this.publicationCatalogService
         .findUnreadSeriesByName(email, normalizedName)
-        .orElseThrow(() ->
-            new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
+        .orElseThrow(
+            () ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
   }
 
   private List<Publication> findGlobalPublications(SeriesSummary series) {
@@ -778,9 +780,10 @@ public class CatalogNavigationController {
     final Publication publication = findPublication(publicationId);
     final PublicationAcquisition acquisition =
         findAvailableAcquisition(publicationId)
-            .orElseThrow(() ->
-                new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Publication archive not found: " + publicationId));
+            .orElseThrow(
+                () ->
+                    new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Publication archive not found: " + publicationId));
 
     return this.opds1PublicationFeedMapper.map(publication, Instant.now(), acquisition);
   }
@@ -792,9 +795,10 @@ public class CatalogNavigationController {
     final Publication publication = findPublication(publicationId);
     final PublicationAcquisition acquisition =
         findAvailableAcquisition(publicationId)
-            .orElseThrow(() ->
-                new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Publication archive not found: " + publicationId));
+            .orElseThrow(
+                () ->
+                    new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Publication archive not found: " + publicationId));
 
     return this.opds2PublicationFeedMapper.map(publication, acquisition);
   }
@@ -835,17 +839,19 @@ public class CatalogNavigationController {
   private PublisherSummary findPublisher(String normalizedName) {
     return this.publicationCatalogService
         .findPublisherByName(normalizedName)
-        .orElseThrow(() ->
-            new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Publisher not found: " + normalizedName));
+        .orElseThrow(
+            () ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Publisher not found: " + normalizedName));
   }
 
   private SeriesSummary findSeries(PublisherSummary publisher, String normalizedName) {
     return this.publicationCatalogService
         .findSeriesByName(publisher, normalizedName)
-        .orElseThrow(() ->
-            new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
+        .orElseThrow(
+            () ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
   }
 
   private List<Publication> findPublications(PublisherSummary publisher, SeriesSummary series) {
@@ -855,9 +861,10 @@ public class CatalogNavigationController {
   private Publication findPublication(UUID publicationId) {
     return this.publicationCatalogService
         .findById(publicationId)
-        .orElseThrow(() ->
-            new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Publication not found: " + publicationId));
+        .orElseThrow(
+            () ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Publication not found: " + publicationId));
   }
 
   private List<Publication> findSearchResults(

@@ -19,18 +19,16 @@
 package org.comixedproject.service.comicpages;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
@@ -40,6 +38,7 @@ import org.comixedproject.model.comicpages.ComicPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -61,6 +60,7 @@ class PageCacheServiceTest {
   private static final String TEST_CONTENT_SUBTYPE = "binary";
 
   @InjectMocks private PageCacheService service;
+  @TempDir Path tempDir;
   @Mock private ComicPageService comicPageService;
   @Mock private ComicAdaptor comicAdaptor;
   @Mock private FileTypeAdaptor fileTypeAdaptor;
@@ -77,7 +77,8 @@ class PageCacheServiceTest {
 
   @BeforeEach
   void setUp() throws ComicPageException, AdaptorException, IOException {
-    service.cacheDirectory = new File("target/test-classes/image-cache").getAbsolutePath();
+    service.cacheDirectory = tempDir.resolve("image-cache").toString();
+
     when(page.getHash()).thenReturn(TEST_PAGE_HASH);
     when(page.getComic()).thenReturn(comic);
     when(page.getPageNumber()).thenReturn(TEST_PAGE_NUMBER);
@@ -86,13 +87,9 @@ class PageCacheServiceTest {
     when(fileTypeAdaptor.getSubtype(inputStreamArgumentCaptor.capture()))
         .thenReturn(TEST_CONTENT_SUBTYPE);
 
-    // clean up any remnant
-    final File file = service.getFileForHash(TEST_MISSING_PAGE_HASH);
-    if (file.exists()) {
-      file.delete();
-    }
-
     pageContent = FileUtils.readFileToByteArray(new File(TEST_PAGE_FILENAME));
+    service.saveByHash(TEST_PAGE_HASH, pageContent);
+
     when(comicPageService.getOneForHash(anyString())).thenReturn(page);
     when(comicAdaptor.loadPageContent(any(Comic.class), anyInt())).thenReturn(pageContent);
     when(savedPage.getHash()).thenReturn(TEST_PAGE_HASH);
@@ -111,7 +108,8 @@ class PageCacheServiceTest {
 
   @Test
   void findByHash_notCached() {
-    final byte[] result = service.findByHash(StringUtils.reverse(TEST_MISSING_PAGE_HASH));
+    final byte[] result =
+        service.findByHash(new StringBuilder(TEST_MISSING_PAGE_HASH).reverse().toString());
 
     assertNull(result);
   }
@@ -165,7 +163,7 @@ class PageCacheServiceTest {
 
   @Test
   void prepareCoverPagesWithoutCacheEntries() {
-    final String missingHash = StringUtils.reverse(TEST_PAGE_HASH);
+    final String missingHash = new StringBuilder(TEST_PAGE_HASH).reverse().toString();
     final File file = service.getFileForHash(missingHash);
     if (file.exists()) {
       file.delete();
@@ -215,7 +213,7 @@ class PageCacheServiceTest {
   }
 
   @Test
-  void GetPageContentForPageHashNotFound() {
+  void getPageContentForPageHashNotFound() {
     when(comicPageService.getOneForHash(anyString())).thenReturn(null);
 
     assertThrows(
@@ -273,7 +271,7 @@ class PageCacheServiceTest {
   }
 
   @Test
-  void GetPageContent_pageAdaptoReturnsNull_missingPageIsInvalid() throws AdaptorException {
+  void getPageContent_pageAdaptoReturnsNull_missingPageIsInvalid() throws AdaptorException {
     when(comicAdaptor.loadPageContent(anyString(), anyString())).thenReturn(null);
 
     assertThrows(

@@ -23,10 +23,10 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.regex.Pattern;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
 import org.comixedproject.model.metadata.FilenameMetadata;
 import org.comixedproject.model.metadata.FilenameScrapingRule;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 /**
  * <code>FilenameScraperAdaptor</code> scrapes comic meta-information from the filename for a comic.
@@ -65,7 +65,7 @@ public class FilenameScraperAdaptor {
       Date coverDate = null;
 
       if (filenameScrapingRule.getCoverDatePosition() != null
-          && !StringUtils.isEmpty(filenameScrapingRule.getDateFormat())) {
+          && StringUtils.hasLength(filenameScrapingRule.getDateFormat())) {
         try {
           final SimpleDateFormat dateFormat =
               new SimpleDateFormat(filenameScrapingRule.getDateFormat());

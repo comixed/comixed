@@ -20,11 +20,11 @@ package org.comixedproject.service.comicpages;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.time.DateFormatUtils;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
 import org.comixedproject.adaptors.csv.CsvAdaptor;
@@ -235,7 +235,7 @@ public class BlockedHashService {
             });
     return new DownloadDocument(
         String.format(
-            "ComiXed Blocked Pages For %s.csv", DateFormatUtils.format(new Date(), "yyyy-MM-dd")),
+            "ComiXed Blocked Pages For %s.csv", LocalDate.now(ZoneId.systemDefault()).toString()),
         "text/csv",
         content);
   }
@@ -279,20 +279,21 @@ public class BlockedHashService {
   public List<String> deleteBlockedPages(final List<String> hashes) {
     log.debug("Deleting {} blocked page entr{}", hashes.size(), hashes.size() == 1 ? "y" : "ies");
     List<String> result = new ArrayList<>();
-    hashes.forEach(hash -> {
-      log.trace("Loading blocked page for hash: {}", hash);
-      final BlockedHash entry = this.blockedHashRepository.findByHash(hash);
-      if (entry != null) {
-        log.trace("Deleting entry: id={}", entry.getBlockedHashId());
-        this.blockedHashRepository.delete(entry);
-        result.add(entry.getHash());
-        try {
-          this.publishBlockedPageRemovalAction.publish(entry);
-        } catch (PublishingException error) {
-          log.error("Failed to publish blocked hash removed", error);
-        }
-      }
-    });
+    hashes.forEach(
+        hash -> {
+          log.trace("Loading blocked page for hash: {}", hash);
+          final BlockedHash entry = this.blockedHashRepository.findByHash(hash);
+          if (entry != null) {
+            log.trace("Deleting entry: id={}", entry.getBlockedHashId());
+            this.blockedHashRepository.delete(entry);
+            result.add(entry.getHash());
+            try {
+              this.publishBlockedPageRemovalAction.publish(entry);
+            } catch (PublishingException error) {
+              log.error("Failed to publish blocked hash removed", error);
+            }
+          }
+        });
     log.trace("Returning list of deleted blocked pages");
     return result;
   }

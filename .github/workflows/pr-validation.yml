@@ -58,7 +58,7 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: maven
+          cache: gradle
 
       - name: Cache pnpm store
         uses: actions/cache@v6
@@ -81,7 +81,7 @@ jobs:
           sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
           echo "CHROME_BIN=$(which chromium-browser || which chromium)" >> "$GITHUB_ENV"
 
-      - name: Run Maven verify
+      - name: Run Gradle build
         env:
           CI: true
-        run: ./mvnw verify
+        run: ./gradlew build

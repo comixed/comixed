@@ -30,7 +30,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.EventListener;
 
@@ -62,8 +61,6 @@ public class ComiXedApp implements CommandLineRunner, ApplicationContextAware {
 
   @PreDestroy
   public void onDestroy() {
-    log.info("Closing application context");
-    ((ConfigurableApplicationContext) this.applicationContext).close();
     log.info("Shutting down");
   }
 

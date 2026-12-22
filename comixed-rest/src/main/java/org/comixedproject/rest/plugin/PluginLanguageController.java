@@ -19,7 +19,6 @@
 package org.comixedproject.rest.plugin;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.net.plugin.PluginLanguage;
@@ -49,7 +48,6 @@ public class PluginLanguageController {
    */
   @GetMapping(value = "/api/plugins/languages", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.plugin-language.get-all")
   @JsonView(View.PluginLanguageListView.class)
   public List<PluginLanguage> loadPluginLanguageList() {
     log.info("Loading the list of plugin languages");

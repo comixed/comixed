@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm",
+    "packageManager": "pnpm",
     "schematicCollections": ["angular-eslint", "@ngrx/schematics"],
     "analytics": false
   },
@@ -31,7 +31,7 @@
             ],
             "browser": "src/main.ts",
             "outputPath": {
-              "base": "target/classes/static",
+              "base": "build/angular/static",
               "browser": ""
             },
             "tsConfig": "tsconfig.app.json",

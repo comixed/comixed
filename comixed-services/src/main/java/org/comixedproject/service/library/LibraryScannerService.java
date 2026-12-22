@@ -221,23 +221,25 @@ public class LibraryScannerService implements InitializingBean, ConfigurationCha
         log.info("Updating currently missing comics");
         this.comicService
             .getAllComicsByMissingFlag(true)
-            .forEach(filename -> {
-              final File file = new File(filename);
-              if (file.exists()) {
-                log.trace("Missing comic file was found: {}", filename);
-                this.comicService.markComicAsFound(filename);
-              }
-            });
+            .forEach(
+                filename -> {
+                  final File file = new File(filename);
+                  if (file.exists()) {
+                    log.trace("Missing comic file was found: {}", filename);
+                    this.comicService.markComicAsFound(filename);
+                  }
+                });
         log.info("Scanning remaining comics");
         this.comicService
             .getAllComicsByMissingFlag(false)
-            .forEach(filename -> {
-              final File file = new File(filename);
-              if (!file.exists()) {
-                log.trace("Comic file is missing: {}", filename);
-                this.comicService.markComicAsMissing(filename);
-              }
-            });
+            .forEach(
+                filename -> {
+                  final File file = new File(filename);
+                  if (!file.exists()) {
+                    log.trace("Comic file is missing: {}", filename);
+                    this.comicService.markComicAsMissing(filename);
+                  }
+                });
         this.active = false;
       } else {
         log.debug("Already scanning for missing files: ignoring request");

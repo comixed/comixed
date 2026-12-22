@@ -23,11 +23,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
 import org.comixedproject.model.admin.ConfigurationOption;
 import org.comixedproject.repositories.admin.ConfigurationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 /**
  * <code>ConfigurationService</code> provides business rules for instances of {@link
@@ -124,7 +124,7 @@ public class ConfigurationService {
 
   public String getOptionValue(final String name, final String defaultValue) {
     final String result = this.getOptionValue(name);
-    return StringUtils.isNotEmpty(result) ? result : defaultValue;
+    return StringUtils.hasLength(result) ? result : defaultValue;
   }
 
   /**

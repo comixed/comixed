@@ -20,7 +20,6 @@ package org.comixedproject.rest.comicpages;
 
 import static org.comixedproject.rest.comicbooks.ComicController.MISSING_COMIC_COVER_FILENAME;
 
-import io.micrometer.core.annotation.Timed;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicpages.ComicPage;
@@ -53,7 +52,6 @@ public class PageController {
    * @throws ComicPageException if an error occurs
    */
   @GetMapping(value = "/api/pages/{pageId}/content")
-  @Timed(value = "comixed.page.get-content")
   public ResponseEntity<byte[]> getPageContent(@PathVariable("pageId") long pageId)
       throws ComicPageException {
     log.info("Getting image content for page: pageId={}", pageId);
@@ -68,7 +66,6 @@ public class PageController {
    * @throws ComicPageException if an error occurs
    */
   @GetMapping(value = "/api/pages/hashes/{hash}/content")
-  @Timed(value = "comixed.page.get-content-for-hash")
   public ResponseEntity<byte[]> getPageForHash(@PathVariable("hash") final String hash)
       throws ComicPageException {
     log.info("Getting image content for page hash: {}", hash);
@@ -82,7 +79,6 @@ public class PageController {
    */
   @PostMapping(value = "/api/pages/deleted", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.page.deleted")
   public void markPagesForDeletion(@RequestBody final UpdatePageDeletionRequest request) {
     final List<Long> ids = request.getIds();
     log.info("Marking {} page(s) as deleted", ids.size());
@@ -96,7 +92,6 @@ public class PageController {
    */
   @PostMapping(value = "/api/pages/undeleted", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.page.undeleted")
   public void unmarkPagesForDeletion(@RequestBody final UpdatePageDeletionRequest request) {
     final List<Long> ids = request.getIds();
     log.info("Unmarking {} page(s) as deleted", ids.size());

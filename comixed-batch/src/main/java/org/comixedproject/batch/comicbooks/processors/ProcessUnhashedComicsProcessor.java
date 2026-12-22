@@ -53,19 +53,21 @@ public class ProcessUnhashedComicsProcessor implements ItemProcessor<Comic, Comi
     comic.getPages().stream()
         .filter(page -> Objects.nonNull(page))
         .filter(page -> !StringUtils.hasLength(page.getHash()))
-        .forEach(page -> {
-          try {
-            final byte[] content = this.comicAdaptor.loadPageContent(comic, page.getPageNumber());
-            log.trace("Setting page hash");
-            page.setHash(this.genericUtilitiesAdaptor.createHash(content));
-            log.trace("Setting page dimensions");
-            final BufferedImage image = ImageIO.read(new ByteArrayInputStream(content));
-            page.setWidth(image.getWidth());
-            page.setHeight(image.getHeight());
-          } catch (Exception error) {
-            log.error("Failed to set page details", error);
-          }
-        });
+        .forEach(
+            page -> {
+              try {
+                final byte[] content =
+                    this.comicAdaptor.loadPageContent(comic, page.getPageNumber());
+                log.trace("Setting page hash");
+                page.setHash(this.genericUtilitiesAdaptor.createHash(content));
+                log.trace("Setting page dimensions");
+                final BufferedImage image = ImageIO.read(new ByteArrayInputStream(content));
+                page.setWidth(image.getWidth());
+                page.setHeight(image.getHeight());
+              } catch (Exception error) {
+                log.error("Failed to set page details", error);
+              }
+            });
 
     return comic;
   }

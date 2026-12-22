@@ -19,7 +19,6 @@
 package org.comixedproject.rest.comicfiles;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -67,7 +66,6 @@ public class ComicFileController {
    * @return the comic files
    */
   @GetMapping(value = "/api/files/session", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-file.load-comic-files-session")
   @JsonView(View.ComicFileListView.class)
   public LoadComicFilesResponse loadComicFilesFromSession(final HttpSession session)
       throws JacksonException {
@@ -101,7 +99,6 @@ public class ComicFileController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.comic-file.load-comic-files")
   @JsonView(View.ComicFileListView.class)
   public LoadComicFilesResponse loadComicFiles(
       final HttpSession session, @RequestBody final GetAllComicsUnderRequest request)
@@ -128,7 +125,6 @@ public class ComicFileController {
    * @return the image content, or null
    */
   @GetMapping(value = "/api/files/import/cover")
-  @Timed(value = "comixed.comic-file.get-cover")
   public byte[] getImportFileCover(@RequestParam("filename") String filename) {
     // for some reason, during development, this value ALWAYS had a trailing
     // space...
@@ -168,7 +164,6 @@ public class ComicFileController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.comic-file.selection-toggle")
   @JsonView(View.ComicFileListView.class)
   public LoadComicFilesResponse toggleComicFileSelections(
       final HttpSession session, @RequestBody final ToggleComicFileSelectionsRequest request) {
@@ -205,18 +200,18 @@ public class ComicFileController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.comic-file.batch.import-files")
   public void importComicFiles(
       final HttpSession session, @RequestBody ImportComicFilesRequest request) {
     final List<String> filenames = new ArrayList<>();
     this.doLoadComicFileSelections(session)
-        .forEach(comicFileGroup -> {
-          filenames.addAll(
-              comicFileGroup.getFiles().stream()
-                  .filter(ComicFile::isSelected)
-                  .map(ComicFile::getFilename)
-                  .toList());
-        });
+        .forEach(
+            comicFileGroup -> {
+              filenames.addAll(
+                  comicFileGroup.getFiles().stream()
+                      .filter(ComicFile::isSelected)
+                      .map(ComicFile::getFilename)
+                      .toList());
+            });
 
     log.info("Importing {} comic file(s)", filenames.size());
     this.comicFileService.importComicFiles(filenames);
@@ -236,7 +231,6 @@ public class ComicFileController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.comic-file.scrape-filename")
   public FilenameMetadataResponse scrapeFilename(
       @RequestBody final FilenameMetadataRequest request) {
     final String filename = FilenameUtils.getBaseName(request.getFilename());

@@ -22,7 +22,6 @@ import static org.comixedproject.batch.comicbooks.EditComicMetadataConfiguration
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
 import java.util.*;
@@ -79,7 +78,6 @@ public class LibraryController {
    * @return the library state
    */
   @GetMapping(value = "/api/library/state", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.library.get-state")
   @JsonView(View.RemoteLibraryState.class)
   public RemoteLibraryState getLibraryState() {
     log.info("Loading the current library state");
@@ -96,7 +94,6 @@ public class LibraryController {
   @PutMapping(
       value = "/api/library/conversion/{comicId}",
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.library.convert-single-comic-book")
   @PreAuthorize("hasRole('ADMIN')")
   public void convertSingleComics(
       @RequestBody final ConvertComicsRequest request, @PathVariable("comicId") final long comicId)
@@ -125,7 +122,6 @@ public class LibraryController {
   @PutMapping(
       value = "/api/library/conversion/selected",
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.library.convert-selected-comic-books")
   @PreAuthorize("hasRole('ADMIN')")
   public void convertSelectedComics(
       final HttpSession session,
@@ -169,7 +165,6 @@ public class LibraryController {
       value = "/api/library/organize",
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.library.organize")
   public void organizeLibrary(final HttpSession session, final Principal principal)
       throws Exception {
     final String email = principal.getName();
@@ -189,7 +184,6 @@ public class LibraryController {
       value = "/api/library/organize/all",
       consumes = MediaType.APPLICATION_JSON_VALUE,
       produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.library.organize")
   public void organizeEntireLibrary() {
     log.info("Preparing to organize entire library");
     this.libraryService.prepareAllForOrganization();
@@ -201,7 +195,6 @@ public class LibraryController {
    * @return the response
    */
   @DeleteMapping(value = "/api/library/cache/images")
-  @Timed(value = "comixed.library.image-cache.clear")
   public ClearImageCacheResponse clearImageCache() {
     log.info("Clearing the image cache");
 
@@ -223,7 +216,6 @@ public class LibraryController {
    */
   @PutMapping(value = "/api/library/rescan/{comicId}", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.library.batch.rescan-single")
   public void rescanSingleComic(@PathVariable("comicId") final long comicId) throws Exception {
     log.info("Rescanning single comic book: id={}", comicId);
     final Set<Long> idList = new HashSet<>();
@@ -240,7 +232,6 @@ public class LibraryController {
    */
   @PutMapping(value = "/api/library/rescan/selected", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.library.batch.rescan-selected")
   public void rescanSelectedComics(final HttpSession session, final Principal principal)
       throws Exception {
     final String email = principal.getName();
@@ -261,7 +252,6 @@ public class LibraryController {
    */
   @PutMapping(value = "/api/library/metadata/update/{comicId}")
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.library.batch.metadata-update-selected-comic-books")
   public void updateSingleComicMetadata(@PathVariable("comicId") final long comicId)
       throws Exception {
     log.info("Updating the metadata a single comic book: id={}", comicId);
@@ -279,7 +269,6 @@ public class LibraryController {
    */
   @PutMapping(value = "/api/library/metadata/update/selected")
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.library.batch.metadata-update-selected-comic-books")
   public void updateSelectedComicsMetadata(final HttpSession session, final Principal principal)
       throws Exception {
     final String email = principal.getName();
@@ -300,7 +289,6 @@ public class LibraryController {
    */
   @PostMapping(value = "/api/library/purge", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.library.batch.purge")
   public void purgeLibrary(@RequestBody final PurgeLibraryRequest request) throws Exception {
     log.info("Purging comics marked for deletion");
     this.libraryService.prepareForPurging();
@@ -314,7 +302,6 @@ public class LibraryController {
    */
   @PostMapping(value = "/api/library/comics/edit", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.library.edit-comics")
   public void editMultipleComics(@RequestBody final EditMultipleComicsRequest request)
       throws Exception {
     final Set<Long> ids = request.getIds();

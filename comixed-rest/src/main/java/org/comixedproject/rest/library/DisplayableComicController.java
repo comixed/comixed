@@ -21,7 +21,6 @@ package org.comixedproject.rest.library;
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
 import java.util.*;
@@ -98,7 +97,6 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       value = "/api/comics/filtered",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.load-filtered")
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsByFilter(
@@ -183,7 +181,6 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       value = "/api/comics/selected",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.load")
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsBySelectedState(
@@ -217,7 +214,6 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       value = "/api/comics/collections/{tagType}/{tagValue}",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.load-for-collection")
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsByTagTypeAndValue(
@@ -262,7 +258,6 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       value = "/api/comics/unread",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.load-unread")
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadUnreadComics(
@@ -295,7 +290,6 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       value = "/api/comics/read",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.load-unread")
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadReadComics(
@@ -329,7 +323,6 @@ public class DisplayableComicController implements InitializingBean, ComicStateL
       value = "/api/comics/lists/{readingListId}",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.comic-book.load-for-reading-list")
   @PreAuthorize("hasRole('READER')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadComicsForList(

@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Optional;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
 import org.comixedproject.adaptors.comicbooks.ComicFileAdaptor;
@@ -42,6 +41,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 /**
  * <code>ComicFileService</code> provides business rules when working with comic file-related
@@ -209,17 +209,18 @@ public class ComicFileService {
       final String path,
       final boolean selected,
       final boolean single) {
-    if (StringUtils.isBlank(path)) {
+    if (!StringUtils.hasText(path)) {
       log.debug("Toggling all comic files: selected={}", selected);
       groups.forEach(group -> group.getFiles().forEach(file -> file.setSelected(selected)));
     } else {
       if (single) {
         log.debug("Toggling file: {} selected={}", path, selected);
-        groups.forEach(group ->
-            group.getFiles().stream()
-                .filter(file -> file.getFilename().equals(path))
-                .findFirst()
-                .ifPresent(file -> file.setSelected(selected)));
+        groups.forEach(
+            group ->
+                group.getFiles().stream()
+                    .filter(file -> file.getFilename().equals(path))
+                    .findFirst()
+                    .ifPresent(file -> file.setSelected(selected)));
       } else {
         final Optional<ComicFileGroup> group =
             groups.stream().filter(entry -> entry.getDirectory().equals(path)).findFirst();

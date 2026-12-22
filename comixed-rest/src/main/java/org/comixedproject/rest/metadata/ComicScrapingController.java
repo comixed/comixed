@@ -21,7 +21,6 @@ package org.comixedproject.rest.metadata;
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
 import java.util.HashSet;
@@ -95,7 +94,6 @@ public class ComicScrapingController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.load-issue")
   public IssueMetadata loadScrapingIssue(
       @PathVariable("sourceId") final Long sourceId,
       @PathVariable("volumeId") final String volume,
@@ -120,7 +118,6 @@ public class ComicScrapingController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.load-volumes")
   public List<VolumeMetadata> loadScrapingVolumes(
       @PathVariable("sourceId") final Long sourceId,
       @RequestBody final LoadScrapingVolumeRequest request)
@@ -158,7 +155,6 @@ public class ComicScrapingController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.scrape-comic")
   public void scrapeComic(
       @PathVariable("sourceId") final Long sourceId,
       @PathVariable("comicId") final Long comicId,
@@ -180,7 +176,6 @@ public class ComicScrapingController {
    */
   @PostMapping(value = "/api/metadata/batch/start", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.batch-update")
   public void startBatchMetadataUpdate(
       final HttpSession session,
       final Principal principal,
@@ -214,7 +209,6 @@ public class ComicScrapingController {
   /** Initiates clearing the metadata cache. */
   @DeleteMapping(value = "/api/metadata/cache")
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.clear-cache")
   public void clearCache() {
     log.info("Clearing the metadata cache");
     this.metadataCacheService.clearCache();
@@ -232,7 +226,6 @@ public class ComicScrapingController {
       value = "/api/metadata/sources/{sourceId}/series",
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.fetch-issues")
   public ScrapeSeriesResponse scrapeSeries(
       @PathVariable("sourceId") final Long sourceId, @RequestBody final ScrapeSeriesRequest request)
       throws MetadataException {
@@ -264,7 +257,6 @@ public class ComicScrapingController {
       value = "/api/metadata/scraping/selected",
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.multi-book-start")
   @JsonView(View.ComicListView.class)
   public StartMultiBookScrapingResponse startMultiBookScraping(
       final HttpSession session,
@@ -313,7 +305,6 @@ public class ComicScrapingController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.multi-book-load")
   @JsonView(View.ComicListView.class)
   public LoadMultiBookScrapingResponse loadMultiBookScrapingPage(
       final HttpSession session, @RequestBody final LoadMultiBookScrapingRequest request)
@@ -351,7 +342,6 @@ public class ComicScrapingController {
       value = "/api/metadata/sources/{metadataSourceId}/comics/multi/{comicId}",
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.multi-book-scrape")
   @JsonView(View.ComicListView.class)
   public StartMultiBookScrapingResponse scrapeMultiBookComic(
       final HttpSession session,
@@ -396,7 +386,6 @@ public class ComicScrapingController {
       value = "/api/metadata/scraping/{comicId}",
       produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.multi-book-remove")
   @JsonView(View.ComicListView.class)
   public StartMultiBookScrapingResponse removeMultiBookComic(
       final HttpSession session,
@@ -424,7 +413,6 @@ public class ComicScrapingController {
       value = "/api/metadata/scraping/selected/batch",
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.batch-scrape-selected")
   public void batchScrapeSelected(final HttpSession session, final Principal principal)
       throws ComicSelectionException {
     final String email = principal.getName();
@@ -449,7 +437,6 @@ public class ComicScrapingController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.get-stories")
   public List<StoryMetadata> loadStoryCandidates(
       @RequestBody LoadScrapingStoriesRequest request,
       @PathVariable("sourceId") final Long sourceId)
@@ -480,7 +467,6 @@ public class ComicScrapingController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata.get-stories")
   public void scrapeStory(
       @RequestBody ScrapeStoryRequest request,
       @PathVariable("sourceId") final Long sourceId,

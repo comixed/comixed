@@ -46,11 +46,13 @@ public class OPDS2NavigationFeedMapper {
 
     final List<OPDS2Link> navigationLinks =
         navigation.entries().stream()
-            .flatMap(entry ->
-                entry.links().stream()
-                    .map(link ->
-                        new OPDS2Link(
-                            link.href(), link.relation(), link.mediaType(), entry.title())))
+            .flatMap(
+                entry ->
+                    entry.links().stream()
+                        .map(
+                            link ->
+                                new OPDS2Link(
+                                    link.href(), link.relation(), link.mediaType(), entry.title())))
             .toList();
 
     final List<OPDS2Link> links = new ArrayList<>();

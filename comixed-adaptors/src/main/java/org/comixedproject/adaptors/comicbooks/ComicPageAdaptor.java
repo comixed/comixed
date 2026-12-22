@@ -19,7 +19,6 @@
 package org.comixedproject.adaptors.comicbooks;
 
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Component;
 
 /**
@@ -47,13 +46,20 @@ public class ComicPageAdaptor {
     final String rule = this.scrub(renamingRule, FORBIDDEN_RULE_CHARACTERS);
 
     log.debug("Generating relative filename based on renaming rule: {}", rule);
-    final String index = StringUtils.leftPad(String.valueOf(pageIndex + 1), length, '0');
+    final String index = padWithZeroes(String.valueOf(pageIndex + 1), length);
 
     String result = rule.replace("$INDEX", index);
 
     log.debug("Relative page name: {}", result);
 
     return String.format("%s.%s", result, extension);
+  }
+
+  private static String padWithZeroes(final String value, final int length) {
+    if (value == null || value.length() >= length) {
+      return value;
+    }
+    return "0".repeat(length - value.length()) + value;
   }
 
   private String scrub(final String text, final String forbidden) {

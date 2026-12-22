@@ -18,7 +18,6 @@
 
 package org.comixedproject.rest.comicbooks;
 
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
 import java.util.Set;
@@ -62,7 +61,6 @@ public class ComicSelectionController {
    */
   @GetMapping(value = "/api/comics/selections", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.load")
   public Set<Long> getAllSelections(final HttpSession session) throws ComicSelectionException {
     log.info("Loading comic book selections");
     return this.comicSelectionService.decodeSelections(session.getAttribute(LIBRARY_SELECTIONS));
@@ -81,7 +79,6 @@ public class ComicSelectionController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-single")
   public void addSingleSelection(
       final HttpSession session,
       final Principal principal,
@@ -107,7 +104,6 @@ public class ComicSelectionController {
    */
   @DeleteMapping(value = "/api/comics/selections/{comicId}")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.delete-single")
   public void deleteSingleSelection(
       final HttpSession session,
       final Principal principal,
@@ -135,7 +131,6 @@ public class ComicSelectionController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-by-filter")
   public void selectComicsByFilter(
       final HttpSession session,
       final Principal principal,
@@ -173,7 +168,6 @@ public class ComicSelectionController {
    */
   @PutMapping(value = "/api/comics/selections/tag/{tagType}/{tagValue}")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-by-tag-type-and-value")
   public void addComicsByTagTypeAndValue(
       final HttpSession session,
       final Principal principal,
@@ -206,7 +200,6 @@ public class ComicSelectionController {
    */
   @DeleteMapping(value = "/api/comics/selections/tag/{tagType}/{tagValue}")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.remove-by-tag-type-and-value")
   public void removeComicsByTagTypeAndValue(
       final HttpSession session,
       final Principal principal,
@@ -239,7 +232,6 @@ public class ComicSelectionController {
    */
   @PostMapping(value = "/api/comics/selections/ids")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-or-remove-by-id")
   public void addComicSelectionsById(
       final HttpSession session,
       final Principal principal,
@@ -272,7 +264,6 @@ public class ComicSelectionController {
    */
   @PostMapping(value = "/api/comics/selections/publisher")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-or-remove-by-id")
   public void addComicSelectionsByPublisher(
       final HttpSession session,
       final Principal principal,
@@ -312,7 +303,6 @@ public class ComicSelectionController {
    */
   @PostMapping(value = "/api/comics/selections/series")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-or-remove-by-id")
   public void addComicSelectionsByPublisherSeriesVolume(
       final HttpSession session,
       final Principal principal,
@@ -358,7 +348,6 @@ public class ComicSelectionController {
    */
   @PostMapping(value = "/api/comics/selections/duplicates")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-or-remove-by-id")
   public void addDuplicateComicsSelection(
       final HttpSession session,
       final Principal principal,
@@ -395,7 +384,6 @@ public class ComicSelectionController {
    */
   @PostMapping(value = "/api/comics/selections/unread", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.add-by-unread-state")
   public void addUnreadComicsSelection(
       final HttpSession session,
       final Principal principal,
@@ -431,7 +419,6 @@ public class ComicSelectionController {
    */
   @DeleteMapping(value = "/api/comics/selections/clear")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.comic-book.selections.clear")
   public void clearSelections(final HttpSession session, final Principal principal)
       throws ComicSelectionException {
     final String email = principal.getName();

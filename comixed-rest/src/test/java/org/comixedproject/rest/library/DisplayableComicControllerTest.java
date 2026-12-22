@@ -28,7 +28,7 @@ import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.archives.ArchiveType;
 import org.comixedproject.model.comicbooks.*;
 import org.comixedproject.model.library.DisplayableComic;
@@ -63,8 +63,8 @@ class DisplayableComicControllerTest {
   private static final ArchiveType TEST_ARCHIVE_TYPE = ArchiveType.CBZ;
   private static final ComicType TEST_COMIC_TYPE = ComicType.MANGA;
   private static final ComicState TEST_COMIC_STATE = ComicState.STABLE;
-  private static final Boolean TEST_UNSCRAPED_STATE = RandomUtils.nextBoolean();
-  private static final Boolean TEST_MISSING_STATE = RandomUtils.nextBoolean();
+  private static final Boolean TEST_UNSCRAPED_STATE = ThreadLocalRandom.current().nextBoolean();
+  private static final Boolean TEST_MISSING_STATE = ThreadLocalRandom.current().nextBoolean();
   private static final String TEST_SEARCH_TEXT = "The search text";
   private static final String TEST_PUBLISHER = "The Publisher";
   private static final String TEST_SERIES = "The Series";
@@ -77,7 +77,7 @@ class DisplayableComicControllerTest {
   private static final Object TEST_ENCODED_SELECTIONS = "The encoded selection ids";
   private static final int TEST_SELECTED_SIZE = 9237;
   private static final ComicTagType TEST_TAG_TYPE =
-      ComicTagType.values()[RandomUtils.nextInt(ComicTagType.values().length)];
+      ComicTagType.values()[ThreadLocalRandom.current().nextInt(ComicTagType.values().length)];
   private static final String TEST_TAG_VALUE = "tag.value";
   public static final DisplayableComicController.TagTypeAndValue TEST_TAG_VALUE_AND_TYPE_KEY =
       new DisplayableComicController.TagTypeAndValue(

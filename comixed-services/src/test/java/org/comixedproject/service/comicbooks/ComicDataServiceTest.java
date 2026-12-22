@@ -26,8 +26,8 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang.math.RandomUtils;
 import org.comixedproject.adaptors.file.FileTypeAdaptor;
 import org.comixedproject.model.comicbooks.*;
 import org.comixedproject.model.comicpages.ComicPage;
@@ -49,7 +49,7 @@ class ComicDataServiceTest {
   private static final long TEST_COMIC_ID = 717L;
   private static final String TEST_COMIC_FILENAME = "src/test/resources/example.cbz";
   private static final ComicType TEST_COMIC_TYPE =
-      ComicType.values()[RandomUtils.nextInt(ComicType.values().length)];
+      ComicType.values()[ThreadLocalRandom.current().nextInt(ComicType.values().length)];
   private static final String TEST_PUBLISHER = "Awesome Publications";
   private static final String TEST_SERIES = "SeriesDetail Name";
   private static final String TEST_VOLUME = "Volume Name";

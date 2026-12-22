@@ -22,8 +22,8 @@ import static org.comixedproject.service.user.UserService.IMPORT_ROOT_DIRECTORY;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang.math.RandomUtils;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.user.PublishCurrentUserAction;
@@ -52,7 +52,7 @@ class UserServiceTest {
   private static final String TEST_PROPERTY_VALUE = "The value of that property";
   private static final String TEST_DENORMALIZED_ROOT_DIRECTORY =
       "/User/comixedreader/Documents/../Downloads/../Library/../Documents/comics";
-  private static final boolean TEST_ADMIN = RandomUtils.nextBoolean();
+  private static final boolean TEST_ADMIN = ThreadLocalRandom.current().nextBoolean();
   private static final long TEST_UNREAD_COMIC_IDS = 750;
   private static final long TEST_TOTAL_COMICS = 800L;
   private static final long TEST_READ_COMIC_IDS = TEST_TOTAL_COMICS - TEST_UNREAD_COMIC_IDS;

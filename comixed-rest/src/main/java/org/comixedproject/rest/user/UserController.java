@@ -19,7 +19,6 @@
 package org.comixedproject.rest.user;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import java.security.Principal;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
@@ -51,7 +50,6 @@ public class UserController {
    * @throws ComiXedUserException if no such user exists
    */
   @GetMapping(value = "/api/user", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.get-current")
   @PreAuthorize("hasAnyRole('READER','ADMIN')")
   public ComiXedUser loadCurrentUser(final Principal principal) throws ComiXedUserException {
     log.info("Loading current user: {}", principal.getName());
@@ -71,7 +69,6 @@ public class UserController {
       value = "/api/user/preferences/{name}",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.save-preference")
   @JsonView(View.UserView.class)
   @PreAuthorize("hasAnyRole('READER', 'ADMIN')")
   public ComiXedUser saveCurrentUserPreference(
@@ -97,7 +94,6 @@ public class UserController {
   @DeleteMapping(
       value = "/api/user/preferences/{name}",
       produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.delete-preference")
   @JsonView(View.UserView.class)
   @PreAuthorize("hasAnyRole('READER', 'ADMIN')")
   public ComiXedUser deleteCurrentUserProperty(
@@ -121,7 +117,6 @@ public class UserController {
       value = "/api/user/{id}",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.update-current")
   @JsonView(View.UserView.class)
   @PreAuthorize("hasRole('READER')")
   public ComiXedUser updateCurrentUser(
@@ -139,7 +134,6 @@ public class UserController {
    * @return the response body
    */
   @GetMapping(value = "/api/users/admins/existing", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.existing-accounts")
   public checkForAdminAccountResponse checkForAdmin() {
     log.info("Checking if there are existing user accounts");
     return new checkForAdminAccountResponse(this.userService.hasAdminAccounts());
@@ -152,7 +146,6 @@ public class UserController {
    * @throws ComiXedUserException if an error occurs
    */
   @PostMapping(value = "/api/users/admins", consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.create-admin-account")
   public void createAdminAccount(@RequestBody final CreateAdminAccountRequest request)
       throws ComiXedUserException {
     final String email = request.getEmail();
@@ -167,7 +160,6 @@ public class UserController {
    * @return the user account list
    */
   @GetMapping(value = "/api/users/list", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.list-accounts")
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.UserListView.class)
   public List<ComiXedUser> getUserAccountList() {
@@ -186,7 +178,6 @@ public class UserController {
       value = "/api/users/create",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.create-user")
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.UserListView.class)
   public List<ComiXedUser> createUserAccount(@RequestBody final CreateAccountRequest request)
@@ -210,7 +201,6 @@ public class UserController {
       value = "/api/users/{userId}",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.user.create-user")
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.UserListView.class)
   public List<ComiXedUser> updateUserAccount(
@@ -230,7 +220,6 @@ public class UserController {
    * @throws ComiXedUserException if an error occurs
    */
   @DeleteMapping(value = "/api/users/{userId}")
-  @Timed(value = "comixed.user.create-user")
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.UserListView.class)
   public void deleteUserAccount(@PathVariable("userId") final long userId)

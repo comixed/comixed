@@ -276,27 +276,31 @@ public class ComicPageService {
   @Transactional
   public void markPagesWithHashForDeletion(final List<String> hashes) {
     log.debug("Deleting pages with hashes");
-    hashes.forEach(hash -> {
-      this.comicPageRepository
-          .getPagesWithHash(hash)
-          .forEach(page -> {
-            page.setPageType(ComicPageType.DELETED);
-            this.comicPageRepository.saveAndFlush(page);
-          });
-    });
+    hashes.forEach(
+        hash -> {
+          this.comicPageRepository
+              .getPagesWithHash(hash)
+              .forEach(
+                  page -> {
+                    page.setPageType(ComicPageType.DELETED);
+                    this.comicPageRepository.saveAndFlush(page);
+                  });
+        });
   }
 
   @Transactional
   public void unmarkPagesWithHashForDeletion(final List<String> hashes) {
     log.debug("Deleting pages with hashes");
-    hashes.forEach(hash -> {
-      this.comicPageRepository
-          .getPagesWithHash(hash)
-          .forEach(page -> {
-            page.setPageType(ComicPageType.STORY);
-            this.comicPageRepository.saveAndFlush(page);
-          });
-    });
+    hashes.forEach(
+        hash -> {
+          this.comicPageRepository
+              .getPagesWithHash(hash)
+              .forEach(
+                  page -> {
+                    page.setPageType(ComicPageType.STORY);
+                    this.comicPageRepository.saveAndFlush(page);
+                  });
+        });
   }
 
   /**

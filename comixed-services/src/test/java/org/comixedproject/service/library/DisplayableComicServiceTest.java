@@ -27,9 +27,9 @@ import static org.mockito.Mockito.when;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import org.apache.commons.lang.math.RandomUtils;
 import org.comixedproject.model.archives.ArchiveType;
 import org.comixedproject.model.comicbooks.ComicState;
 import org.comixedproject.model.comicbooks.ComicTagType;
@@ -64,8 +64,8 @@ class DisplayableComicServiceTest {
   private static final ArchiveType TEST_ARCHIVE_TYPE = ArchiveType.CBZ;
   private static final ComicType TEST_COMIC_TYPE = ComicType.MANGA;
   private static final ComicState TEST_COMIC_STATE = ComicState.STABLE;
-  private static final Boolean TEST_UNSCRAPED_STATE = RandomUtils.nextBoolean();
-  private static final Boolean TEST_MISSING_STATE = RandomUtils.nextBoolean();
+  private static final Boolean TEST_UNSCRAPED_STATE = ThreadLocalRandom.current().nextBoolean();
+  private static final Boolean TEST_MISSING_STATE = ThreadLocalRandom.current().nextBoolean();
   private static final String TEST_SEARCH_TEXT = "The search text";
   private static final String TEST_PUBLISHER = "The Publisher";
   private static final String TEST_SERIES = "The Series";
@@ -77,7 +77,7 @@ class DisplayableComicServiceTest {
   private static final String TEST_SORT_DIRECTION = "asc";
   private static final long TEST_COMIC_COUNT = 32567L;
   private static final ComicTagType TEST_TAG_TYPE =
-      ComicTagType.values()[RandomUtils.nextInt(ComicTagType.values().length)];
+      ComicTagType.values()[ThreadLocalRandom.current().nextInt(ComicTagType.values().length)];
   private static final String TEST_TAG_VALUE = "tag.value";
   private static final String TEST_EMAIL = "reader@comixedproject.org";
   private static final long TEST_READING_LIST_ID = 293L;

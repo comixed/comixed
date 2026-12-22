@@ -1,0 +1,137 @@
+[versions]
+# Build and language tooling
+google-java-format = "1.30.0"
+node = "26.13.1"
+node-gradle = "7.1.0"
+maven-publish = "0.37.0"
+pnpm = "12.11.2"
+spotless = "8.12.0"
+
+# Spring platform
+spring-boot = "4.2.0"
+
+# Java libraries
+commons-compress = "1.28.0"
+commons-csv = "1.14.1"
+commons-io = "2.22.0"
+database-rider = "1.44.0"
+dbunit = "3.5.3"
+imageio-webp = "3.15.3"
+jjwt = "0.13.0"
+jsoup = "1.24.1"
+junrar = "8.1.2"
+lombok = "1.18.48"
+okhttp = "5.5.1"
+rome = "2.1.2"
+spring-test-dbunit = "1.3.0"
+tika = "4.3.0"
+xz = "1.13"
+
+# Runtime and release dependencies with independently pinned versions
+h2 = "2.5.252"
+winsw = "1.9"
+
+
+[plugins]
+node = { id = "com.github.node-gradle.node", version.ref = "node-gradle" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+
+[libraries]
+# Spring Boot platform and core
+spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot = { module = "org.springframework.boot:spring-boot" }
+spring-boot-autoconfigure = { module = "org.springframework.boot:spring-boot-autoconfigure" }
+spring-boot-http-converter = { module = "org.springframework.boot:spring-boot-http-converter" }
+spring-boot-persistence = { module = "org.springframework.boot:spring-boot-persistence" }
+
+# Spring Boot starters
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-actuator-test = { module = "org.springframework.boot:spring-boot-starter-actuator-test" }
+spring-boot-starter-batch-jdbc = { module = "org.springframework.boot:spring-boot-starter-batch-jdbc" }
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-data-jpa-test = { module = "org.springframework.boot:spring-boot-starter-data-jpa-test" }
+spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+
+# Spring Framework
+spring-context = { module = "org.springframework:spring-context" }
+spring-messaging = { module = "org.springframework:spring-messaging" }
+spring-test = { module = "org.springframework:spring-test" }
+spring-tx = { module = "org.springframework:spring-tx" }
+spring-web = { module = "org.springframework:spring-web" }
+spring-webflux = { module = "org.springframework:spring-webflux" }
+spring-webmvc = { module = "org.springframework:spring-webmvc" }
+spring-websocket = { module = "org.springframework:spring-websocket" }
+spring-session-jdbc = { module = "org.springframework.session:spring-session-jdbc" }
+spring-data-commons = { module = "org.springframework.data:spring-data-commons" }
+spring-data-jpa = { module = "org.springframework.data:spring-data-jpa" }
+spring-batch-core = { module = "org.springframework.batch:spring-batch-core" }
+
+# Spring Security
+spring-security-config = { module = "org.springframework.security:spring-security-config" }
+spring-security-core = { module = "org.springframework.security:spring-security-core" }
+spring-security-messaging = { module = "org.springframework.security:spring-security-messaging" }
+spring-security-test = { module = "org.springframework.security:spring-security-test" }
+spring-security-web = { module = "org.springframework.security:spring-security-web" }
+
+# Jackson
+jackson-annotations = { module = "com.fasterxml.jackson.core:jackson-annotations" }
+jackson-core = { module = "tools.jackson.core:jackson-core" }
+jackson-databind = { module = "tools.jackson.core:jackson-databind" }
+jackson-dataformat-xml = { module = "tools.jackson.dataformat:jackson-dataformat-xml" }
+
+# Jakarta and persistence
+jakarta-annotation = { module = "jakarta.annotation:jakarta.annotation-api" }
+jakarta-persistence = { module = "jakarta.persistence:jakarta.persistence-api" }
+jakarta-servlet = { module = "jakarta.servlet:jakarta.servlet-api" }
+hibernate-core = { module = "org.hibernate.orm:hibernate-core" }
+jspecify = { module = "org.jspecify:jspecify" }
+
+# Database drivers and testing
+h2 = { module = "com.h2database:h2", version.ref = "h2" }
+hsqldb = { module = "org.hsqldb:hsqldb" }
+mariadb-java-client = { module = "org.mariadb.jdbc:mariadb-java-client" }
+mysql-connector-j = { module = "com.mysql:mysql-connector-j" }
+postgresql = { module = "org.postgresql:postgresql" }
+database-rider-junit5 = { module = "com.github.database-rider:rider-junit5", version.ref = "database-rider" }
+dbunit = { module = "org.dbunit:dbunit", version.ref = "dbunit" }
+spring-test-dbunit = { module = "com.github.springtestdbunit:spring-test-dbunit", version.ref = "spring-test-dbunit" }
+
+# Apache Commons and archive support
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "commons-csv" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+junrar = { module = "com.github.junrar:junrar", version.ref = "junrar" }
+tika-core = { module = "org.apache.tika:tika-core", version.ref = "tika" }
+xz = { module = "org.tukaani:xz", version.ref = "xz" }
+
+# Image support
+imageio-webp = { module = "com.twelvemonkeys.imageio:imageio-webp", version.ref = "imageio-webp" }
+
+# Metadata and feeds
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+rome = { module = "com.rometools:rome", version.ref = "rome" }
+
+# Authentication and security libraries
+jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
+jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
+
+# Logging
+log4j-api = { module = "org.apache.logging.log4j:log4j-api" }
+
+# HTTP clients
+okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }
+
+# Java compilation and testing
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter" }
+
+# Windows release packaging
+winsw = { module = "com.sun.winsw:winsw", version.ref = "winsw" }

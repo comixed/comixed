@@ -5,15 +5,15 @@ Thank you for contributing to ComiXed! Please follow these guidelines when setti
 ## Prerequisites
 
 * **Java 25** (Eclipse Temurin recommended)
-* **Maven** (use the included `./mvnw` wrapper)
-* **Node.js & pnpm** (automatically managed by `frontend-maven-plugin` during Maven builds, or install `pnpm` locally for standalone Angular development in `comixed-webui/`)
+* **Gradle** (use the included `./gradlew` wrapper)
+* **Node.js & pnpm** (required for the Angular frontend; Node.js version is specified in `.node-version`)
 
 ## Building Locally
 
 To build the entire multi-module project (backend + Angular frontend):
 
 ```bash
-./mvnw clean package
+./gradlew clean build
 ```
 
 To run only frontend development tasks inside `comixed-webui/`:
@@ -23,6 +23,24 @@ cd comixed-webui
 pnpm install
 pnpm test
 ```
+
+## Code Formatting
+
+ComiXed uses [Spotless](https://github.com/diffplug/spotless) with Google Java Format to enforce Java code conventions.
+
+To format Java source files:
+
+```bash
+./gradlew spotlessApply
+```
+
+To check formatting without modifying files:
+
+```bash
+./gradlew spotlessCheck
+```
+
+Formatting validation is also included in the Gradle `check` lifecycle, so `./gradlew check` and `./gradlew build` will fail if Java source files are not correctly formatted.
 
 ## Commit & Pull Request Guidelines
 
@@ -45,7 +63,7 @@ All pull requests are **squash-merged** into `main`, using the **Pull Request Ti
 
 ### Branch & Release Model
 
-* **`main` (Next-Major Development):** Development for the next major version happens on `main`. When a new major release branch is created, manually advance the Maven revision and Angular package version on `main` to the next major snapshot (for example, `6.0-SNAPSHOT` after creating `v5`).
+* **`main` (Next-Major Development):** Development for the next major version happens on `main`. When a new major release branch is created, manually advance the Gradle `releaseVersion` property and Angular package version on `main` to the next major snapshot (for example, `6.0-SNAPSHOT` after creating `v5`).
 * **`vMAJOR` (Stable Releases):** Each major version has a release branch named with its major version, such as `v5`. Commits on that branch determine the minor and patch release numbers:
   * `fix:` produces a patch release (for example, `5.0.0` → `5.0.1`).
   * `feat:` produces a minor release (for example, `5.0.0` → `5.1.0`).
@@ -53,4 +71,4 @@ All pull requests are **squash-merged** into `main`, using the **Pull Request Ti
   * Release automation publishes the matching `vMAJOR.MINOR.PATCH` tag and updates the `:latest` Docker image.
 * **Nightly Releases:** The scheduled release workflow publishes nightly prereleases from `main`.
 * **Epic Branches:** Branches named `epic/issue-N` continue to publish issue-specific prereleases.
-* **Version Bumps:** After a stable release, automation creates a pull request to update the Maven revision and Angular package version on that release branch. When creating a new major release branch, advancing `main` to the next major snapshot is a separate manual change.
+* **Version Bumps:** After a stable release, automation creates a pull request to update the Gradle `releaseVersion` property and Angular package version on that release branch. When creating a new major release branch, advancing `main` to the next major snapshot is a separate manual change.

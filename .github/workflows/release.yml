@@ -1,13 +1,13 @@
 name: Build and Release
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - 'v[0-9]*'
       - 'epic/**'
   schedule:
     - cron: '15 6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -56,34 +56,44 @@ jobs:
             exit 1
           fi
 
+      - name: Record existing tags
+        run: |
+          git tag --list | sort > "$RUNNER_TEMP/tags-before"
+
       - name: Set up Java
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+          cache: gradle
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.10.1
+          package_json_file: comixed-webui/package.json
           run_install: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24.15.0'
+          node-version-file: .node-version
           cache: pnpm
           cache-dependency-path: comixed-webui/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: comixed-webui
+        run: pnpm install --frozen-lockfile
 
       - name: Install semantic-release
         run: |
           npm install --no-save --no-package-lock \
             semantic-release@25.0.9 \
+            @semantic-release/changelog \
             @semantic-release/commit-analyzer \
-            @semantic-release/release-notes-generator \
             @semantic-release/exec \
-            @semantic-release/github
+            @semantic-release/git \
+            @semantic-release/github \
+            @semantic-release/release-notes-generator
 
       - name: Configure epic prerelease identifier
         if: startsWith(github.ref_name, 'epic/')
@@ -125,10 +135,6 @@ jobs:
           );
           EOF
 
-      - name: Record existing tags
-        run: |
-          git tag --list | sort > "$RUNNER_TEMP/tags-before"
-
       - name: Run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -136,6 +142,7 @@ jobs:
 
       - name: Determine released version
         id: release-version
+        shell: bash
         run: |
           git tag --list | sort > "$RUNNER_TEMP/tags-after"
 
@@ -165,18 +172,43 @@ jobs:
         run: |
           echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
 
-      - name: Build application
+      - name: Publish Maven artifacts
         if: steps.release-version.outputs.version != ''
-        run: mvn -B -DskipTests package
+        env:
+          VERSION: ${{ steps.release-version.outputs.version }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSWORD }}
+        run: |
+          ./gradlew \
+            "-PreleaseVersion=${VERSION}" \
+            :comixed-model:publishToMavenCentral \
+            :comixed-metadata:publishToMavenCentral \
+            :comixed-plugins:publishToMavenCentral \
+            --console=plain
 
-      - name: Attach ZIP to GitHub release
+      - name: Build release distributions
+        if: steps.release-version.outputs.version != ''
+        env:
+          VERSION: ${{ steps.release-version.outputs.version }}
+        run: |
+          ./gradlew \
+            "-PreleaseVersion=${VERSION}" \
+            :comixed-release:releaseZip \
+            :comixed-release:releaseTar \
+            --console=plain
+
+      - name: Attach distributions to GitHub release
         if: steps.release-version.outputs.version != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.release-version.outputs.version }}
         run: |
           gh release upload \
-            "v${{ steps.release-version.outputs.version }}" \
-            *.zip \
+            "v${VERSION}" \
+            build/distributions/*.zip \
+            build/distributions/*.tar.gz \
             --clobber
 
       - name: Upload release artifact
@@ -184,8 +216,166 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: comixed-release
-          path: '*.zip'
+          path: build/distributions/*.zip
           if-no-files-found: error
+
+  snapshot:
+    name: Publish Maven Snapshot
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Publish Maven snapshot
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSWORD }}
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^releaseVersion=//p' gradle.properties)
+
+          if [[ "$VERSION" != *-SNAPSHOT ]]; then
+            echo "::error::Expected a snapshot version, found '$VERSION'."
+            exit 1
+          fi
+
+          echo "Publishing Maven snapshot version: $VERSION"
+
+          ./gradlew \
+            :comixed-model:publishToMavenCentral \
+            :comixed-metadata:publishToMavenCentral \
+            :comixed-plugins:publishToMavenCentral \
+            --console=plain
+
+  windows:
+    name: Build Windows Installer
+    needs: release
+    if: needs.release.outputs.version != ''
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out release tag
+        uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: comixed-webui/package.json
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: comixed-webui/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: comixed-webui
+        run: pnpm install --frozen-lockfile
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+
+      - name: Stage Windows installer
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          .\gradlew.bat `
+            "-PreleaseVersion=${env:VERSION}" `
+            :comixed-release:stageWindowsInstaller `
+            --console=plain
+
+      - name: Compile Windows installer
+        working-directory: comixed-release/build/windows-installer
+        shell: pwsh
+        run: |
+          $distributionDirectory = "$env:GITHUB_WORKSPACE\build\distributions"
+          New-Item -ItemType Directory -Force $distributionDirectory | Out-Null
+
+          $makensis = Get-Command makensis.exe -ErrorAction SilentlyContinue
+
+          if ($makensis) {
+            $makensisPath = $makensis.Source
+          } else {
+            $candidates = @(
+              "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+              "$env:ProgramFiles\NSIS\makensis.exe"
+            )
+
+            $makensisPath = $candidates |
+              Where-Object { Test-Path $_ } |
+              Select-Object -First 1
+          }
+
+          if (-not $makensisPath) {
+            throw "Unable to locate makensis.exe after installing NSIS."
+          }
+
+          Write-Host "Using NSIS compiler: $makensisPath"
+
+          & $makensisPath comixed.nsi
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Attach Windows installer to GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+        shell: pwsh
+        run: |
+          $distributionDirectory = "$env:GITHUB_WORKSPACE\build\distributions"
+
+          $installers = @(
+            Get-ChildItem `
+              -Path $distributionDirectory `
+              -Filter "ComiXed * Installer.exe" `
+              -File
+          )
+
+          if ($installers.Count -ne 1) {
+            throw "Expected exactly one Windows installer, found $($installers.Count)."
+          }
+
+          $installer = $installers[0]
+
+          Write-Host "Uploading $($installer.FullName)"
+
+          gh release upload `
+            "v${env:VERSION}" `
+            $installer.FullName `
+            --clobber
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
 
   docker:
     name: Build and Publish Docker Image
@@ -220,6 +410,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
+          file: docker/Dockerfile
           push: true
           build-args: |
             VERSION=${{ needs.release.outputs.version }}
@@ -246,27 +437,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-          cache: maven
+          cache: gradle
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 12.10.1
+          package_json_file: comixed-webui/package.json
           run_install: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24.15.0'
+          node-version-file: .node-version
 
-      - name: Update Maven version
+      - name: Update Gradle version
         env:
           VERSION: ${{ needs.release.outputs.version }}
+        shell: bash
         run: |
-          mvn -B versions:set-property \
-            -Dproperty=revision \
-            -DnewVersion="${VERSION}" \
-            -DgenerateBackupPoms=false
+          printf 'releaseVersion=%s\n' "$VERSION" > gradle.properties
 
       - name: Update Angular version
         env:
@@ -292,38 +481,10 @@ jobs:
             This pull request updates the project versions following
             the release of ${{ needs.release.outputs.version }}.
 
-            - Updates the root Maven revision property.
+            - Updates the Gradle releaseVersion property.
             - Updates the Angular package version.
 
             These changes prepare the release branch for subsequent development.
           add-paths: |
-            pom.xml
+            gradle.properties
             comixed-webui/package.json
-
-  snapshot:
-    name: Publish Maven snapshot
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java, Central credentials, and GPG
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
-          server-id: central
-          server-username-env-var: CENTRAL_TOKEN_USERNAME
-          server-password-env-var: CENTRAL_TOKEN_PASSWORD
-          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
-
-      - name: Build and publish snapshot
-        run: ./mvnw -B -Prelease -Dmaven.repository.credentialScope=id deploy
-        env:
-          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
-          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSWORD }}

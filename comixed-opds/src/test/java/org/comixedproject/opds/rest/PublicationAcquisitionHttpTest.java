@@ -20,6 +20,7 @@ package org.comixedproject.opds.rest;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -38,8 +39,8 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.test.context.support.WithAnonymousUser;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -54,6 +55,7 @@ import org.springframework.test.web.servlet.MvcResult;
 class PublicationAcquisitionHttpTest {
   @SpringBootConfiguration
   @EnableAutoConfiguration
+  @EnableWebSecurity
   static class TestApplication {}
 
   private static final UUID PUBLICATION_ID =
@@ -62,7 +64,6 @@ class PublicationAcquisitionHttpTest {
   private static final String MEDIA_TYPE = "application/vnd.comicbook+zip";
 
   @Autowired private MockMvc mockMvc;
-
   @MockitoBean private PublicationAcquisitionService publicationAcquisitionService;
 
   @MockitoBean private ComiXedAuthenticationProvider authenticationProvider;
@@ -72,7 +73,6 @@ class PublicationAcquisitionHttpTest {
   @MockitoBean private GenericUtilitiesAdaptor genericUtilitiesAdaptor;
 
   @Test
-  @WithMockUser(roles = "READER")
   void getPublicationFile() throws Exception {
     final byte[] content = "test comic archive".getBytes();
     final Path archive = Files.createTempFile("publication-", ".cbz");
@@ -91,7 +91,9 @@ class PublicationAcquisitionHttpTest {
 
       final MvcResult result =
           this.mockMvc
-              .perform(get("/opds/publications/{publicationId}/file", PUBLICATION_ID))
+              .perform(
+                  get("/opds/publications/{publicationId}/file", PUBLICATION_ID)
+                      .with(user("reader").roles("READER")))
               .andExpect(status().isOk())
               .andExpect(header().string("Content-Type", MEDIA_TYPE))
               .andExpect(header().string("Content-Length", String.valueOf(content.length)))
@@ -122,20 +124,20 @@ class PublicationAcquisitionHttpTest {
   }
 
   @Test
-  @WithMockUser(roles = "READER")
   void getPublicationFileWhenPublicationNotFound() throws Exception {
     when(this.publicationAcquisitionService.findByPublicationId(PUBLICATION_ID))
         .thenReturn(Optional.empty());
 
     this.mockMvc
-        .perform(get("/opds/publications/{publicationId}/file", PUBLICATION_ID))
+        .perform(
+            get("/opds/publications/{publicationId}/file", PUBLICATION_ID)
+                .with(user("reader").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
   }
 
   @Test
-  @WithMockUser(roles = "READER")
   void getPublicationFileWhenArchiveDoesNotExist() throws Exception {
     final Path missingArchive = Path.of("missing-publication.cbz");
 
@@ -150,7 +152,9 @@ class PublicationAcquisitionHttpTest {
                     100L)));
 
     this.mockMvc
-        .perform(get("/opds/publications/{publicationId}/file", PUBLICATION_ID))
+        .perform(
+            get("/opds/publications/{publicationId}/file", PUBLICATION_ID)
+                .with(user("reader").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);

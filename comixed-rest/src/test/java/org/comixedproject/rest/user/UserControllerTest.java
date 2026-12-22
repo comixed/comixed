@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.security.Principal;
 import java.util.List;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.net.user.*;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.service.user.ComiXedUserException;
@@ -45,8 +45,8 @@ class UserControllerTest {
   private static final String TEST_PASSWORD = "My!P455w0rD";
   private static final String TEST_PROPERTY_NAME = "property.name";
   private static final String TEST_PROPERTY_VALUE = "property value";
-  private static final Boolean TEST_HAS_EXISTING = RandomUtils.nextBoolean();
-  private static final boolean TEST_ADMIN = RandomUtils.nextBoolean();
+  private static final Boolean TEST_HAS_EXISTING = ThreadLocalRandom.current().nextBoolean();
+  private static final boolean TEST_ADMIN = ThreadLocalRandom.current().nextBoolean();
 
   @InjectMocks private UserController controller;
   @Mock private UserService userService;

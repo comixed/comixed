@@ -23,6 +23,7 @@ import static org.mockito.Mockito.*;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.commons.io.FileUtils;
@@ -44,6 +45,7 @@ import org.comixedproject.model.comicpages.ComicPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
@@ -65,8 +67,6 @@ class ComicAdaptorTest {
   private static final String TEST_FINAL_FILENAME = "The final filename";
   private static final byte[] TEST_COMICINFO_XML_CONTENT = "ComicInfo.xml content".getBytes();
   private static final int TEST_PAGE_INDEX = 0;
-  private static final String TEST_REAL_COMIC_FILE = "target/test-classes/example.cbz";
-  private static final String TEST_REAL_COMIC_METADATA_FILE = "target/test-classes/example.xml";
   private static final String TEST_MISSING_FILE = "farkle.png";
   private static final String TEST_EXISTING_FILE = "ComicInfo.xml";
   private static final String TEST_IMAGE_FILE = "src/test/resources/example.jpg";
@@ -105,13 +105,19 @@ class ComicAdaptorTest {
   @Captor private ArgumentCaptor<File> deleteFileArgumentCaptor;
   @Captor private ArgumentCaptor<ArchiveReadHandle> archiveReadHandleArgumentCaptor;
 
-  private File comicFile = new File(TEST_REAL_COMIC_FILE);
+  @TempDir Path tempDir;
+  private File comicFile;
   private List<ComicArchiveEntry> archiveEntryList = new ArrayList<>();
   private List<ComicPage> pageList = new ArrayList<>();
+  private String testRealComicFile;
+  private String testRealComicMetadataFile;
 
   @BeforeEach
   void setUp()
       throws ArchiveAdaptorException, AdaptorException, ContentAdaptorException, IOException {
+    testRealComicFile = tempDir.resolve("example.cbz").toString();
+    testRealComicMetadataFile = tempDir.resolve("example.xml").toString();
+    comicFile = new File(testRealComicFile);
     when(comic.getFilename()).thenReturn(TEST_COMIC_FILENAME);
     when(comic.getArchiveType()).thenReturn(TEST_ARCHIVE_TYPE);
     when(readableArchiveAdaptor.openArchiveForRead(Mockito.anyString())).thenReturn(readHandle);
@@ -373,7 +379,7 @@ class ComicAdaptorTest {
 
   @Test
   void saveMetadataFile_metadataAdaptorException() throws ContentAdaptorException {
-    when(comic.getFilename()).thenReturn(TEST_REAL_COMIC_FILE);
+    when(comic.getFilename()).thenReturn(testRealComicFile);
 
     when(comicMetadataWriter.createContent(Mockito.any(Comic.class)))
         .thenThrow(ContentAdaptorException.class);
@@ -383,14 +389,14 @@ class ComicAdaptorTest {
 
   @Test
   void saveMetadataFile() throws ContentAdaptorException, AdaptorException {
-    when(comic.getFilename()).thenReturn(TEST_REAL_COMIC_FILE);
+    when(comic.getFilename()).thenReturn(testRealComicFile);
 
     when(comicMetadataWriter.createContent(Mockito.any(Comic.class)))
         .thenReturn(TEST_COMICINFO_XML_CONTENT);
 
     adaptor.saveMetadataFile(comic);
 
-    assertTrue(new File(TEST_REAL_COMIC_METADATA_FILE).exists());
+    assertTrue(new File(testRealComicMetadataFile).exists());
 
     verify(comicMetadataWriter).createContent(comic);
   }

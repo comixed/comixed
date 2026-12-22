@@ -18,7 +18,6 @@
 
 package org.comixedproject.rest.comicpages;
 
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.util.*;
 import lombok.extern.log4j.Log4j2;
@@ -46,7 +45,6 @@ public class HashSelectionController {
    * @return the selected hashes
    */
   @GetMapping(value = "/api/pages/hashes/selected", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.page-hash.load-all")
   @PreAuthorize("hasRole('ADMIN')")
   public Set<String> loadHashSelections(final HttpSession session) {
     log.info("Loading hash selections");
@@ -63,7 +61,6 @@ public class HashSelectionController {
       value = "/api/pages/hashes/selected/all",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.page-hash.add-all-duplicate")
   @PreAuthorize("hasRole('ADMIN')")
   public Set<String> addAllDuplicateHashes(final HttpSession session) {
     log.info("Adding all duplicate hashes to selection");
@@ -82,7 +79,6 @@ public class HashSelectionController {
       value = "/api/pages/hashes/selected/{hash}",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.page-hash.add-entry")
   @PreAuthorize("hasRole('ADMIN')")
   public Set<String> addHashSelection(
       final HttpSession session, @PathVariable("hash") String hash) {
@@ -104,7 +100,6 @@ public class HashSelectionController {
       value = "/api/pages/hashes/selected/{hash}/delete",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.page-hash.remove-entry")
   @PreAuthorize("hasRole('ADMIN')")
   public Set<String> removeHashSelection(
       final HttpSession session, @PathVariable("hash") String hash) {
@@ -121,7 +116,6 @@ public class HashSelectionController {
    * @param session the session
    */
   @DeleteMapping(value = "/api/pages/hashes/selected/all")
-  @Timed(value = "comixed.page-hash.remove-all")
   @PreAuthorize("hasRole('ADMIN')")
   public void clearHashSelections(final HttpSession session) {
     log.info("Clearing hash selections");

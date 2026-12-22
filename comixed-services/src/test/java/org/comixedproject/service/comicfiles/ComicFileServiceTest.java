@@ -26,7 +26,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
 import org.comixedproject.adaptors.comicbooks.ComicFileAdaptor;
@@ -63,7 +63,7 @@ class ComicFileServiceTest {
   private static final String TEST_VOLUME = "2024";
   private static final String TEST_ISSUE_NUMBER = "717";
   private static final Date TEST_COVER_DATE = new Date();
-  private static final boolean TEST_SELECTED = RandomUtils.nextBoolean();
+  private static final boolean TEST_SELECTED = ThreadLocalRandom.current().nextBoolean();
   private static final long TEST_FILE_SIZE = 867530L;
 
   @InjectMocks private ComicFileService service;

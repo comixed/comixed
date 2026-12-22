@@ -35,8 +35,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.commons.lang.RandomStringUtils;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
 import org.comixedproject.adaptors.csv.CsvAdaptor;
@@ -76,7 +75,7 @@ class BlockedHashServiceTest {
   private static final String TEST_PAGE_THUMBNAIL = "The blocked page content encoded";
   private static final byte[] TEST_CSV_ROW = "The CSV file".getBytes();
   private static final List<String> TEST_DECODED_ROW = new ArrayList<>();
-  private static final Integer TEST_PAGE_NUMBER = RandomUtils.nextInt(23);
+  private static final Integer TEST_PAGE_NUMBER = ThreadLocalRandom.current().nextInt(23);
   private static final byte[] TEST_PAGE_CONTENT = "This is the page content".getBytes();
   private static final String TEST_ENCODED_PAGE = "This is the encoded page.";
   private static final byte[] TEST_DECODED_PAGE = "This is the decoded page".getBytes();
@@ -416,7 +415,7 @@ class BlockedHashServiceTest {
   void deleteBlockedPages() throws PublishingException {
     final List<String> blockedPageHashes = new ArrayList<>();
     for (int index = 0; index < 25; index++) {
-      blockedPageHashes.add(RandomStringUtils.random(32, true, true));
+      blockedPageHashes.add(java.util.UUID.randomUUID().toString().replace("-", ""));
     }
 
     when(blockedHashRepository.findByHash(anyString())).thenReturn(blockedHashRecord);
@@ -439,7 +438,7 @@ class BlockedHashServiceTest {
   void deleteBlockedPages_publishingException() throws PublishingException {
     final List<String> blockedPageHashes = new ArrayList<>();
     for (int index = 0; index < 25; index++) {
-      blockedPageHashes.add(RandomStringUtils.random(32, true, true));
+      blockedPageHashes.add(java.util.UUID.randomUUID().toString().replace("-", ""));
     }
 
     when(blockedHashRepository.findByHash(anyString())).thenReturn(blockedHashRecord);

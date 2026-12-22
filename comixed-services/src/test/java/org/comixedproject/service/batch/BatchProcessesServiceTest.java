@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.batch.BatchProcessDetail;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,9 +47,9 @@ import org.springframework.batch.core.repository.JobRepository;
 class BatchProcessesServiceTest {
   private static final String TEST_JOB_NAME = "jobName:";
   private static final long TEST_INSTANCE_COUNT = 1L;
-  private static final long TEST_JOB_ID = RandomUtils.nextLong();
+  private static final long TEST_JOB_ID = ThreadLocalRandom.current().nextLong();
   private static final BatchStatus TEST_STATUS =
-      BatchStatus.values()[RandomUtils.nextInt(BatchStatus.values().length)];
+      BatchStatus.values()[ThreadLocalRandom.current().nextInt(BatchStatus.values().length)];
   private static final LocalDateTime TEST_START_TIME = LocalDateTime.now();
   private static final LocalDateTime TEST_END_TIME = LocalDateTime.now();
   private static final ExitStatus TEST_EXIT_STATUS = ExitStatus.COMPLETED;

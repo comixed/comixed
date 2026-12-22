@@ -20,7 +20,6 @@ package org.comixedproject.rest.user;
 
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
 import java.util.HashSet;
@@ -59,7 +58,6 @@ public class ReadComicsController {
    */
   @PutMapping(value = "/api/user/read/{comicId}", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed("comixed.read-comic-books.mark-single")
   public void markSingleComicRead(
       final Principal principal, @PathVariable("comicId") final long comicId)
       throws ReadComicsException {
@@ -77,7 +75,6 @@ public class ReadComicsController {
    */
   @DeleteMapping(value = "/api/user/read/{comicId}")
   @PreAuthorize("hasRole('READER')")
-  @Timed("comixed.read-comic-books.unmark-single")
   public void unmarkSingleComicRead(
       final Principal principal, @PathVariable("comicId") final long comicId)
       throws ReadComicsException {
@@ -96,7 +93,6 @@ public class ReadComicsController {
    */
   @PutMapping(value = "/api/user/read/selected", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed("comixed.read-comic-books.mark-selected")
   public void markSelectedComicsRead(final Principal principal, final HttpSession httpSession)
       throws ComicSelectionException, ReadComicsException {
     final String email = principal.getName();
@@ -119,7 +115,6 @@ public class ReadComicsController {
    */
   @DeleteMapping(value = "/api/user/read/selected")
   @PreAuthorize("hasRole('READER')")
-  @Timed("comixed.read-comic-books.mark-selected")
   public void unmarkSelectedComicsRead(final Principal principal, final HttpSession httpSession)
       throws ComicSelectionException, ReadComicsException {
     final String email = principal.getName();

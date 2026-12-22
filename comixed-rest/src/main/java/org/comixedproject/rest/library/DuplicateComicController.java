@@ -19,7 +19,6 @@
 package org.comixedproject.rest.library;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -61,7 +60,6 @@ public class DuplicateComicController {
       value = "/api/library/duplicates/list",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.duplicate-comic.load")
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.DuplicateComicListView.class)
   public LoadDuplicateComicsListResponse loadDuplicateComicsList(
@@ -88,7 +86,6 @@ public class DuplicateComicController {
       value = "/api/library/duplicates/load",
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.duplicate-comic.load")
   @PreAuthorize("hasRole('ADMIN')")
   @JsonView(View.ComicView.class)
   public LoadComicsResponse loadDuplicateComics(

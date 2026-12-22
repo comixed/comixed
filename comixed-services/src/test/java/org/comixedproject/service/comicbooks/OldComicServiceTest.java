@@ -26,7 +26,7 @@ import static org.mockito.Mockito.never;
 
 import java.text.ParseException;
 import java.util.*;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.adaptors.comicbooks.ComicFileAdaptor;
 import org.comixedproject.model.archives.ArchiveType;
 import org.comixedproject.model.batch.OrganizingLibraryEvent;
@@ -64,8 +64,9 @@ class OldComicServiceTest {
   private static final String TEST_SEARCH_TERM = "Random text...";
   private static final String TEST_TAG_VALUE = "tag value";
   private static final int TEST_PAGE_SIZE = 10;
-  private static final int TEST_PAGE_INDEX = RandomUtils.nextInt(100);
-  private static final long TEST_TOTAL_COMIC_COUNT = RandomUtils.nextLong() * 30000L;
+  private static final int TEST_PAGE_INDEX = ThreadLocalRandom.current().nextInt(100);
+  private static final long TEST_TOTAL_COMIC_COUNT =
+      ThreadLocalRandom.current().nextLong() * 30000L;
   private static final String TEST_SORT_DIRECTION = "asc";
   private static final String TEST_COMIC_FILENAME = "src/test/resources/example.cbz";
   private static final String TEST_STANDARDIZED_FILENAME = "the-standardized-filename";

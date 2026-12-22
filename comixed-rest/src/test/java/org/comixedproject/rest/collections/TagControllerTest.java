@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.collections.CollectionEntry;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.collections.LoadCollectionEntriesRequest;
@@ -44,8 +44,8 @@ class TagControllerTest {
   private static final String TEST_SORT_BY = "comic-count";
   private static final String TEST_SORT_DIRECTION = "asc";
   private static final ComicTagType TEST_TAG_TYPE =
-      ComicTagType.values()[RandomUtils.nextInt(ComicTagType.values().length)];
-  private static final long TEST_COMIC_COUNT = RandomUtils.nextLong();
+      ComicTagType.values()[ThreadLocalRandom.current().nextInt(ComicTagType.values().length)];
+  private static final long TEST_COMIC_COUNT = ThreadLocalRandom.current().nextLong();
 
   @InjectMocks private TagController controller;
   @Mock private OldComicService comicService;

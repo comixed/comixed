@@ -26,7 +26,7 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.net.plugin.CreatePluginRequest;
 import org.comixedproject.model.net.plugin.UpdatePluginRequest;
 import org.comixedproject.model.plugin.LibraryPlugin;
@@ -49,7 +49,7 @@ class LibraryPluginControllerTest {
   private static final long TEST_PLUGIN_ID = 129L;
   private static final String TEST_PLUGIN_LANGUAGE = "The libraryPlugin language";
   private static final String TEST_PLUGIN_FILENAME = "The libraryPlugin filename";
-  private static final Boolean TEST_ADMIN_ONLY = RandomUtils.nextBoolean();
+  private static final Boolean TEST_ADMIN_ONLY = ThreadLocalRandom.current().nextBoolean();
   private static final Long TEST_COMIC_ID = 320L;
   private static final String TEST_ENCODED_IDS = "The encoded selected ids";
   private static final String TEST_REENCODED_IDS = "The re-encoded selected ids";
