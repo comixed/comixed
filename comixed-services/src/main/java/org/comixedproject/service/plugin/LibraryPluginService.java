@@ -118,10 +118,11 @@ public class LibraryPluginService {
       log.debug("Creating libraryPlugin: {} v{}", name, version);
       final LibraryPlugin libraryPlugin =
           new LibraryPlugin(name, name, pluginLanguage, pluginFilename);
-      properties.forEach(property -> {
-        property.setPlugin(libraryPlugin);
-        libraryPlugin.getProperties().add(property);
-      });
+      properties.forEach(
+          property -> {
+            property.setPlugin(libraryPlugin);
+            libraryPlugin.getProperties().add(property);
+          });
       log.debug("Saving libraryPlugin");
       final LibraryPlugin result = this.libraryPluginRepository.save(libraryPlugin);
       this.doPublishUpdates();
@@ -149,20 +150,21 @@ public class LibraryPluginService {
     libraryPlugin.setAdminOnly(adminOnly);
     properties
         .entrySet()
-        .forEach(entry -> {
-          final String name = entry.getKey();
-          final String value = entry.getValue();
-          final Optional<LibraryPluginProperty> property =
-              libraryPlugin.getProperties().stream()
-                  .filter(item -> item.getName().equals(name))
-                  .findFirst();
-          if (property.isPresent()) {
-            log.debug("Updating property: {}={}", name, value);
-            property.get().setValue(value);
-          } else {
-            log.trace("Property not found: {}", name);
-          }
-        });
+        .forEach(
+            entry -> {
+              final String name = entry.getKey();
+              final String value = entry.getValue();
+              final Optional<LibraryPluginProperty> property =
+                  libraryPlugin.getProperties().stream()
+                      .filter(item -> item.getName().equals(name))
+                      .findFirst();
+              if (property.isPresent()) {
+                log.debug("Updating property: {}={}", name, value);
+                property.get().setValue(value);
+              } else {
+                log.trace("Property not found: {}", name);
+              }
+            });
     log.debug("Updating libraryPlugin: id={}", id);
     final LibraryPlugin result = this.libraryPluginRepository.save(libraryPlugin);
     this.doPublishUpdates();

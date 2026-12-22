@@ -22,7 +22,7 @@ import static org.comixedproject.batch.comicbooks.EditComicMetadataConfiguration
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicType;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,7 +46,7 @@ class EditComicMetadataProcessorTest {
   private static final String TEST_ISSUENO = "723.1";
   private static final String TEST_IMPRINT = "The imprint";
   private static final String TEST_COMIC_TYPE =
-      ComicType.values()[RandomUtils.nextInt(ComicType.values().length)].name();
+      ComicType.values()[ThreadLocalRandom.current().nextInt(ComicType.values().length)].name();
 
   @InjectMocks private EditComicMetadataProcessor processor;
   @Mock private StepExecution stepExecution;

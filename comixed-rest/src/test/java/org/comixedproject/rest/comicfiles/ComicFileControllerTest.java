@@ -26,7 +26,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.model.comicfiles.ComicFile;
 import org.comixedproject.model.comicfiles.ComicFileGroup;
@@ -56,8 +56,8 @@ class ComicFileControllerTest {
   private static final String TEST_VOLUME = "The Volume";
   private static final String TEST_ISSUE_NUMBER = "983a";
   private static final String TEST_ENCODED_COMIC_FILES = "The encoded comic file list";
-  private static final boolean TEST_SELECTED = RandomUtils.nextBoolean();
-  private static final boolean TEST_SINGLE = RandomUtils.nextBoolean();
+  private static final boolean TEST_SELECTED = ThreadLocalRandom.current().nextBoolean();
+  private static final boolean TEST_SINGLE = ThreadLocalRandom.current().nextBoolean();
 
   @InjectMocks private ComicFileController controller;
   @Mock private ComicFileService comicFileService;

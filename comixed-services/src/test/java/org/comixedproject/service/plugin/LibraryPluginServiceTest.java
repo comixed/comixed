@@ -22,7 +22,7 @@ import static org.comixedproject.service.plugin.LibraryPluginService.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.*;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.plugin.PublishLibraryPluginUpdateAction;
 import org.comixedproject.model.plugin.LibraryPlugin;
@@ -57,7 +57,7 @@ class LibraryPluginServiceTest {
   private static final String TEST_PROPERTY_NAME = "property_name";
   private static final String TEST_PROPERTY_VALUE = "The Plugin value";
   private static final Long TEST_PLUGIN_ID = 320L;
-  private static final boolean TEST_ADMIN_ONLY = RandomUtils.nextBoolean();
+  private static final boolean TEST_ADMIN_ONLY = ThreadLocalRandom.current().nextBoolean();
 
   @InjectMocks private LibraryPluginService service;
   @Mock private LibraryPluginRepository libraryPluginRepository;

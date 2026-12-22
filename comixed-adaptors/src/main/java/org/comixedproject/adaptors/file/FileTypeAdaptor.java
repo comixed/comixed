@@ -21,11 +21,11 @@ package org.comixedproject.adaptors.file;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import lombok.*;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.tika.Tika;
 import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
@@ -76,7 +76,7 @@ public class FileTypeAdaptor {
       final String subtype = this.getSubtype(input);
       Optional<ArchiveAdaptorDefinition> adaptorOption =
           this.getArchiveAdaptors().stream()
-              .filter(entry -> StringUtils.equals(subtype, entry.getFormat()))
+              .filter(entry -> Objects.equals(subtype, entry.getFormat()))
               .findFirst();
       if (adaptorOption.isPresent()) {
         final ArchiveAdaptorDefinition entry = adaptorOption.get();
@@ -87,7 +87,10 @@ public class FileTypeAdaptor {
       adaptorOption =
           this.archiveAdaptors.stream()
               .filter(
-                  definition -> StringUtils.equalsIgnoreCase(definition.getExtension(), extension))
+                  definition ->
+                      definition.getExtension() == null
+                          ? extension == null
+                          : definition.getExtension().equalsIgnoreCase(extension))
               .findFirst();
       if (adaptorOption.isPresent()) {
         final ArchiveAdaptorDefinition entry = adaptorOption.get();

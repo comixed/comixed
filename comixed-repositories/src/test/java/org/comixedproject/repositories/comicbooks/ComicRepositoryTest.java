@@ -122,10 +122,11 @@ class ComicRepositoryTest extends AbstractRepositoryTest {
 
     assertTrue(
         result.stream()
-            .allMatch(summary ->
-                summary.publisher().equals("The Publisher")
-                    && summary.series().equals("The Series")
-                    && summary.volume().equals("2026")));
+            .allMatch(
+                summary ->
+                    summary.publisher().equals("The Publisher")
+                        && summary.series().equals("The Series")
+                        && summary.volume().equals("2026")));
   }
 
   @Test
@@ -135,8 +136,9 @@ class ComicRepositoryTest extends AbstractRepositoryTest {
     assertEquals(3, result.size());
     assertTrue(
         result.stream()
-            .allMatch(summary ->
-                summary.series().equals("The Series") && summary.volume().equals("2026")));
+            .allMatch(
+                summary ->
+                    summary.series().equals("The Series") && summary.volume().equals("2026")));
   }
 
   @Test

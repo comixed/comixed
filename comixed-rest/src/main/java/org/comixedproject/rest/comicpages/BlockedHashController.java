@@ -19,7 +19,6 @@
 package org.comixedproject.rest.comicpages;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -66,7 +65,6 @@ public class BlockedHashController {
    * @return the list of blocked page hashes
    */
   @GetMapping(value = "/api/pages/blocked", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.blocked-hash.get-all")
   @JsonView(View.BlockedHashListView.class)
   public List<BlockedHash> getAll() {
     log.info("Load all blocked pages");
@@ -81,7 +79,6 @@ public class BlockedHashController {
    * @throws BlockedHashException if an error occurs
    */
   @GetMapping(value = "/api/pages/blocked/{hash}", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.blocked-hash.get-one")
   public BlockedHash getByHash(@PathVariable("hash") final String hash)
       throws BlockedHashException {
     log.info("Loading blocked page: hash={}", hash);
@@ -98,7 +95,6 @@ public class BlockedHashController {
    */
   @PutMapping(value = "/api/pages/blocked/{hash}")
   @JsonView(View.BlockedHashView.class)
-  @Timed(value = "comixed.blocked-hash.update")
   @PreAuthorize("hasRole('ADMIN')")
   public BlockedHash updateBlockedPage(
       @PathVariable("hash") final String hash, @RequestBody final BlockedHash blockedHash)
@@ -118,7 +114,6 @@ public class BlockedHashController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.add")
   public void blockPageHashes(@RequestBody final SetBlockedPageRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Block {} hash{}", hashes.size(), hashes.size() == 1 ? "" : "es");
@@ -132,7 +127,6 @@ public class BlockedHashController {
    */
   @PostMapping(value = "/api/pages/blocked/mark", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.mark-pages")
   public void markPagesWithHash(@RequestBody final MarkPageWithHashRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Marking pages with hash for deletion");
@@ -149,7 +143,6 @@ public class BlockedHashController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.unblock-pages")
   public void unblockPageHashes(@RequestBody final SetBlockedPageRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Unblock {} hash{}", hashes.size(), hashes.size() == 1 ? "" : "es");
@@ -163,7 +156,6 @@ public class BlockedHashController {
    */
   @PostMapping(value = "/api/pages/blocked/unmark", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.unmark")
   public void unmarkPagesWithHash(@RequestBody final UnmarkPageWithHashRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Unmarking pages with hash for deletion");
@@ -177,7 +169,6 @@ public class BlockedHashController {
    * @throws IOException if an error occurs
    */
   @GetMapping(value = "/api/pages/blocked/file", produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.blocked-hash.download")
   public DownloadDocument downloadFile() throws IOException {
     log.info("Downloading blocked page file");
     return this.blockedHashService.createFile();
@@ -194,7 +185,6 @@ public class BlockedHashController {
   @PostMapping(value = "/api/pages/blocked/file", produces = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.BlockedHashListView.class)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.upload")
   public List<BlockedHash> uploadFile(final MultipartFile file)
       throws BlockedHashException, IOException {
     log.info("Received uploaded blocked page file: {}", file.getOriginalFilename());
@@ -213,7 +203,6 @@ public class BlockedHashController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.BlockedHashListView.class)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.delete-pages")
   public List<String> deleteBlockedPages(@RequestBody final DeleteBlockedPagesRequest request) {
     final List<String> hashes = request.getHashes();
     log.info("Deleting {} blocked hash{}", hashes.size(), hashes.size() == 1 ? "" : "es");
@@ -229,7 +218,6 @@ public class BlockedHashController {
    */
   @GetMapping(value = "/api/pages/blocked/{hash}/content")
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.get-content")
   public ResponseEntity<byte[]> getThumbnail(@PathVariable("hash") final String hash)
       throws BlockedHashException {
     log.info("Loading thumbnail for blocked hash: {}", hash);
@@ -257,7 +245,6 @@ public class BlockedHashController {
       value = "/api/pages/blocked/add/selected",
       produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.mark-selected-hashes")
   public void blockSelectedHashes(final HttpSession session) {
     log.info("Blocking selected hashes");
     this.blockedHashService.blockPages(this.selectedHashManager.load(session).stream().toList());
@@ -273,7 +260,6 @@ public class BlockedHashController {
       value = "/api/pages/blocked/remove/selected",
       produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.blocked-hash.mark-selected-hashes")
   public void unblockSelectedHashes(final HttpSession session) {
     log.info("Unblocking selected hashes");
     this.blockedHashService.unblockPages(this.selectedHashManager.load(session).stream().toList());

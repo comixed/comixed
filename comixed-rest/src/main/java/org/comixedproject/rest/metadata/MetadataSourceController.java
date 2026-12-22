@@ -19,7 +19,6 @@
 package org.comixedproject.rest.metadata;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.metadata.MetadataSource;
@@ -49,7 +48,6 @@ public class MetadataSourceController {
    */
   @GetMapping(value = "/api/metadata/sources", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata-source.get-all")
   @JsonView(View.MetadataSourceListView.class)
   public List<MetadataSource> loadMetadataSources() {
     log.info("Loading metadata source list");
@@ -68,7 +66,6 @@ public class MetadataSourceController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata-source.create")
   @JsonView(View.MetadataSourceView.class)
   public MetadataSource create(@RequestBody final UpdateMetadataSourceRequest request)
       throws MetadataSourceException {
@@ -86,7 +83,6 @@ public class MetadataSourceController {
    */
   @GetMapping(value = "/api/metadata/sources/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata-source.get-one")
   @JsonView(View.MetadataSourceView.class)
   public MetadataSource getOne(@PathVariable("id") final Long id) throws MetadataSourceException {
     log.info("Getting metadata source: id={}", id);
@@ -106,7 +102,6 @@ public class MetadataSourceController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata-source.update")
   @JsonView(View.MetadataSourceView.class)
   public MetadataSource update(
       @PathVariable("sourceId") final Long sourceId,
@@ -126,7 +121,6 @@ public class MetadataSourceController {
    */
   @DeleteMapping(value = "/api/metadata/sources/{id}")
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.metadata-source.delete")
   @JsonView(View.MetadataSourceListView.class)
   public List<MetadataSource> delete(@PathVariable("id") final Long id)
       throws MetadataSourceException {

@@ -20,7 +20,7 @@ jobs:
         with:
           route: DELETE /repos/:repository/issues/:issue/labels/:label
           repository: ${{ github.repository }}
-          issue: ${{ github.issue.number }}
+          issue: ${{ github.event.issue.number }}
           label: needs-reply
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

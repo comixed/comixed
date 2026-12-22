@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.library.PublishRemoteLibraryUpdateAction;
 import org.comixedproject.model.comicbooks.Comic;
@@ -42,9 +42,11 @@ import org.mockito.quality.Strictness;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class RemoteLibraryStateServiceTest {
-  private static final long TEST_COMIC_COUNT = Math.abs(RandomUtils.nextLong());
-  private static final long TEST_DELETED_COMIC_COUNT = Math.abs(RandomUtils.nextLong());
-  private static final long TEST_DUPLICATE_COMIC_COUNT = Math.abs(RandomUtils.nextLong());
+  private static final long TEST_COMIC_COUNT = Math.abs(ThreadLocalRandom.current().nextLong());
+  private static final long TEST_DELETED_COMIC_COUNT =
+      Math.abs(ThreadLocalRandom.current().nextLong());
+  private static final long TEST_DUPLICATE_COMIC_COUNT =
+      Math.abs(ThreadLocalRandom.current().nextLong());
 
   @InjectMocks private RemoteLibraryStateService service;
   @Mock private ComicStateAdaptor comicStateAdaptor;

@@ -22,6 +22,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -53,6 +54,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -78,6 +80,7 @@ import org.xml.sax.InputSource;
 class CatalogNavigationHttpTest {
   @SpringBootConfiguration
   @EnableAutoConfiguration
+  @EnableWebSecurity
   static class TestApplication {}
 
   private static final UUID PUBLICATION_ID =
@@ -95,7 +98,6 @@ class CatalogNavigationHttpTest {
   private static final String DC_NAMESPACE = "http://purl.org/dc/terms/";
 
   @Autowired private MockMvc mockMvc;
-
   @MockitoBean private CatalogNavigationService catalogNavigationService;
   @MockitoBean private PublicationCatalogService publicationCatalogService;
   @MockitoBean private PublicationAcquisitionService publicationAcquisitionService;
@@ -211,7 +213,8 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getRootCatalogAsOPDS1() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog").accept(OPDS1Feed.MEDIA_TYPE).with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS1Feed.MEDIA_TYPE)))
         .andExpect(content().string(containsString("<feed")))
@@ -230,7 +233,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getRootCatalogAsOPDS2() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS2NavigationFeed.MEDIA_TYPE)))
         .andExpect(content().string(containsString("\"metadata\"")))
@@ -259,7 +265,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS1Feed.MEDIA_TYPE)))
         .andExpect(content().string(containsString("<title>All Comics</title>")))
@@ -291,7 +300,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"All Comics\"")))
@@ -323,7 +335,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS1Feed.MEDIA_TYPE)))
         .andExpect(content().string(containsString("<title>Unread Comics</title>")))
@@ -355,7 +370,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Unread Comics\"")))
@@ -373,7 +391,10 @@ class CatalogNavigationHttpTest {
         .thenReturn(characterNavigation("all"));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/characters").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/characters")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>All Comics Characters</title>")))
@@ -392,7 +413,10 @@ class CatalogNavigationHttpTest {
         .thenReturn(characterNavigation("all"));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/characters").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/characters")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"All Comics Characters\"")))
@@ -411,7 +435,10 @@ class CatalogNavigationHttpTest {
         .thenReturn(characterNavigation("unread"));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread/characters").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/characters")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>Unread Comics Characters</title>")))
@@ -430,7 +457,10 @@ class CatalogNavigationHttpTest {
         .thenReturn(characterNavigation("unread"));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread/characters").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/characters")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Unread Comics Characters\"")))
@@ -473,7 +503,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/series").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/series")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>All Comics Series</title>")))
@@ -505,7 +538,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/series").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/series")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"All Comics Series\"")))
@@ -537,7 +573,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread/series").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/series")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>Unread Comics Series</title>")))
@@ -570,7 +609,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread/series").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/series")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Unread Comics Series\"")))
@@ -605,7 +647,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getRootCatalogWithUnsupportedAcceptHeader() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog").accept(MediaType.APPLICATION_PDF))
+        .perform(
+            get("/opds/catalog")
+                .accept(MediaType.APPLICATION_PDF)
+                .with(user("user").roles("READER")))
         .andExpect(status().isNotAcceptable());
   }
 
@@ -613,7 +658,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getPublishersAsOPDS1() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/publishers").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/publishers")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS1Feed.MEDIA_TYPE)))
         .andExpect(content().string(containsString("<feed")))
@@ -625,7 +673,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getPublishersAsOPDS2() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/publishers").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/publishers")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS2NavigationFeed.MEDIA_TYPE)))
         .andExpect(content().string(containsString("\"metadata\"")))
@@ -655,7 +706,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/publishers").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/publishers")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>All Comics Publishers</title>")))
@@ -687,7 +741,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/publishers").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/publishers")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"All Comics Publishers\"")))
@@ -719,7 +776,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread/publishers").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/publishers")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>Unread Comics Publishers</title>")))
@@ -752,7 +812,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread/publishers").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/publishers")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Unread Comics Publishers\"")))
@@ -767,7 +830,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getPublisherSeriesAsOPDS1() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/publishers/marvel/series").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/publishers/marvel/series")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS1Feed.MEDIA_TYPE)))
         .andExpect(content().string(containsString("<feed")))
@@ -799,7 +865,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/publishers/marvel/series").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/publishers/marvel/series")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>Marvel</title>")))
@@ -838,7 +907,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/all/publishers/marvel/series")
-                .accept(OPDS2NavigationFeed.MEDIA_TYPE))
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Marvel\"")))
@@ -876,7 +946,10 @@ class CatalogNavigationHttpTest {
                                 CatalogNavigationLink.TargetType.NAVIGATION))))));
 
     this.mockMvc
-        .perform(get("/opds/catalog/unread/publishers/marvel/series").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/publishers/marvel/series")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1Feed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<title>Marvel</title>")))
@@ -917,7 +990,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/unread/publishers/marvel/series")
-                .accept(OPDS2NavigationFeed.MEDIA_TYPE))
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Marvel\"")))
@@ -938,7 +1012,9 @@ class CatalogNavigationHttpTest {
   void getPublisherSeriesAsOPDS2() throws Exception {
     this.mockMvc
         .perform(
-            get("/opds/catalog/publishers/marvel/series").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+            get("/opds/catalog/publishers/marvel/series")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"metadata\"")))
@@ -955,7 +1031,8 @@ class CatalogNavigationHttpTest {
         this.mockMvc
             .perform(
                 get("/opds/catalog/publishers/marvel/series/amazing-spider-man")
-                    .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                    .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                    .with(user("user").roles("READER")))
             .andExpect(status().isOk())
             .andExpect(
                 content().contentType(MediaType.parseMediaType(OPDS1PublicationFeed.MEDIA_TYPE)))
@@ -993,7 +1070,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/unread/publishers/marvel/series/amazing-spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<feed")))
@@ -1018,7 +1096,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/unread/publishers/marvel/series/amazing-spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")))
@@ -1037,7 +1116,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getAllComicsUnsupportedTagCategoryAsOPDS2ReturnsBadRequest() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/all/unsupported").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/unsupported")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.catalogNavigationService);
@@ -1049,7 +1131,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void getUnreadComicsUnsupportedTagCategoryAsOPDS1ReturnsBadRequest() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/unread/unsupported").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/unsupported")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.catalogNavigationService);
@@ -1062,7 +1147,9 @@ class CatalogNavigationHttpTest {
   void getAllComicsUnsupportedTagPublicationCategoryAsOPDS1ReturnsBadRequest() throws Exception {
     this.mockMvc
         .perform(
-            get("/opds/catalog/all/unsupported/batman").accept(OPDS1PublicationFeed.MEDIA_TYPE))
+            get("/opds/catalog/all/unsupported/batman")
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.publicationCatalogService);
@@ -1074,7 +1161,9 @@ class CatalogNavigationHttpTest {
   void getUnreadComicsUnsupportedTagPublicationCategoryAsOPDS2ReturnsBadRequest() throws Exception {
     this.mockMvc
         .perform(
-            get("/opds/catalog/unread/unsupported/batman").accept(OPDS2PublicationFeed.MEDIA_TYPE))
+            get("/opds/catalog/unread/unsupported/batman")
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.publicationCatalogService);
@@ -1085,7 +1174,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getAllComicsUnsupportedTagCategoryReturnsBadRequest() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/all/unsupported").accept(OPDS1Feed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/unsupported")
+                .accept(OPDS1Feed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.catalogNavigationService);
@@ -1097,7 +1189,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(username = "reader@example.com", roles = "READER")
   void getUnreadComicsUnsupportedTagCategoryReturnsBadRequest() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/unread/unsupported").accept(OPDS2NavigationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/unread/unsupported")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.catalogNavigationService);
@@ -1110,7 +1205,9 @@ class CatalogNavigationHttpTest {
   void getAllComicsUnsupportedTagPublicationCategoryReturnsBadRequest() throws Exception {
     this.mockMvc
         .perform(
-            get("/opds/catalog/all/unsupported/batman").accept(OPDS2PublicationFeed.MEDIA_TYPE))
+            get("/opds/catalog/all/unsupported/batman")
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.publicationCatalogService);
@@ -1122,7 +1219,9 @@ class CatalogNavigationHttpTest {
   void getUnreadComicsUnsupportedTagPublicationCategoryReturnsBadRequest() throws Exception {
     this.mockMvc
         .perform(
-            get("/opds/catalog/unread/unsupported/batman").accept(OPDS1PublicationFeed.MEDIA_TYPE))
+            get("/opds/catalog/unread/unsupported/batman")
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isBadRequest());
 
     verifyNoInteractions(this.publicationCatalogService);
@@ -1136,7 +1235,10 @@ class CatalogNavigationHttpTest {
         .thenReturn(List.of(this.publication));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/characters/batman").accept(OPDS1PublicationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/characters/batman")
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<feed")))
@@ -1156,7 +1258,10 @@ class CatalogNavigationHttpTest {
         .thenReturn(List.of(this.publication));
 
     this.mockMvc
-        .perform(get("/opds/catalog/all/characters/batman").accept(OPDS2PublicationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/all/characters/batman")
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"batman\"")))
@@ -1176,7 +1281,9 @@ class CatalogNavigationHttpTest {
 
     this.mockMvc
         .perform(
-            get("/opds/catalog/unread/characters/batman").accept(OPDS1PublicationFeed.MEDIA_TYPE))
+            get("/opds/catalog/unread/characters/batman")
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<feed")))
@@ -1199,7 +1306,9 @@ class CatalogNavigationHttpTest {
 
     this.mockMvc
         .perform(
-            get("/opds/catalog/unread/characters/batman").accept(OPDS2PublicationFeed.MEDIA_TYPE))
+            get("/opds/catalog/unread/characters/batman")
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"batman\"")))
@@ -1246,7 +1355,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/all/series/amazing-spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("Amazing Spider-Man #1")))
@@ -1269,7 +1379,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/all/series/amazing-spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")))
@@ -1292,7 +1403,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/unread/series/amazing-spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("Amazing Spider-Man #1")))
@@ -1316,7 +1428,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/unread/series/amazing-spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")))
@@ -1363,7 +1476,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publishers/marvel/series/amazing-spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS1PublicationFeed.MEDIA_TYPE)))
         .andExpect(content().string(not(containsString("Amazing Spider-Man #1"))));
@@ -1380,7 +1494,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publishers/marvel/series/amazing-spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.parseMediaType(OPDS1PublicationFeed.MEDIA_TYPE)))
         .andExpect(content().string(not(containsString("Amazing Spider-Man #1"))));
@@ -1394,7 +1509,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publishers/marvel/series/amazing-spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"metadata\"")))
@@ -1419,7 +1535,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publishers/marvel/series/amazing-spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"numberOfItems\":1")))
@@ -1439,7 +1556,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publishers/marvel/series/amazing-spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"numberOfItems\":1")))
@@ -1458,7 +1576,8 @@ class CatalogNavigationHttpTest {
         this.mockMvc
             .perform(
                 get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                    .accept(OPDS1PublicationEntry.MEDIA_TYPE))
+                    .accept(OPDS1PublicationEntry.MEDIA_TYPE)
+                    .with(user("user").roles("READER")))
             .andExpect(status().isOk())
             .andExpect(
                 content().contentType(MediaType.parseMediaType(OPDS1PublicationEntry.MEDIA_TYPE)))
@@ -1502,7 +1621,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                .accept(OPDS2Publication.MEDIA_TYPE))
+                .accept(OPDS2Publication.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2Publication.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")))
@@ -1523,7 +1643,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                .accept(OPDS2Publication.MEDIA_TYPE))
+                .accept(OPDS2Publication.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.publicationCatalogService).findById(PUBLICATION_ID);
@@ -1541,7 +1662,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                .accept(OPDS2Publication.MEDIA_TYPE))
+                .accept(OPDS2Publication.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.publicationCatalogService).findById(PUBLICATION_ID);
@@ -1559,7 +1681,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                .accept(OPDS2Publication.MEDIA_TYPE))
+                .accept(OPDS2Publication.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.publicationCatalogService).findById(PUBLICATION_ID);
@@ -1572,7 +1695,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                .accept(MediaType.APPLICATION_PDF))
+                .accept(MediaType.APPLICATION_PDF)
+                .with(user("user").roles("READER")))
         .andExpect(status().isNotAcceptable());
   }
 
@@ -1580,7 +1704,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void getSearchDescription() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/search.xml").accept(OpenSearchDescription.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/search.xml")
+                .accept(OpenSearchDescription.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OpenSearchDescription.MEDIA_TYPE))
         .andExpect(content().string(containsString("<OpenSearchDescription")))
@@ -1599,28 +1726,31 @@ class CatalogNavigationHttpTest {
         .perform(
             get("/opds/catalog/search")
                 .param("q", "spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("<feed")))
         .andExpect(content().string(containsString("Search results: spider-man")))
         .andExpect(content().string(containsString("Amazing Spider-Man #1")))
-        .andExpect(result -> {
-          final Document document = parseXml(result.getResponse().getContentAsString());
-          final NodeList links =
-              document.getElementsByTagNameNS("http://www.w3.org/2005/Atom", "link");
+        .andExpect(
+            result -> {
+              final Document document = parseXml(result.getResponse().getContentAsString());
+              final NodeList links =
+                  document.getElementsByTagNameNS("http://www.w3.org/2005/Atom", "link");
 
-          final boolean hasSearchLink =
-              IntStream.range(0, links.getLength())
-                  .mapToObj(index -> (Element) links.item(index))
-                  .anyMatch(link ->
-                      "search".equals(link.getAttribute("rel"))
-                          && "/opds/catalog/search.xml".equals(link.getAttribute("href"))
-                          && "application/opensearchdescription+xml"
-                              .equals(link.getAttribute("type")));
+              final boolean hasSearchLink =
+                  IntStream.range(0, links.getLength())
+                      .mapToObj(index -> (Element) links.item(index))
+                      .anyMatch(
+                          link ->
+                              "search".equals(link.getAttribute("rel"))
+                                  && "/opds/catalog/search.xml".equals(link.getAttribute("href"))
+                                  && "application/opensearchdescription+xml"
+                                      .equals(link.getAttribute("type")));
 
-          assertTrue(hasSearchLink, "Expected OPDS 1.2 search discovery link");
-        });
+              assertTrue(hasSearchLink, "Expected OPDS 1.2 search discovery link");
+            });
 
     verify(this.publicationCatalogService).search("spider-man");
     verify(this.publicationAcquisitionService).findByPublicationId(PUBLICATION_ID);
@@ -1637,7 +1767,8 @@ class CatalogNavigationHttpTest {
         .perform(
             get("/opds/catalog/search")
                 .param("q", "spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(not(containsString("Amazing Spider-Man #1"))));
@@ -1656,7 +1787,8 @@ class CatalogNavigationHttpTest {
         .perform(
             get("/opds/catalog/search")
                 .param("q", "spider-man")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(not(containsString("Amazing Spider-Man #1"))));
@@ -1673,7 +1805,8 @@ class CatalogNavigationHttpTest {
         .perform(
             get("/opds/catalog/search")
                 .param("query", "spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Search results: spider-man\"")))
@@ -1695,7 +1828,8 @@ class CatalogNavigationHttpTest {
         .perform(
             get("/opds/catalog/search")
                 .param("query", "spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"numberOfItems\":1")))
@@ -1716,7 +1850,8 @@ class CatalogNavigationHttpTest {
         .perform(
             get("/opds/catalog/search")
                 .param("query", "spider-man")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"numberOfItems\":1")))
@@ -1737,7 +1872,8 @@ class CatalogNavigationHttpTest {
             get("/opds/catalog/search")
                 .param("q", "spider-man")
                 .param("unread", "true")
-                .accept(OPDS1PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS1PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS1PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("Amazing Spider-Man #1")));
@@ -1757,7 +1893,8 @@ class CatalogNavigationHttpTest {
             get("/opds/catalog/search")
                 .param("query", "spider-man")
                 .param("unread", "true")
-                .accept(OPDS2PublicationFeed.MEDIA_TYPE))
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("reader@example.com").roles("READER")))
         .andExpect(status().isOk())
         .andExpect(content().contentTypeCompatibleWith(OPDS2PublicationFeed.MEDIA_TYPE))
         .andExpect(content().string(containsString("\"title\":\"Amazing Spider-Man #1\"")));
@@ -1770,7 +1907,10 @@ class CatalogNavigationHttpTest {
   @WithMockUser(roles = "READER")
   void searchWithoutQueryReturnsBadRequest() throws Exception {
     this.mockMvc
-        .perform(get("/opds/catalog/search").accept(OPDS2PublicationFeed.MEDIA_TYPE))
+        .perform(
+            get("/opds/catalog/search")
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isBadRequest());
   }
 
@@ -1779,7 +1919,10 @@ class CatalogNavigationHttpTest {
   void searchWithBlankQueryReturnsBadRequest() throws Exception {
     this.mockMvc
         .perform(
-            get("/opds/catalog/search").param("query", " ").accept(OPDS2PublicationFeed.MEDIA_TYPE))
+            get("/opds/catalog/search")
+                .param("query", " ")
+                .accept(OPDS2PublicationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isBadRequest());
   }
 
@@ -1794,7 +1937,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                .accept(OPDS1PublicationEntry.MEDIA_TYPE))
+                .accept(OPDS1PublicationEntry.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.publicationCatalogService).findById(PUBLICATION_ID);
@@ -1812,7 +1956,8 @@ class CatalogNavigationHttpTest {
     this.mockMvc
         .perform(
             get("/opds/catalog/publications/{publicationId}", PUBLICATION_ID)
-                .accept(OPDS1PublicationEntry.MEDIA_TYPE))
+                .accept(OPDS1PublicationEntry.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
         .andExpect(status().isNotFound());
 
     verify(this.publicationCatalogService).findById(PUBLICATION_ID);

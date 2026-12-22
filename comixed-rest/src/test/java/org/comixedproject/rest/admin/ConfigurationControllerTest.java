@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.admin.ConfigurationOption;
 import org.comixedproject.model.net.admin.FeatureEnabledResponse;
 import org.comixedproject.model.net.admin.SaveConfigurationOptionsRequest;
@@ -38,7 +38,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class ConfigurationControllerTest {
-  private static final Boolean TEST_FEATURE_ENABLED = RandomUtils.nextBoolean();
+  private static final Boolean TEST_FEATURE_ENABLED = ThreadLocalRandom.current().nextBoolean();
   private static final String TEST_FEATURE_NAME = "test.feature-name";
 
   @InjectMocks private ConfigurationController controller;

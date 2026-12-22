@@ -20,10 +20,11 @@ package org.comixedproject.service.metadata;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import lombok.NonNull;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.time.DateFormatUtils;
 import org.comixedproject.adaptors.comicbooks.FilenameScraperAdaptor;
 import org.comixedproject.adaptors.csv.CsvAdaptor;
 import org.comixedproject.model.metadata.FilenameMetadata;
@@ -146,7 +147,7 @@ public class FilenameScrapingRuleService {
       return new DownloadDocument(
           String.format(
               "ComiXed Filename Scraping Rules As Of %s.csv",
-              DateFormatUtils.format(new Date(), "yyyy-MM-dd")),
+              LocalDate.now(ZoneId.systemDefault()).toString()),
           "text/csv",
           content);
     } catch (IOException error) {
@@ -215,19 +216,20 @@ public class FilenameScrapingRuleService {
     this.filenameScrapingRuleRepository.flush();
     log.trace("Copying filename scraping rule values");
     List<FilenameScrapingRule> rulesToSave = new ArrayList<>();
-    rules.forEach(filenameScrapingRule -> {
-      final FilenameScrapingRule rule =
-          new FilenameScrapingRule(
-              this.scrubRuleName(filenameScrapingRule.getName(), rulesToSave),
-              filenameScrapingRule.getRule(),
-              rules.indexOf(filenameScrapingRule) + 1);
-      rule.setSeriesPosition(filenameScrapingRule.getSeriesPosition());
-      rule.setVolumePosition(filenameScrapingRule.getVolumePosition());
-      rule.setIssueNumberPosition(filenameScrapingRule.getIssueNumberPosition());
-      rule.setCoverDatePosition(filenameScrapingRule.getCoverDatePosition());
-      rule.setDateFormat(filenameScrapingRule.getDateFormat());
-      rulesToSave.add(rule);
-    });
+    rules.forEach(
+        filenameScrapingRule -> {
+          final FilenameScrapingRule rule =
+              new FilenameScrapingRule(
+                  this.scrubRuleName(filenameScrapingRule.getName(), rulesToSave),
+                  filenameScrapingRule.getRule(),
+                  rules.indexOf(filenameScrapingRule) + 1);
+          rule.setSeriesPosition(filenameScrapingRule.getSeriesPosition());
+          rule.setVolumePosition(filenameScrapingRule.getVolumePosition());
+          rule.setIssueNumberPosition(filenameScrapingRule.getIssueNumberPosition());
+          rule.setCoverDatePosition(filenameScrapingRule.getCoverDatePosition());
+          rule.setDateFormat(filenameScrapingRule.getDateFormat());
+          rulesToSave.add(rule);
+        });
     log.trace("Normalizing rule priorities");
     for (var priority = 0; priority < rulesToSave.size(); priority++) {
       rulesToSave.get(priority).setPriority(priority + 1);

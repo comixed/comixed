@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import java.util.*;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.metadata.MetadataAdaptorProvider;
 import org.comixedproject.metadata.MetadataAdaptorRegistry;
 import org.comixedproject.metadata.MetadataException;
@@ -169,7 +169,9 @@ class MetadataServiceTest {
       storyList.add(addPadding("STORY" + index));
       creditList.add(
           new IssueDetailsMetadata.CreditEntry(
-              ComicTagType.values()[RandomUtils.nextInt(ComicTagType.values().length)].getValue(),
+              ComicTagType.values()[
+                  ThreadLocalRandom.current().nextInt(ComicTagType.values().length)]
+                  .getValue(),
               addPadding("Person Name " + index)));
     }
     when(issueDetailsMetadata.getCharacters()).thenReturn(characterList);

@@ -64,13 +64,14 @@ public class BatchProcessesService {
     log.debug("Deleting inactive jobs");
     this.jobRepository
         .getJobNames()
-        .forEach(jobName -> {
-          try {
-            this.doDeleteInactiveJobsFor(jobName);
-          } catch (NoSuchJobException error) {
-            log.error("Failed to delete inactive executions for job: {}", jobName, error);
-          }
-        });
+        .forEach(
+            jobName -> {
+              try {
+                this.doDeleteInactiveJobsFor(jobName);
+              } catch (NoSuchJobException error) {
+                log.error("Failed to delete inactive executions for job: {}", jobName, error);
+              }
+            });
     return this.doGetAllBatchProcesses();
   }
 
@@ -82,13 +83,14 @@ public class BatchProcessesService {
    */
   public List<BatchProcessDetail> deleteSelectedJobs(final List<Long> jobIds) {
     log.debug("Deleting {} job(s) by id", jobIds.size());
-    jobIds.forEach(jobId -> {
-      final JobExecution jobExecution = this.jobRepository.getJobExecution(jobId);
-      if (Objects.nonNull(jobExecution)) {
-        log.trace("Deleting job execution: id={}", jobExecution.getId());
-        this.jobRepository.deleteJobExecution(jobExecution);
-      }
-    });
+    jobIds.forEach(
+        jobId -> {
+          final JobExecution jobExecution = this.jobRepository.getJobExecution(jobId);
+          if (Objects.nonNull(jobExecution)) {
+            log.trace("Deleting job execution: id={}", jobExecution.getId());
+            this.jobRepository.deleteJobExecution(jobExecution);
+          }
+        });
     return this.getAllBatchProcesses();
   }
 
@@ -123,8 +125,9 @@ public class BatchProcessesService {
     for (int whichInstance = 0; whichInstance < jobInstances.size(); whichInstance++) {
       final JobInstance jobInstance = jobInstances.get(whichInstance);
       if (this.jobRepository.getJobExecutions(jobInstance).stream()
-          .filter(execution ->
-              !DELETABLE_JOB_STATUSES.contains(execution.getExitStatus().getExitCode()))
+          .filter(
+              execution ->
+                  !DELETABLE_JOB_STATUSES.contains(execution.getExitStatus().getExitCode()))
           .toList()
           .isEmpty()) {
         log.debug("Deleting job instance: id={}", jobInstance.getId());
@@ -139,26 +142,31 @@ public class BatchProcessesService {
     log.debug("Loading batch process status records");
     this.jobRepository
         .getJobNames()
-        .forEach(name -> {
-          log.debug("Loading job instance for job: {}", name);
-          try {
-            final int count = Math.toIntExact(this.jobRepository.getJobInstanceCount(name));
-            this.jobRepository
-                .getJobInstances(name, 0, count)
-                .forEach(jobInstance -> {
-                  log.trace("Loading job executions for instance: {}", jobInstance.getInstanceId());
-                  final List<JobExecution> jobExecutions =
-                      this.jobRepository.getJobExecutions(jobInstance);
-                  log.trace("Getting execution details");
-                  jobExecutions.forEach(jobExecution -> {
-                    log.trace("Adding job execution: {}", jobExecution.getId());
-                    result.add(BatchProcessDetail.from(jobExecution));
-                  });
-                });
-          } catch (NoSuchJobException error) {
-            log.error("Failed to load job instance count", error);
-          }
-        });
+        .forEach(
+            name -> {
+              log.debug("Loading job instance for job: {}", name);
+              try {
+                final int count = Math.toIntExact(this.jobRepository.getJobInstanceCount(name));
+                this.jobRepository
+                    .getJobInstances(name, 0, count)
+                    .forEach(
+                        jobInstance -> {
+                          log.trace(
+                              "Loading job executions for instance: {}",
+                              jobInstance.getInstanceId());
+                          final List<JobExecution> jobExecutions =
+                              this.jobRepository.getJobExecutions(jobInstance);
+                          log.trace("Getting execution details");
+                          jobExecutions.forEach(
+                              jobExecution -> {
+                                log.trace("Adding job execution: {}", jobExecution.getId());
+                                result.add(BatchProcessDetail.from(jobExecution));
+                              });
+                        });
+              } catch (NoSuchJobException error) {
+                log.error("Failed to load job instance count", error);
+              }
+            });
 
     return result;
   }

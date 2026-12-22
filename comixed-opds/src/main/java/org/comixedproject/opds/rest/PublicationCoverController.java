@@ -49,8 +49,9 @@ public class PublicationCoverController {
 
     return this.comicService
         .getCoverPageContent(publicationId)
-        .orElseThrow(() ->
-            new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Publication not found: " + publicationId));
+        .orElseThrow(
+            () ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Publication not found: " + publicationId));
   }
 }

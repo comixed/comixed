@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.metadata.MetadataException;
 import org.comixedproject.metadata.model.IssueMetadata;
 import org.comixedproject.metadata.model.StoryMetadata;
@@ -79,7 +79,7 @@ class ComicScrapingControllerTest {
   private static final String TEST_REENCODED_MULTI_BOOKS = "The re-encoded multi-book comic list";
   private static final int TEST_PAGE_SIZE = 25;
   private static final int TEST_PAGE_NUMBER = 3;
-  private static final Boolean TEST_MATCH_PUBLISHER = RandomUtils.nextBoolean();
+  private static final Boolean TEST_MATCH_PUBLISHER = ThreadLocalRandom.current().nextBoolean();
   private static final String TEST_EMAIL = "user@comixedproject.org";
   private static final String TEST_STORY_NAME = "The Story Name";
   private static final String TEST_SORT_FIELD = "publisher";

@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.HashSet;
@@ -36,6 +35,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -45,14 +45,10 @@ import org.mockito.quality.Strictness;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class LibraryScannerServiceTest {
-  private static final String TEST_ROOT_DIRECTORY =
-      new File("target/test-classes").getAbsolutePath();
-  private static final String TEST_COMIC_FILENAME =
-      new File("target/test-classes/example.cbz").getAbsolutePath();
-  private static final String TEST_MISSING_COMIC_FILENAME = TEST_COMIC_FILENAME + "-not-found";
   private static final String TEST_RELATIVE_FILENAME = "example.cbz";
 
   @InjectMocks private LibraryScannerService scanner;
+  @TempDir Path tempDir;
   @Mock private ConfigurationService configurationService;
   @Mock private OldComicService comicService;
   @Mock private ComicFileService comicFileService;
@@ -66,16 +62,29 @@ class LibraryScannerServiceTest {
   private Set<String> missingComicSet = new HashSet<>();
   private Set<String> notMissingComicSet = new HashSet<>();
 
+  private String testRootDirectory;
+  private String testComicFilename;
+  private String testMissingComicFilename;
+
   @BeforeEach
-  void setUp() {
-    when(configurationService.getOptionValue(anyString())).thenReturn(TEST_ROOT_DIRECTORY);
-    missingComicSet.add(TEST_COMIC_FILENAME);
-    missingComicSet.add(TEST_MISSING_COMIC_FILENAME);
+  void setUp() throws IOException {
+    testRootDirectory = tempDir.toAbsolutePath().toString();
+    testComicFilename = tempDir.resolve("example.cbz").toAbsolutePath().toString();
+    testMissingComicFilename = testComicFilename + "-not-found";
+
+    Files.createFile(Path.of(testComicFilename));
+
+    when(configurationService.getOptionValue(anyString())).thenReturn(testRootDirectory);
+
+    missingComicSet.add(testComicFilename);
+    missingComicSet.add(testMissingComicFilename);
     when(comicService.getAllComicsByMissingFlag(true)).thenReturn(missingComicSet);
-    notMissingComicSet.add(TEST_COMIC_FILENAME);
-    notMissingComicSet.add(TEST_MISSING_COMIC_FILENAME);
+
+    notMissingComicSet.add(testComicFilename);
+    notMissingComicSet.add(testMissingComicFilename);
     when(comicService.getAllComicsByMissingFlag(false)).thenReturn(notMissingComicSet);
-    when(resolvedPath.toString()).thenReturn(TEST_COMIC_FILENAME);
+
+    when(resolvedPath.toString()).thenReturn(testComicFilename);
     when(keyWatchablePath.resolve(any(Path.class))).thenReturn(resolvedPath);
     when(key.watchable()).thenReturn(keyWatchablePath);
     when(watchEventPath.toString()).thenReturn(TEST_RELATIVE_FILENAME);
@@ -116,7 +125,7 @@ class LibraryScannerServiceTest {
   void optionChanged_fileNotDirectory() {
     scanner.rootDirectory = null;
 
-    scanner.optionChanged(CFG_LIBRARY_ROOT_DIRECTORY, TEST_COMIC_FILENAME);
+    scanner.optionChanged(CFG_LIBRARY_ROOT_DIRECTORY, testComicFilename);
 
     assertNull(scanner.rootDirectory);
     assertNull(scanner.watchService);
@@ -129,20 +138,20 @@ class LibraryScannerServiceTest {
   void optionChanged() {
     scanner.rootDirectory = null;
 
-    scanner.optionChanged(CFG_LIBRARY_ROOT_DIRECTORY, TEST_ROOT_DIRECTORY);
+    scanner.optionChanged(CFG_LIBRARY_ROOT_DIRECTORY, testRootDirectory);
 
-    assertEquals(TEST_ROOT_DIRECTORY, scanner.rootDirectory);
+    assertEquals(testRootDirectory, scanner.rootDirectory);
     assertNotNull(scanner.watchService);
 
-    verify(comicService).markComicAsFound(TEST_COMIC_FILENAME);
-    verify(comicService).markComicAsMissing(TEST_MISSING_COMIC_FILENAME);
+    verify(comicService).markComicAsFound(testComicFilename);
+    verify(comicService).markComicAsMissing(testMissingComicFilename);
   }
 
   @Test
   void watchDirectory_fileNotDirectory() throws IOException, InterruptedException {
     scanner.watchService = watchService;
 
-    scanner.watchDirectory(TEST_ROOT_DIRECTORY.substring(0, TEST_ROOT_DIRECTORY.length() - 1));
+    scanner.watchDirectory(testRootDirectory.substring(0, testRootDirectory.length() - 1));
 
     assertNull(scanner.watchService);
 
@@ -156,8 +165,8 @@ class LibraryScannerServiceTest {
 
     scanner.processWatchEvent(key, watchEvent);
 
-    verify(comicService).filenameFound(TEST_COMIC_FILENAME);
-    verify(comicFileService).discoverComicFile(TEST_COMIC_FILENAME);
+    verify(comicService).filenameFound(testComicFilename);
+    verify(comicFileService).discoverComicFile(testComicFilename);
   }
 
   @Test
@@ -167,8 +176,8 @@ class LibraryScannerServiceTest {
 
     scanner.processWatchEvent(key, watchEvent);
 
-    verify(comicService).filenameFound(TEST_COMIC_FILENAME);
-    verify(comicService).markComicAsFound(TEST_COMIC_FILENAME);
+    verify(comicService).filenameFound(testComicFilename);
+    verify(comicService).markComicAsFound(testComicFilename);
   }
 
   @Test
@@ -177,7 +186,7 @@ class LibraryScannerServiceTest {
 
     scanner.processWatchEvent(key, watchEvent);
 
-    verify(comicService).markComicAsMissing(TEST_COMIC_FILENAME);
+    verify(comicService).markComicAsMissing(testComicFilename);
   }
 
   @Test
@@ -186,8 +195,8 @@ class LibraryScannerServiceTest {
 
     scanner.processWatchEvent(key, watchEvent);
 
-    verify(comicService).filenameFound(TEST_COMIC_FILENAME);
-    verify(comicService).markComicAsFound(TEST_COMIC_FILENAME);
+    verify(comicService).filenameFound(testComicFilename);
+    verify(comicService).markComicAsFound(testComicFilename);
   }
 
   @Test
@@ -196,7 +205,7 @@ class LibraryScannerServiceTest {
 
     scanner.processWatchEvent(key, watchEvent);
 
-    verify(comicService).filenameFound(TEST_COMIC_FILENAME);
-    verify(comicService).markComicAsFound(TEST_COMIC_FILENAME);
+    verify(comicService).filenameFound(testComicFilename);
+    verify(comicService).markComicAsFound(testComicFilename);
   }
 }

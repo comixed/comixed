@@ -338,19 +338,20 @@ public class ReadingListService {
    */
   public void deleteReadingLists(final String email, final Set<Long> ids)
       throws ReadingListException {
-    ids.forEach(id -> {
-      try {
-        final ReadingList readingList = this.doLoadReadingListForOwner(id, email);
-        log.trace("Deleting reading list");
-        this.readingListRepository.delete(readingList);
-        log.trace("Publishing deletion");
-        this.publishReadingListDeletedAction.publish(readingList);
-      } catch (ReadingListException error) {
-        log.error("Failed to delete reading list", error);
-      } catch (PublishingException error) {
-        log.error("Failed to publish reading list deletion", error);
-      }
-    });
+    ids.forEach(
+        id -> {
+          try {
+            final ReadingList readingList = this.doLoadReadingListForOwner(id, email);
+            log.trace("Deleting reading list");
+            this.readingListRepository.delete(readingList);
+            log.trace("Publishing deletion");
+            this.publishReadingListDeletedAction.publish(readingList);
+          } catch (ReadingListException error) {
+            log.error("Failed to delete reading list", error);
+          } catch (PublishingException error) {
+            log.error("Failed to publish reading list deletion", error);
+          }
+        });
   }
 
   /**
@@ -363,13 +364,15 @@ public class ReadingListService {
     log.trace("Deleting all reading list entries for comic book: id={}", comic.getComicId());
     this.readingListRepository
         .getReadingListsWithComic(comic.getComicId())
-        .forEach(readingList -> {
-          log.trace(
-              "Removing comic book from reading list: list id={}", readingList.getReadingListId());
-          readingList.getEntryIds().remove(comic.getComicId());
-          log.trace("Saving reading list");
-          this.readingListRepository.save(readingList);
-        });
+        .forEach(
+            readingList -> {
+              log.trace(
+                  "Removing comic book from reading list: list id={}",
+                  readingList.getReadingListId());
+              readingList.getEntryIds().remove(comic.getComicId());
+              log.trace("Saving reading list");
+              this.readingListRepository.save(readingList);
+            });
   }
 
   /**

@@ -18,8 +18,6 @@
 
 package org.comixedproject.adaptors.comicbooks;
 
-import static org.apache.commons.lang.StringUtils.leftPad;
-
 import java.io.File;
 import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
@@ -30,7 +28,6 @@ import java.util.regex.Pattern;
 import lombok.Getter;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.SystemUtils;
 import org.comixedproject.model.library.PublicationDetail;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -60,7 +57,7 @@ public class ComicFileAdaptor {
 
   private final SimpleDateFormat coverDateFormat = new SimpleDateFormat("MMM yyyy");
 
-  @Getter boolean caseSensitiveFilenames = !SystemUtils.IS_OS_WINDOWS;
+  @Getter boolean caseSensitiveFilenames = File.separatorChar != '\\';
 
   /**
    * Looks for the next available filename for a comic file.
@@ -195,6 +192,13 @@ public class ComicFileAdaptor {
         .replaceAll("\\s+", " ");
   }
 
+  private static String padWithZeroes(final String value, final int length) {
+    if (value == null || value.length() >= length) {
+      return value;
+    }
+    return "0".repeat(length - value.length()) + value;
+  }
+
   private String checkForPadding(final String rule, final String placeholder, final String value) {
     log.trace(
         "Checking if value needs padding: rule={} placeholder={} value={}",
@@ -208,7 +212,7 @@ public class ComicFileAdaptor {
       final String fullValue = matcher.group(1);
       final int length =
           Integer.parseInt(fullValue.substring(fullValue.indexOf("(") + 1, fullValue.length() - 1));
-      return leftPad(value, length, "0");
+      return padWithZeroes(value, length);
     } else {
       log.trace("Not padding value");
       return value;

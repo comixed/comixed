@@ -31,5 +31,5 @@ This repository uses **Conventional Commits** and **Squash Merging** to automate
 
 - [ ] My PR title follows the Conventional Commits format above
 - [ ] I have written unit tests to verify my changes.
-- [ ] I have run `./mvnw test` locally and all tests pass
+- [ ] I have run `./gradlew test` locally and all tests pass
 - [ ] I have updated documentation (`README.md`, `CONFIGURATION.md`, etc.) where applicable

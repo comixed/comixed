@@ -22,9 +22,12 @@ import static org.comixedproject.batch.library.OrganizeLibraryConfiguration.ORGA
 import static org.comixedproject.batch.library.OrganizeLibraryConfiguration.ORGANIZE_LIBRARY_JOB_TARGET_DIRECTORY;
 import static org.comixedproject.service.admin.ConfigurationService.CFG_DONT_MOVE_UNSCRAPED_COMICS;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
 import org.comixedproject.adaptors.comicbooks.ComicFileAdaptor;
@@ -36,6 +39,7 @@ import org.comixedproject.service.admin.ConfigurationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -50,18 +54,6 @@ class MoveComicFilesProcessorTest {
   private static final String TEST_TARGET_DIRECTORY = "the target directory";
   private static final String TEST_RENAMING_RULE = "the renaming rule";
   private static final ArchiveType TEST_ARCHIVE_TYPE = ArchiveType.CBZ;
-  private static final String TEST_REBUILT_FILENAME =
-      new File("target/test-classes/rebuilt-example.cbz").getAbsolutePath();
-  private static final String TEST_REBUILT_FILENAME_FROM_RULE =
-      new File(TEST_REBUILT_FILENAME).getName();
-  private static final String TEST_SOURCE_FILENAME =
-      new File("target/test-classes/example.cbz").getAbsolutePath();
-  private static final String TEST_SOURCE_METADATA_FILENAME =
-      new File("target/test-classes/example-metadata.xml").getAbsolutePath();
-  private static final String TEST_SOURCE_METADATA_FILENAME_NOT_EXISTS =
-      new File("target/test-classes/example-metadata-farkle.xml").getAbsolutePath();
-  private static final String TEST_TARGET_METADATA_FILENAME =
-      new File("target/test-classes/example-metadata.xml-out").getAbsolutePath();
 
   @InjectMocks private MoveComicFilesProcessor processor;
   @Mock private ConfigurationService configurationService;
@@ -77,35 +69,53 @@ class MoveComicFilesProcessorTest {
   @Captor private ArgumentCaptor<File> moveFileSourceArgumentCaptor;
   @Captor private ArgumentCaptor<File> moveFileTargetArgumentCaptor;
 
+  @TempDir Path tempDir;
+
+  private String testRebuiltFilename;
+  private String testRebuiltFilenameFromRule;
+  private String testSourceFilename;
+  private String testSourceMetadataFilename;
+  private String testSourceMetadataFilenameNotExists;
+  private String testTargetMetadataFilename;
+
   @BeforeEach
   void setUp() throws IOException {
-    Mockito.when(configurationService.isFeatureEnabled(CFG_DONT_MOVE_UNSCRAPED_COMICS))
-        .thenReturn(false);
-    Mockito.when(jobParameters.getString(ORGANIZE_LIBRARY_JOB_TARGET_DIRECTORY))
+    testRebuiltFilename = tempDir.resolve("rebuilt-example.cbz").toAbsolutePath().toString();
+    testRebuiltFilenameFromRule = new File(testRebuiltFilename).getName();
+    testSourceFilename = tempDir.resolve("example.cbz").toAbsolutePath().toString();
+    testSourceMetadataFilename =
+        tempDir.resolve("example-metadata.xml").toAbsolutePath().toString();
+    testSourceMetadataFilenameNotExists =
+        tempDir.resolve("example-metadata-farkle.xml").toAbsolutePath().toString();
+    testTargetMetadataFilename =
+        tempDir.resolve("example-metadata.xml-out").toAbsolutePath().toString();
+
+    Files.copy(
+        Path.of("src/test/resources/example-metadata.xml"), Path.of(testSourceMetadataFilename));
+    when(configurationService.isFeatureEnabled(CFG_DONT_MOVE_UNSCRAPED_COMICS)).thenReturn(false);
+    when(jobParameters.getString(ORGANIZE_LIBRARY_JOB_TARGET_DIRECTORY))
         .thenReturn(TEST_TARGET_DIRECTORY);
-    Mockito.when(jobParameters.getString(ORGANIZE_LIBRARY_JOB_RENAMING_RULE))
+    when(jobParameters.getString(ORGANIZE_LIBRARY_JOB_RENAMING_RULE))
         .thenReturn(TEST_RENAMING_RULE);
-    Mockito.when(organizingComic.getArchiveType()).thenReturn(TEST_ARCHIVE_TYPE);
-    Mockito.when(comicFile.exists()).thenReturn(true);
-    Mockito.when(organizingComic.getFile()).thenReturn(comicFile);
-    Mockito.when(organizingComic.getFilename()).thenReturn(TEST_SOURCE_FILENAME);
-    Mockito.when(organizingComic.getFilename()).thenReturn(TEST_SOURCE_FILENAME);
-    Mockito.when(
-            comicFileAdaptor.findAvailableFilename(
-                Mockito.anyString(), Mockito.anyString(), Mockito.anyInt(), Mockito.anyString()))
-        .thenReturn(TEST_REBUILT_FILENAME);
-    Mockito.when(comicFileAdaptor.standardizeFilename(Mockito.anyString()))
-        .thenReturn(TEST_REBUILT_FILENAME_FROM_RULE);
-    Mockito.when(
-            comicFileAdaptor.createFilenameFromRule(
-                Mockito.any(PublicationDetail.class),
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyString()))
-        .thenReturn(TEST_REBUILT_FILENAME_FROM_RULE);
-    Mockito.when(comicAdaptor.getMetadataFilename(Mockito.anyString()))
-        .thenReturn(TEST_SOURCE_METADATA_FILENAME_NOT_EXISTS);
-    Mockito.when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class)))
+    when(organizingComic.getArchiveType()).thenReturn(TEST_ARCHIVE_TYPE);
+    when(comicFile.exists()).thenReturn(true);
+    when(organizingComic.getFile()).thenReturn(comicFile);
+    when(organizingComic.getFilename()).thenReturn(testSourceFilename);
+    when(organizingComic.getFilename()).thenReturn(testSourceFilename);
+    when(comicFileAdaptor.findAvailableFilename(
+            Mockito.anyString(), Mockito.anyString(), Mockito.anyInt(), Mockito.anyString()))
+        .thenReturn(testRebuiltFilename);
+    when(comicFileAdaptor.standardizeFilename(Mockito.anyString()))
+        .thenReturn(testRebuiltFilenameFromRule);
+    when(comicFileAdaptor.createFilenameFromRule(
+            Mockito.any(PublicationDetail.class),
+            Mockito.anyString(),
+            Mockito.anyString(),
+            Mockito.anyString()))
+        .thenReturn(testRebuiltFilenameFromRule);
+    when(comicAdaptor.getMetadataFilename(Mockito.anyString()))
+        .thenReturn(testSourceMetadataFilenameNotExists);
+    when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class)))
         .thenReturn(false, false);
 
     Mockito.doNothing()
@@ -115,21 +125,20 @@ class MoveComicFilesProcessorTest {
 
   @Test
   void process_comicbookNotFound() {
-    Mockito.when(comicFile.exists()).thenReturn(false);
+    when(comicFile.exists()).thenReturn(false);
 
     final OrganizingComic result = processor.process(organizingComic);
 
     assertNotNull(result);
     assertSame(organizingComic, result);
 
-    Mockito.verify(organizingComic, Mockito.never()).setUpdatedFilename(TEST_REBUILT_FILENAME);
+    Mockito.verify(organizingComic, Mockito.never()).setUpdatedFilename(testRebuiltFilename);
   }
 
   @Test
   void process_comicbookNotScrapedFeatureOn() throws IOException {
-    Mockito.when(configurationService.isFeatureEnabled(CFG_DONT_MOVE_UNSCRAPED_COMICS))
-        .thenReturn(true);
-    Mockito.when(organizingComic.isScraped()).thenReturn(true);
+    when(configurationService.isFeatureEnabled(CFG_DONT_MOVE_UNSCRAPED_COMICS)).thenReturn(true);
+    when(organizingComic.isScraped()).thenReturn(true);
 
     final OrganizingComic result = processor.process(organizingComic);
 
@@ -145,24 +154,23 @@ class MoveComicFilesProcessorTest {
 
     File rebuiltComicFile = moveFileTargets.get(0);
     assertNotNull(rebuiltComicFile);
-    assertEquals(TEST_REBUILT_FILENAME, rebuiltComicFile.getAbsolutePath());
+    assertEquals(testRebuiltFilename, rebuiltComicFile.getAbsolutePath());
 
     Mockito.verify(fileAdaptor, Mockito.times(1)).moveFile(comicFile, rebuiltComicFile);
-    Mockito.verify(comicFileAdaptor, Mockito.times(1)).standardizeFilename(TEST_REBUILT_FILENAME);
+    Mockito.verify(comicFileAdaptor, Mockito.times(1)).standardizeFilename(testRebuiltFilename);
   }
 
   @Test
   void process_comicbookNotScrapedFeatureOnAndNoMetadata() {
-    Mockito.when(configurationService.isFeatureEnabled(CFG_DONT_MOVE_UNSCRAPED_COMICS))
-        .thenReturn(true);
-    Mockito.when(organizingComic.isScraped()).thenReturn(false);
+    when(configurationService.isFeatureEnabled(CFG_DONT_MOVE_UNSCRAPED_COMICS)).thenReturn(true);
+    when(organizingComic.isScraped()).thenReturn(false);
 
     final OrganizingComic result = processor.process(organizingComic);
 
     assertNotNull(result);
     assertSame(organizingComic, result);
 
-    Mockito.verify(organizingComic, Mockito.never()).setUpdatedFilename(TEST_REBUILT_FILENAME);
+    Mockito.verify(organizingComic, Mockito.never()).setUpdatedFilename(testRebuiltFilename);
   }
 
   @Test
@@ -178,16 +186,15 @@ class MoveComicFilesProcessorTest {
 
     File rebuiltComicFile = moveFileTargets.get(0);
     assertNotNull(rebuiltComicFile);
-    assertEquals(TEST_REBUILT_FILENAME, rebuiltComicFile.getAbsolutePath());
+    assertEquals(testRebuiltFilename, rebuiltComicFile.getAbsolutePath());
 
     Mockito.verify(fileAdaptor, Mockito.times(1)).moveFile(comicFile, rebuiltComicFile);
-    Mockito.verify(comicFileAdaptor, Mockito.times(1)).standardizeFilename(TEST_REBUILT_FILENAME);
+    Mockito.verify(comicFileAdaptor, Mockito.times(1)).standardizeFilename(testRebuiltFilename);
   }
 
   @Test
   void process_sourceAndComicFileAreTheSame() throws IOException {
-    Mockito.when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class)))
-        .thenReturn(true);
+    when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class))).thenReturn(true);
 
     processor.process(organizingComic);
 
@@ -210,23 +217,23 @@ class MoveComicFilesProcessorTest {
     assertEquals(moveFileTargets.size(), 1);
 
     File metadataFileTarget = moveFileTargets.get(0);
-    assertEquals(TEST_REBUILT_FILENAME, metadataFileTarget.getAbsolutePath());
+    assertEquals(testRebuiltFilename, metadataFileTarget.getAbsolutePath());
 
     File metadataFileSource = moveFileSources.get(0);
     assertNull(metadataFileSource.getAbsolutePath());
 
     Mockito.verify(fileAdaptor, Mockito.times(1)).moveFile(metadataFileSource, metadataFileTarget);
     Mockito.verify(comicFileAdaptor, Mockito.never()).standardizeFilename(Mockito.any());
-    Mockito.verify(organizingComic, Mockito.never()).setUpdatedFilename(TEST_REBUILT_FILENAME);
+    Mockito.verify(organizingComic, Mockito.never()).setUpdatedFilename(testRebuiltFilename);
   }
 
   @Test
   void process_metadataFileExists() throws IOException {
-    Mockito.when(comicAdaptor.getMetadataFilename(Mockito.anyString()))
-        .thenReturn(TEST_SOURCE_METADATA_FILENAME, TEST_TARGET_METADATA_FILENAME);
-    Mockito.when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class)))
+    when(comicAdaptor.getMetadataFilename(Mockito.anyString()))
+        .thenReturn(testSourceMetadataFilename, testTargetMetadataFilename);
+    when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class)))
         .thenReturn(true, false);
-    Mockito.when(organizingComic.getUpdatedFilename()).thenReturn(TEST_REBUILT_FILENAME);
+    when(organizingComic.getUpdatedFilename()).thenReturn(testRebuiltFilename);
 
     processor.process(organizingComic);
 
@@ -237,10 +244,10 @@ class MoveComicFilesProcessorTest {
     assertEquals(moveFileTargets.size(), 1);
 
     File metadataFileSource = moveFileSources.get(0);
-    assertEquals(TEST_SOURCE_METADATA_FILENAME, metadataFileSource.getAbsolutePath());
+    assertEquals(testSourceMetadataFilename, metadataFileSource.getAbsolutePath());
 
     File metadataFileTarget = moveFileTargets.get(0);
-    assertEquals(TEST_TARGET_METADATA_FILENAME, metadataFileTarget.getAbsolutePath());
+    assertEquals(testTargetMetadataFilename, metadataFileTarget.getAbsolutePath());
 
     Mockito.verify(fileAdaptor, Mockito.times(1)).moveFile(metadataFileSource, metadataFileTarget);
     Mockito.verify(comicFileAdaptor, Mockito.never()).standardizeFilename(Mockito.any());
@@ -248,7 +255,7 @@ class MoveComicFilesProcessorTest {
 
   @Test
   void process_metadataFileExistsAndIsAlreadyInPlace() throws IOException {
-    Mockito.when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class)))
+    when(fileAdaptor.sameFile(Mockito.any(File.class), Mockito.any(File.class)))
         .thenReturn(true, true);
 
     processor.process(organizingComic);
@@ -259,8 +266,8 @@ class MoveComicFilesProcessorTest {
 
   @Test
   void beforeStep() {
-    Mockito.when(jobExecution.getJobParameters()).thenReturn(jobParameters);
-    Mockito.when(stepExecution.getJobExecution()).thenReturn(jobExecution);
+    when(jobExecution.getJobParameters()).thenReturn(jobParameters);
+    when(stepExecution.getJobExecution()).thenReturn(jobExecution);
 
     processor.beforeStep(stepExecution);
 

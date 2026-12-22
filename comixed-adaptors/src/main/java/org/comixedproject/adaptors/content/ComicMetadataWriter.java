@@ -168,18 +168,19 @@ public class ComicMetadataWriter implements InitializingBean {
     }
     comic
         .getPages()
-        .forEach(page -> {
-          final PageInfo pageInfo = new PageInfo();
-          pageInfo.setFilename(page.getFilename());
-          pageInfo.setPageNumber(page.getPageNumber());
-          pageInfo.setImageType(PageType.getFor(page.getPageType()));
-          if (StringUtils.hasLength(page.getHash())) {
-            pageInfo.setImageHash(page.getHash());
-            pageInfo.setImageWidth(page.getWidth());
-            pageInfo.setImageHeight(page.getHeight());
-          }
-          comicInfo.getPages().add(pageInfo);
-        });
+        .forEach(
+            page -> {
+              final PageInfo pageInfo = new PageInfo();
+              pageInfo.setFilename(page.getFilename());
+              pageInfo.setPageNumber(page.getPageNumber());
+              pageInfo.setImageType(PageType.getFor(page.getPageType()));
+              if (StringUtils.hasLength(page.getHash())) {
+                pageInfo.setImageHash(page.getHash());
+                pageInfo.setImageWidth(page.getWidth());
+                pageInfo.setImageHeight(page.getHeight());
+              }
+              comicInfo.getPages().add(pageInfo);
+            });
     try {
       log.trace("Generating ComicInfo.xml data");
       return this.xmlMapper.writeValueAsBytes(comicInfo);

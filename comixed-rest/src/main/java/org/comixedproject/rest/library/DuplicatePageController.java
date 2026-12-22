@@ -19,7 +19,6 @@
 package org.comixedproject.rest.library;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.library.DuplicatePage;
 import org.comixedproject.model.net.library.LoadDuplicatePageListRequest;
@@ -57,7 +56,6 @@ public class DuplicatePageController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.DuplicatePageListView.class)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.duplicate-page.get-all")
   public LoadDuplicatePageListResponse getDuplicatePageList(
       @RequestBody final LoadDuplicatePageListRequest request) {
     final int page = request.getPage();
@@ -88,7 +86,6 @@ public class DuplicatePageController {
       produces = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.DuplicatePageView.class)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.duplicate-page.get-for-hash")
   public DuplicatePage getForHash(@PathVariable("hash") final String hash)
       throws DuplicatePageException {
     log.info("Loading duplicate page detail: hash={}", hash);

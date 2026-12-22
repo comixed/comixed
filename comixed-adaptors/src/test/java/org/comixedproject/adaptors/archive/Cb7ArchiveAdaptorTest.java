@@ -20,28 +20,30 @@ package org.comixedproject.adaptors.archive;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
-import org.apache.commons.io.FileUtils;
 import org.comixedproject.AdaptorTestContext;
 import org.comixedproject.adaptors.archive.model.ArchiveWriteHandle;
 import org.comixedproject.adaptors.archive.model.Cb7ArchiveReadHandle;
 import org.comixedproject.adaptors.archive.model.ComicArchiveEntry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(classes = AdaptorTestContext.class)
 class Cb7ArchiveAdaptorTest {
   private static final String TEST_ZIP_FILENAME = "src/test/resources/example.cb7";
-  private static final String TEST_SAVE_FILENAME = "target/test-classes/save-example.cb7";
+  @TempDir Path tempDir;
+
+  private String testSaveFilename;
 
   @Autowired private Cb7ArchiveAdaptor adaptor;
 
   @BeforeEach
   void setUp() {
-    FileUtils.deleteQuietly(new File(TEST_SAVE_FILENAME));
+    testSaveFilename = tempDir.resolve("save-example.cb7").toString();
   }
 
   @Test
@@ -91,7 +93,7 @@ class Cb7ArchiveAdaptorTest {
   @Test
   void save_newFile() throws ArchiveAdaptorException {
     Cb7ArchiveReadHandle readHandle = adaptor.openArchiveForRead(TEST_ZIP_FILENAME);
-    final ArchiveWriteHandle writeHandle = adaptor.openArchiveForWrite(TEST_SAVE_FILENAME);
+    final ArchiveWriteHandle writeHandle = adaptor.openArchiveForWrite(testSaveFilename);
 
     List<ComicArchiveEntry> entries = adaptor.getEntries(readHandle);
     for (int index = 0; index < entries.size(); index++) {
@@ -103,7 +105,7 @@ class Cb7ArchiveAdaptorTest {
     adaptor.closeArchiveForWrite(writeHandle);
     adaptor.closeArchiveForRead(readHandle);
 
-    readHandle = adaptor.openArchiveForRead(TEST_SAVE_FILENAME);
+    readHandle = adaptor.openArchiveForRead(testSaveFilename);
     entries = adaptor.getEntries(readHandle);
     adaptor.closeArchiveForRead(readHandle);
 

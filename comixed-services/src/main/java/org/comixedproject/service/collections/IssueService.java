@@ -66,26 +66,27 @@ public class IssueService {
       log.debug("No series metadata found: generating transient series data");
       this.comicServices
           .getAllComicsForPublisherAndSeriesAndVolume(publisher, series, volume, "", false)
-          .forEach(comic -> {
-            log.debug(
-                "Creating issue  metadata for: [{}] {} v{} #{}",
-                comic.getPublisher(),
-                comic.getSeries(),
-                comic.getVolume(),
-                comic.getIssueNumber());
-            final Issue issue =
-                new Issue(
+          .forEach(
+              comic -> {
+                log.debug(
+                    "Creating issue  metadata for: [{}] {} v{} #{}",
                     comic.getPublisher(),
                     comic.getSeries(),
                     comic.getVolume(),
                     comic.getIssueNumber());
-            issue.setTitle(comic.getTitle());
-            issue.setCoverDate(comic.getCoverDate());
-            issue.setStoreDate(comic.getStoreDate());
-            issue.setFound(true);
-            issue.setComicId(comic.getComicId());
-            result.add(issue);
-          });
+                final Issue issue =
+                    new Issue(
+                        comic.getPublisher(),
+                        comic.getSeries(),
+                        comic.getVolume(),
+                        comic.getIssueNumber());
+                issue.setTitle(comic.getTitle());
+                issue.setCoverDate(comic.getCoverDate());
+                issue.setStoreDate(comic.getStoreDate());
+                issue.setFound(true);
+                issue.setComicId(comic.getComicId());
+                result.add(issue);
+              });
     }
 
     return result;

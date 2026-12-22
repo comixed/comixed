@@ -64,10 +64,11 @@ public class ComiXedWebSocketChannelInterceptor implements ChannelInterceptor {
                 .stream()
                 .flatMap(Stream::ofNullable)
                 .findFirst();
-        optionalToken.ifPresent(token -> {
-          log.trace("Auth token found");
-          createPrincipal(accessor, token);
-        });
+        optionalToken.ifPresent(
+            token -> {
+              log.trace("Auth token found");
+              createPrincipal(accessor, token);
+            });
       }
     }
     return message;
@@ -75,14 +76,14 @@ public class ComiXedWebSocketChannelInterceptor implements ChannelInterceptor {
 
   void createPrincipal(final StompHeaderAccessor accessor, final String token) {
     String username = null;
-    if (!StringUtils.isEmpty(token)) {
+    if (StringUtils.hasLength(token)) {
       try {
         username = this.jwtTokenUtil.getEmailFromToken(token);
       } catch (Exception error) {
         log.error("Unable to extract username from auth token", error);
       }
     }
-    if (!StringUtils.isEmpty(username)) {
+    if (StringUtils.hasLength(username)) {
       UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
       if (Boolean.TRUE.equals(this.jwtTokenUtil.validateToken(token, userDetails))) {

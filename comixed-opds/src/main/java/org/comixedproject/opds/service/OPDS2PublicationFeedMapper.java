@@ -60,12 +60,14 @@ public class OPDS2PublicationFeedMapper {
 
     final List<OPDS2Publication> mappedPublications =
         publications.stream()
-            .map(publication ->
-                map(
-                    publication,
-                    Objects.requireNonNull(
-                        acquisitions.get(publication.id()),
-                        "An acquisition is required for OPDS 2 publication " + publication.id())))
+            .map(
+                publication ->
+                    map(
+                        publication,
+                        Objects.requireNonNull(
+                            acquisitions.get(publication.id()),
+                            "An acquisition is required for OPDS 2 publication "
+                                + publication.id())))
             .toList();
 
     return new OPDS2PublicationFeed(

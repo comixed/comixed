@@ -44,10 +44,11 @@ public abstract class AbstractScrapingAction<T> implements ScrapingAction<T> {
     return WebClient.builder()
         .baseUrl(url)
         .codecs(configurer -> configurer.defaultCodecs().maxInMemorySize(16 * 1024 * 1024))
-        .defaultHeaders(headers -> {
-          headers.add(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
-          headers.add(HttpHeaders.USER_AGENT, "ComiXed/0.7");
-        })
+        .defaultHeaders(
+            headers -> {
+              headers.add(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE);
+              headers.add(HttpHeaders.USER_AGENT, "ComiXed/0.7");
+            })
         .build();
   }
 }

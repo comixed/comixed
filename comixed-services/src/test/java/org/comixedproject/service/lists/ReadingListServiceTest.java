@@ -27,7 +27,6 @@ import static org.mockito.Mockito.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
-import org.apache.commons.lang.StringUtils;
 import org.comixedproject.adaptors.csv.CsvAdaptor;
 import org.comixedproject.adaptors.csv.CsvRowDecoder;
 import org.comixedproject.adaptors.csv.CsvRowEncoder;
@@ -353,7 +352,7 @@ class ReadingListServiceTest {
         service.encodeReadingList(TEST_OWNER_EMAIL, TEST_READING_LIST_ID);
 
     assertNotNull(result);
-    assertFalse(StringUtils.isEmpty(result.getFilename()));
+    assertFalse((result.getFilename() == null || result.getFilename().isEmpty()));
     assertEquals("text/csv", result.getMediaType());
     assertSame(TEST_ENCODED_READING_LIST, result.getContent());
 
@@ -394,7 +393,7 @@ class ReadingListServiceTest {
         service.encodeReadingList(TEST_OWNER_EMAIL, TEST_READING_LIST_ID);
 
     assertNotNull(result);
-    assertFalse(StringUtils.isEmpty(result.getFilename()));
+    assertFalse((result.getFilename() == null || result.getFilename().isEmpty()));
     assertEquals("text/csv", result.getMediaType());
     assertSame(TEST_ENCODED_READING_LIST, result.getContent());
 

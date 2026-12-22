@@ -24,7 +24,6 @@ import static org.comixedproject.model.user.ComiXedRole.READER_ROLE;
 import java.util.*;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.user.PublishCurrentUserAction;
@@ -36,6 +35,7 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 /**
  * <code>UserService</code> provides methdos for working with instances of {@link ComiXedUser}.
@@ -161,12 +161,12 @@ public class UserService {
     final ComiXedUser user = this.doGetById(id);
 
     if (password != null) {
-      password = StringUtils.trim(password);
+      password = password.trim();
     }
 
     log.trace("Updating user details");
     user.setEmail(email);
-    if (StringUtils.isNotEmpty(password)) {
+    if (StringUtils.hasLength(password)) {
       user.setPasswordHash(this.genericUtilitiesAdaptor.createHash(password.getBytes()));
     }
 
@@ -270,7 +270,7 @@ public class UserService {
         user.addRole(this.roleRepository.findByName(ADMIN_ROLE));
       }
     }
-    if (StringUtils.isNotEmpty(password)) {
+    if (StringUtils.hasLength(password)) {
       log.debug("Updating password for {}", email);
       user.setPasswordHash(this.genericUtilitiesAdaptor.createHash(password.getBytes()));
     }

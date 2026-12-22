@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import org.apache.commons.lang.math.RandomUtils;
+import java.util.concurrent.ThreadLocalRandom;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicMetadataSource;
 import org.comixedproject.model.metadata.MetadataSource;
@@ -47,7 +47,7 @@ class ScrapeComicProcessorTest {
   private static final Long TEST_COMIC_ID = 27L;
   private static final String TEST_METADATA_REFERENCE_ID = "92731";
   private static final Long TEST_METADATA_SOURCE_ID = 717L;
-  private static final Boolean TEST_SKIP_CACHE = RandomUtils.nextBoolean();
+  private static final Boolean TEST_SKIP_CACHE = ThreadLocalRandom.current().nextBoolean();
 
   @InjectMocks private ScrapeComicProcessor processor;
   @Mock private MetadataService metadataService;

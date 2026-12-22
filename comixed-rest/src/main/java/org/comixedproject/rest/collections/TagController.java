@@ -19,7 +19,6 @@
 package org.comixedproject.rest.collections;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.collections.LoadCollectionEntriesRequest;
@@ -56,7 +55,6 @@ public class TagController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.collection.load-collection-list")
   @JsonView(View.CollectionEntryListView.class)
   public LoadCollectionEntriesResponse loadCollectionList(
       @RequestBody final LoadCollectionEntriesRequest request,

@@ -69,8 +69,10 @@ public class OPDS1PublicationFeedMapper {
 
     final List<OPDS1PublicationEntry> entries =
         publications.stream()
-            .map(publication ->
-                mapEntry(publication, requireAcquisition(publication, acquisitions), updatedValue))
+            .map(
+                publication ->
+                    mapEntry(
+                        publication, requireAcquisition(publication, acquisitions), updatedValue))
             .toList();
 
     return new OPDS1PublicationFeed(

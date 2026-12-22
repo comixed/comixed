@@ -19,7 +19,6 @@
 package org.comixedproject.rest.admin;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.admin.ConfigurationOption;
@@ -52,7 +51,6 @@ public class ConfigurationController {
    */
   @GetMapping(value = "/api/admin/config", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.configuration.get-all")
   @JsonView(View.ConfigurationListView.class)
   public List<ConfigurationOption> getAll() {
     log.info("Getting all configuration options");
@@ -71,7 +69,6 @@ public class ConfigurationController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.configuration.save")
   @JsonView(View.ConfigurationListView.class)
   public SaveConfigurationOptionsResponse saveOptions(
       @RequestBody final SaveConfigurationOptionsRequest request)
@@ -90,7 +87,6 @@ public class ConfigurationController {
   @GetMapping(
       value = "/api/admin/config/{name}/enabled",
       produces = MediaType.APPLICATION_JSON_VALUE)
-  @Timed(value = "comixed.cofiguration.is-feature-enabled")
   public FeatureEnabledResponse getFeatureEnabled(@PathVariable("name") final String name) {
     log.info("Getting feature enabled setting: {}", name);
     return new FeatureEnabledResponse(this.configurationService.isFeatureEnabled(name));

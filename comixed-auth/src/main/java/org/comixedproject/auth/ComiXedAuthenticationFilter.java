@@ -26,7 +26,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -34,6 +33,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -60,9 +60,9 @@ public class ComiXedAuthenticationFilter extends OncePerRequestFilter {
     String header = request.getHeader(HEADER_STRING);
 
     if (SecurityContextHolder.getContext().getAuthentication() == null) {
-      if (StringUtils.startsWith(header, TOKEN_PREFIX)) {
+      if (header != null && header.startsWith(TOKEN_PREFIX)) {
         authenticateBearerToken(header.substring(TOKEN_PREFIX.length()).trim(), request);
-      } else if (StringUtils.startsWith(header, BASIC_PREFIX)) {
+      } else if (header != null && header.startsWith(BASIC_PREFIX)) {
         authenticateBasicCredentials(header.substring(BASIC_PREFIX.length()).trim(), request);
       } else {
         log.trace("couldn't find bearer string, will ignore the header");
@@ -120,7 +120,7 @@ public class ComiXedAuthenticationFilter extends OncePerRequestFilter {
       return;
     }
 
-    if (StringUtils.isEmpty(username)) {
+    if (!StringUtils.hasLength(username)) {
       return;
     }
 

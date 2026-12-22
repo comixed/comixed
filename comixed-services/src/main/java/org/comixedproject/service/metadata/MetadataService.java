@@ -18,8 +18,6 @@
 
 package org.comixedproject.service.metadata;
 
-import static org.apache.commons.lang3.StringUtils.trim;
-
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -155,6 +153,10 @@ public class MetadataService {
     this.matchabilityAdaptor.execute(result, publisher, series, volume);
 
     return result;
+  }
+
+  private static String trimValue(final String value) {
+    return value == null ? null : value.trim();
   }
 
   private MetadataSource doLoadMetadataSource(final Long sourceId) throws MetadataException {
@@ -335,19 +337,19 @@ public class MetadataService {
       final Comic detail = result;
       log.debug("Updating comic with scraped data");
       if (!ignoreEmptyValues || StringUtils.hasLength(issueDetails.getPublisher())) {
-        detail.setPublisher(trim(issueDetails.getPublisher()));
+        detail.setPublisher(trimValue(issueDetails.getPublisher()));
       }
       if (!ignoreEmptyValues || StringUtils.hasLength(issueDetails.getPublisher())) {
-        detail.setImprint(trim(issueDetails.getPublisher()));
+        detail.setImprint(trimValue(issueDetails.getPublisher()));
       }
       if (!ignoreEmptyValues || StringUtils.hasLength(issueDetails.getSeries())) {
-        detail.setSeries(trim(issueDetails.getSeries()));
+        detail.setSeries(trimValue(issueDetails.getSeries()));
       }
       if (!ignoreEmptyValues || StringUtils.hasLength(issueDetails.getVolume())) {
-        detail.setVolume(trim(issueDetails.getVolume()));
+        detail.setVolume(trimValue(issueDetails.getVolume()));
       }
       if (!ignoreEmptyValues || StringUtils.hasLength(issueDetails.getIssueNumber())) {
-        detail.setIssueNumber(trim(issueDetails.getIssueNumber()));
+        detail.setIssueNumber(trimValue(issueDetails.getIssueNumber()));
       }
       if (issueDetails.getCoverDate() != null) {
         detail.setCoverDate(this.adjustForTimezone(issueDetails.getCoverDate()));
@@ -360,12 +362,12 @@ public class MetadataService {
         detail.setStoreDate(null);
       }
       if (!ignoreEmptyValues || StringUtils.hasLength(issueDetails.getTitle())) {
-        detail.setTitle(trim(issueDetails.getTitle()));
+        detail.setTitle(trimValue(issueDetails.getTitle()));
       }
       if (!ignoreEmptyValues && !Objects.isNull(issueDetails.getDescription())
           || StringUtils.hasLength(issueDetails.getDescription())) {
         detail.setDescription(
-            this.processComicDescriptionAction.execute(trim(issueDetails.getDescription())));
+            this.processComicDescriptionAction.execute(trimValue(issueDetails.getDescription())));
       }
       if (!ignoreEmptyValues || StringUtils.hasLength(issueDetails.getWebAddress())) {
         detail.setWebAddress(issueDetails.getWebAddress());
@@ -373,36 +375,47 @@ public class MetadataService {
       detail.getTags().clear();
       issueDetails
           .getCharacters()
-          .forEach(character ->
-              detail.getTags().add(new ComicTag(detail, ComicTagType.CHARACTER, trim(character))));
+          .forEach(
+              character ->
+                  detail
+                      .getTags()
+                      .add(new ComicTag(detail, ComicTagType.CHARACTER, trimValue(character))));
       issueDetails
           .getTeams()
           .forEach(
-              team -> detail.getTags().add(new ComicTag(detail, ComicTagType.TEAM, trim(team))));
+              team ->
+                  detail.getTags().add(new ComicTag(detail, ComicTagType.TEAM, trimValue(team))));
       issueDetails
           .getLocations()
-          .forEach(location ->
-              detail.getTags().add(new ComicTag(detail, ComicTagType.LOCATION, trim(location))));
+          .forEach(
+              location ->
+                  detail
+                      .getTags()
+                      .add(new ComicTag(detail, ComicTagType.LOCATION, trimValue(location))));
       issueDetails
           .getStories()
           .forEach(
-              story -> detail.getTags().add(new ComicTag(detail, ComicTagType.STORY, trim(story))));
+              story ->
+                  detail.getTags().add(new ComicTag(detail, ComicTagType.STORY, trimValue(story))));
       issueDetails.getCredits().stream()
           .filter(credit -> ComicTagType.forValue(credit.getRole()) != null)
-          .forEach(entry ->
-              detail
-                  .getTags()
-                  .add(
-                      new ComicTag(
-                          detail, ComicTagType.forValue(entry.getRole()), trim(entry.getName()))));
+          .forEach(
+              entry ->
+                  detail
+                      .getTags()
+                      .add(
+                          new ComicTag(
+                              detail,
+                              ComicTagType.forValue(entry.getRole()),
+                              trimValue(entry.getName()))));
       log.trace("Creating comic metadata record");
       if (Objects.isNull(detail.getMetadata())) {
         detail.setMetadata(
             new ComicMetadataSource(
-                detail, metadataSource, trim(issueDetails.getSourceId()), new Date()));
+                detail, metadataSource, trimValue(issueDetails.getSourceId()), new Date()));
       } else {
         detail.getMetadata().setMetadataSource(metadataSource);
-        detail.getMetadata().setReferenceId(trim(issueDetails.getSourceId()));
+        detail.getMetadata().setReferenceId(trimValue(issueDetails.getSourceId()));
       }
       detail.setNotes(
           String.format("Comic metadata scraped using ComiXed & %s.", metadataAdaptor.getSource()));
@@ -447,7 +460,7 @@ public class MetadataService {
     if (issues.isEmpty()) {
       log.debug("No issues found");
       return new ScrapeSeriesResponse(
-          trim(originalPublisher), trim(originalSeries), trim(originalVolume));
+          trimValue(originalPublisher), trimValue(originalSeries), trimValue(originalVolume));
     }
 
     log.debug("Deleting existing issues");
@@ -455,30 +468,31 @@ public class MetadataService {
     log.debug("Saving {} issue{}", issues.size(), issues.size() == 1 ? "" : "s");
     this.issueService.saveAll(
         issues.stream()
-            .map(metadata -> {
-              log.trace(
-                  "Mapping metadata for issue: {} {} v{} #{} [{}]",
-                  metadata.getPublisher(),
-                  metadata.getSeries(),
-                  metadata.getVolume(),
-                  metadata.getIssueNumber(),
-                  metadata.getCoverDate());
-              final Issue result =
-                  new Issue(
-                      trim(metadata.getPublisher()),
-                      trim(metadata.getSeries()),
-                      trim(metadata.getVolume()),
-                      trim(metadata.getIssueNumber()));
-              result.setTitle(trim(metadata.getTitle()));
+            .map(
+                metadata -> {
+                  log.trace(
+                      "Mapping metadata for issue: {} {} v{} #{} [{}]",
+                      metadata.getPublisher(),
+                      metadata.getSeries(),
+                      metadata.getVolume(),
+                      metadata.getIssueNumber(),
+                      metadata.getCoverDate());
+                  final Issue result =
+                      new Issue(
+                          trimValue(metadata.getPublisher()),
+                          trimValue(metadata.getSeries()),
+                          trimValue(metadata.getVolume()),
+                          trimValue(metadata.getIssueNumber()));
+                  result.setTitle(trimValue(metadata.getTitle()));
 
-              if (metadata.getCoverDate() != null) {
-                result.setCoverDate(metadata.getCoverDate());
-              }
-              if (metadata.getStoreDate() != null) {
-                result.setStoreDate(metadata.getStoreDate());
-              }
-              return result;
-            })
+                  if (metadata.getCoverDate() != null) {
+                    result.setCoverDate(metadata.getCoverDate());
+                  }
+                  if (metadata.getStoreDate() != null) {
+                    result.setStoreDate(metadata.getStoreDate());
+                  }
+                  return result;
+                })
             .toList());
 
     log.debug("Creating comic metadata sources");
@@ -491,35 +505,36 @@ public class MetadataService {
           issue.getIssueNumber());
       final List<Comic> comicList =
           this.comicService.getForPublisherAndSeriesAndVolumeAndIssueNumber(
-              originalPublisher, originalSeries, originalVolume, trim(issue.getIssueNumber()));
+              originalPublisher, originalSeries, originalVolume, trimValue(issue.getIssueNumber()));
       if (!comicList.isEmpty()) {
-        comicList.forEach(comic -> {
-          log.trace("Updating comic details");
-          comic.setPublisher(trim(issue.getPublisher()));
-          comic.setSeries(trim(issue.getSeries()));
-          comic.setVolume(trim(issue.getVolume()));
-          if (comic.getMetadata() != null) {
-            log.trace("Updating existing comic metadata source");
-            comic.getMetadata().setMetadataSource(metadataSource);
-            comic.getMetadata().setReferenceId(trim(issue.getSourceId()));
-          } else {
-            log.trace("Creating comic metadata source", comic.getComicId());
-            comic.setMetadata(
-                new ComicMetadataSource(
-                    comic, metadataSource, trim(issue.getSourceId()), new Date()));
-          }
-          log.debug("Firing comic book event: id={}", comic.getComicId());
-          this.comicStateAdaptor.fireEvent(comic, ComicEvent.comicMetadataSaved);
-        });
+        comicList.forEach(
+            comic -> {
+              log.trace("Updating comic details");
+              comic.setPublisher(trimValue(issue.getPublisher()));
+              comic.setSeries(trimValue(issue.getSeries()));
+              comic.setVolume(trimValue(issue.getVolume()));
+              if (comic.getMetadata() != null) {
+                log.trace("Updating existing comic metadata source");
+                comic.getMetadata().setMetadataSource(metadataSource);
+                comic.getMetadata().setReferenceId(trimValue(issue.getSourceId()));
+              } else {
+                log.trace("Creating comic metadata source", comic.getComicId());
+                comic.setMetadata(
+                    new ComicMetadataSource(
+                        comic, metadataSource, trimValue(issue.getSourceId()), new Date()));
+              }
+              log.debug("Firing comic book event: id={}", comic.getComicId());
+              this.comicStateAdaptor.fireEvent(comic, ComicEvent.comicMetadataSaved);
+            });
       } else {
         log.trace("No comic books found");
       }
     }
     log.debug("Returning scraped series details");
     return new ScrapeSeriesResponse(
-        trim(issues.get(0).getPublisher()),
-        trim(issues.get(0).getSeries()),
-        trim(issues.get(0).getVolume()));
+        trimValue(issues.get(0).getPublisher()),
+        trimValue(issues.get(0).getSeries()),
+        trimValue(issues.get(0).getVolume()));
   }
 
   Date adjustForTimezone(final Date date) {

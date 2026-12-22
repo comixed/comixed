@@ -24,7 +24,6 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOCase;
-import org.apache.commons.lang.SystemUtils;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
@@ -110,6 +109,6 @@ public class FileAdaptor {
         sourceFile.getAbsolutePath(),
         targetFile.getAbsolutePath(),
         false,
-        SystemUtils.IS_OS_WINDOWS ? IOCase.INSENSITIVE : IOCase.SENSITIVE);
+        File.separatorChar == '\\' ? IOCase.INSENSITIVE : IOCase.SENSITIVE);
   }
 }

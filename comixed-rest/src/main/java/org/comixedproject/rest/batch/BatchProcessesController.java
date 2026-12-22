@@ -18,7 +18,6 @@
 
 package org.comixedproject.rest.batch;
 
-import io.micrometer.core.annotation.Timed;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.batch.BatchProcessDetail;
@@ -47,7 +46,6 @@ public class BatchProcessesController {
    */
   @GetMapping(value = "/api/admin/processes", produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.batch.get-list")
   public List<BatchProcessDetail> getAllBatchProcesses() {
     log.info("Getting the status of all batch processes");
 
@@ -64,7 +62,6 @@ public class BatchProcessesController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.batch.deleted-completed-jobs")
   public List<BatchProcessDetail> deleteCompletedJobs() {
     log.info("Deleting completed jobs");
     return this.batchProcessesService.deleteCompletedJobs();
@@ -81,7 +78,6 @@ public class BatchProcessesController {
       produces = MediaType.APPLICATION_JSON_VALUE,
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('ADMIN')")
-  @Timed(value = "comixed.batch.deleted-selected-jobs")
   public List<BatchProcessDetail> delectedSelectedJobs(
       @RequestBody final DeleteSelectedJobsRequest request) {
     log.info("Deleting completed jobs");

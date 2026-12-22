@@ -21,7 +21,6 @@ package org.comixedproject.rest.lists;
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 
 import com.fasterxml.jackson.annotation.JsonView;
-import io.micrometer.core.annotation.Timed;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.security.Principal;
@@ -70,7 +69,6 @@ public class ReadingListController {
   @GetMapping(value = "/api/lists/reading", produces = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.ReadingListListView.class)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.get-all-for-user")
   public List<ReadingList> loadReadingListsForUser(Principal principal)
       throws ReadingListException {
     final String email = principal.getName();
@@ -92,7 +90,6 @@ public class ReadingListController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.ReadingListView.class)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.create")
   public ReadingList createReadingList(
       Principal principal, @RequestBody SaveReadingListRequest request)
       throws ReadingListException {
@@ -120,7 +117,6 @@ public class ReadingListController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.ReadingListView.class)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.update")
   public ReadingList updateReadingList(
       Principal principal,
       @PathVariable("id") long id,
@@ -151,7 +147,6 @@ public class ReadingListController {
   @GetMapping(value = "/api/lists/reading/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.ReadingListView.class)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.get-one-for-user")
   public ReadingList loadReadingList(final Principal principal, @PathVariable("id") final long id)
       throws ReadingListException {
     final String email = principal.getName();
@@ -173,7 +168,6 @@ public class ReadingListController {
       consumes = MediaType.APPLICATION_JSON_VALUE)
   @JsonView(View.ReadingListView.class)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.add-selected-comic-books")
   public void addSelectedComicsToReadingList(
       final HttpSession session, final Principal principal, @PathVariable("id") final Long id)
       throws ReadingListException {
@@ -209,7 +203,6 @@ public class ReadingListController {
   @DeleteMapping(value = "/api/lists/reading/{id}/comics/remove/selected")
   @JsonView(View.ReadingListView.class)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.remove-comics")
   public void removeSelectedComicsFromReadingList(
       final HttpSession session, final Principal principal, @PathVariable("id") final long id)
       throws ReadingListException {
@@ -245,7 +238,6 @@ public class ReadingListController {
       value = "/api/lists/reading/{id}/download",
       produces = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.download")
   public DownloadDocument downloadReadingList(
       final Principal principal, @PathVariable("id") final long readingListId)
       throws ReadingListException {
@@ -264,7 +256,6 @@ public class ReadingListController {
    */
   @PostMapping(value = "/api/lists/reading/upload")
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.upload")
   public void uploadReadingList(final Principal principal, final MultipartFile file)
       throws IOException, ReadingListException {
     final String email = principal.getName();
@@ -282,7 +273,6 @@ public class ReadingListController {
    */
   @PostMapping(value = "/api/lists/reading/delete", consumes = MediaType.APPLICATION_JSON_VALUE)
   @PreAuthorize("hasRole('READER')")
-  @Timed(value = "comixed.reading-list.delete")
   public void deleteReadingLists(
       final Principal principal, @RequestBody final DeleteReadingListsRequest request)
       throws ReadingListException {

@@ -20,7 +20,6 @@ package org.comixedproject.batch.library.processors;
 
 import java.io.File;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.ArrayUtils;
 import org.comixedproject.adaptors.file.FileAdaptor;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.infrastructure.item.ItemProcessor;
@@ -40,7 +39,8 @@ public class DeleteEmptyDirectoriesProcessor implements ItemProcessor<File, Void
 
   @Override
   public Void process(final File directory) throws Exception {
-    if (ArrayUtils.isEmpty(directory.listFiles())) {
+    final File[] files = directory.listFiles();
+    if (files == null || files.length == 0) {
       log.trace("Deleting empty directory: {}", directory.getAbsolutePath());
       this.fileAdaptor.deleteDirectory(directory);
     }
