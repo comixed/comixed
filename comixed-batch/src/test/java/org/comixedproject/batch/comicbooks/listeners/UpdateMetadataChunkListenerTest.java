@@ -18,11 +18,11 @@
 
 package org.comixedproject.batch.comicbooks.listeners;
 
-import static junit.framework.TestCase.assertEquals;
-import static junit.framework.TestCase.assertNotNull;
-import static junit.framework.TestCase.assertTrue;
 import static org.comixedproject.batch.comicbooks.UpdateMetadataConfiguration.UPDATE_METADATA_JOB;
 import static org.comixedproject.model.messaging.batch.ProcessComicsStatus.UPDATE_METADATA_STEP;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 import org.comixedproject.messaging.PublishingException;

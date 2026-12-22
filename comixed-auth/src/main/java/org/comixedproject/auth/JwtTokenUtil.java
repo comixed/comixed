@@ -46,6 +46,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * <code>JwtTokenUtil</code> provides utility functions used by the authentication codebase.
@@ -71,6 +72,7 @@ public class JwtTokenUtil {
   String signingKeyFile;
 
   @Autowired private ComiXedUserRepository userRepository;
+  @Autowired private ObjectMapper objectMapper;
 
   /**
    * Ensures a secret signing key is used. If no key is configured, or the configured key is a
@@ -157,6 +159,7 @@ public class JwtTokenUtil {
   private Claims getAllClaimsFromToken(String token) {
     SecretKey key = Keys.hmacShaKeyFor(this.signingKey.getBytes(StandardCharsets.UTF_8));
     return Jwts.parser()
+        .json(new Jackson3JsonProcessor(this.objectMapper))
         .verifyWith(key)
         .requireIssuer(TOKEN_ISSUER)
         .build()
@@ -186,6 +189,7 @@ public class JwtTokenUtil {
     SecretKey key = Keys.hmacShaKeyFor(this.signingKey.getBytes(StandardCharsets.UTF_8));
 
     return Jwts.builder()
+        .json(new Jackson3JsonProcessor(this.objectMapper))
         .subject(email)
         .claim("scopes", authorities)
         .issuer(TOKEN_ISSUER)

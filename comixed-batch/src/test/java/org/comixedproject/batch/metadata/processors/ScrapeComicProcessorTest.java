@@ -18,8 +18,8 @@
 
 package org.comixedproject.batch.metadata.processors;
 
-import static junit.framework.TestCase.*;
 import static org.comixedproject.batch.metadata.MetadataProcessConfiguration.PARAM_SKIP_CACHE;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

@@ -18,7 +18,7 @@
 
 package org.comixedproject.service.app;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.text.ParseException;
 import org.comixedproject.model.app.BuildDetails;
@@ -68,9 +68,9 @@ class ReleaseServiceTest {
 
     assertEquals(TEST_BRANCH, result.getBranch());
     assertEquals(TEST_BUILD_HOST, result.getBuildHost());
-    assertNotNull(TEST_BUILD_TIME, result.getBuildTime());
+    assertNotNull(result.getBuildTime(), TEST_BUILD_TIME);
     assertEquals(TEST_BUILD_VERSION, result.getBuildVersion());
-    assertNotNull(TEST_COMMIT_TIME, result.getCommitTime());
+    assertNotNull(result.getCommitTime(), TEST_COMMIT_TIME);
     assertEquals(Boolean.parseBoolean(TEST_COMMIT_DIRTY), result.isDirty());
     assertEquals(TEST_REMOTE_ORIGIN_URL, result.getRemoteOriginURL());
     assertEquals(System.getProperty("java.runtime.version"), result.getJavaVersion());

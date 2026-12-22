@@ -18,7 +18,7 @@
 
 package org.comixedproject.auth;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

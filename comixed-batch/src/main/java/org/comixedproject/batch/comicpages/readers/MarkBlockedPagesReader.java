@@ -18,8 +18,8 @@
 
 package org.comixedproject.batch.comicpages.readers;
 
-import groovy.util.logging.Log4j;
 import java.util.List;
+import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicpages.ComicPage;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
  * @author Darryl L. Pierce
  */
 @Component
-@Log4j
+@Log4j2
 @StepScope
 public class MarkBlockedPagesReader extends AbstractPageReader {
   @Value("${comixed.batch.mark-blocked-pages.chunk-size:1}")

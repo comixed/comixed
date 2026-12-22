@@ -18,8 +18,8 @@
 
 package org.comixedproject.rest.library;
 
-import static junit.framework.TestCase.*;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import org.comixedproject.model.library.DuplicatePage;

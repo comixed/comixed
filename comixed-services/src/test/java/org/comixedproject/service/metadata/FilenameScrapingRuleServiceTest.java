@@ -18,9 +18,9 @@
 
 package org.comixedproject.service.metadata;
 
-import static junit.framework.TestCase.*;
 import static org.comixedproject.service.metadata.FilenameScrapingRuleService.*;
-import static org.junit.Assert.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;

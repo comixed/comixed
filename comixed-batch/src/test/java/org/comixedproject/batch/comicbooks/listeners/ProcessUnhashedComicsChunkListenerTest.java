@@ -18,8 +18,8 @@
 
 package org.comixedproject.batch.comicbooks.listeners;
 
-import static junit.framework.TestCase.*;
 import static org.comixedproject.batch.comicbooks.ProcessUnhashedComicsConfiguration.PROCESS_UNHASHED_COMICS_JOB;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import org.comixedproject.messaging.PublishingException;

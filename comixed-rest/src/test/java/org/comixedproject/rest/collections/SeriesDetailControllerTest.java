@@ -18,8 +18,8 @@
 
 package org.comixedproject.rest.collections;
 
-import static junit.framework.TestCase.assertNotNull;
-import static junit.framework.TestCase.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.util.List;
 import org.comixedproject.model.collections.Issue;
