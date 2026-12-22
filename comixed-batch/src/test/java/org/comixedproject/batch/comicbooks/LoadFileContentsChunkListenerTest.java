@@ -18,9 +18,9 @@
 
 package org.comixedproject.batch.comicbooks;
 
-import static junit.framework.TestCase.*;
 import static org.comixedproject.batch.comicbooks.LoadComicsConfiguration.LOAD_COMICS_JOB;
 import static org.comixedproject.model.messaging.batch.ProcessComicsStatus.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import org.comixedproject.batch.comicbooks.listeners.LoadFileContentsChunkListener;

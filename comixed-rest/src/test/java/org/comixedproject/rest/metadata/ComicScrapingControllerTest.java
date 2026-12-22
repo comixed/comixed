@@ -18,10 +18,10 @@
 
 package org.comixedproject.rest.metadata;
 
-import static junit.framework.TestCase.assertEquals;
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 import static org.comixedproject.rest.metadata.ComicScrapingController.MULTI_BOOK_SCRAPING_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 

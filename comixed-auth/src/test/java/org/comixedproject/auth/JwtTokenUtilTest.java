@@ -1,6 +1,6 @@
 package org.comixedproject.auth;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -19,10 +19,12 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.security.core.userdetails.UserDetails;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -37,6 +39,7 @@ class JwtTokenUtilTest {
   @Mock private ComiXedUser user;
   @Mock private UserDetails userDetails;
   @Mock private ComiXedUserRepository userRepository;
+  @Spy private ObjectMapper objectMapper = new ObjectMapper();
 
   private String token;
 
@@ -129,6 +132,7 @@ class JwtTokenUtilTest {
   void tokenForgedWithOldDefaultKeyIsRejected() {
     final String forged =
         Jwts.builder()
+            .json(new Jackson3JsonProcessor(objectMapper))
             .subject(TEST_EMAIL)
             .issuer(JwtTokenUtil.TOKEN_ISSUER)
             .expiration(new Date(System.currentTimeMillis() + 60_000))
@@ -141,6 +145,7 @@ class JwtTokenUtilTest {
   void tokenWithoutIssuerIsRejected() {
     final String noIssuer =
         Jwts.builder()
+            .json(new Jackson3JsonProcessor(objectMapper))
             .subject(TEST_EMAIL)
             .expiration(new Date(System.currentTimeMillis() + 60_000))
             .signWith(Keys.hmacShaKeyFor(tokenUtil.signingKey.getBytes(StandardCharsets.UTF_8)))

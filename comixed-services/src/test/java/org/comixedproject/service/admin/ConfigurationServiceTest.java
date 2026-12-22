@@ -18,7 +18,7 @@
 
 package org.comixedproject.service.admin;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;

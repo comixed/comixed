@@ -18,8 +18,8 @@
 
 package org.comixedproject.batch.metadata.readers;
 
-import static junit.framework.TestCase.*;
-import static junit.framework.TestCase.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;

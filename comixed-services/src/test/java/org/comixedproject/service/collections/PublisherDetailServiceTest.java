@@ -18,7 +18,7 @@
 
 package org.comixedproject.service.collections;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import java.util.stream.Stream;

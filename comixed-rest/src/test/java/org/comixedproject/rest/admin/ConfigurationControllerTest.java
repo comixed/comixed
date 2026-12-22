@@ -18,8 +18,8 @@
 
 package org.comixedproject.rest.admin;
 
-import static junit.framework.TestCase.*;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import org.apache.commons.lang.math.RandomUtils;

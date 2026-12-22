@@ -19,7 +19,7 @@
 package org.comixedproject.batch.initiators;
 
 import static org.comixedproject.batch.comicpages.AddPagesToImageCacheConfiguration.ADD_PAGES_TO_IMAGE_CACHE_JOB;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.comixedproject.batch.comicpages.AddPagesToImageCacheConfiguration;
 import org.comixedproject.service.batch.BatchProcessesService;

@@ -18,9 +18,8 @@
 
 package org.comixedproject.http.websocket;
 
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
-import junit.framework.TestCase;
 import org.comixedproject.auth.ComiXedUserDetailsService;
 import org.comixedproject.auth.JwtTokenUtil;
 import org.comixedproject.model.websocket.StompPrincipal;
@@ -96,8 +95,8 @@ class ComiXedWebSocketChannelInterceptorTest {
     interceptor.createPrincipal(stompHeaderAccessor, TEST_TOKEN);
 
     final StompPrincipal principal = principalArgumentCaptor.getValue();
-    TestCase.assertNotNull(principal);
-    TestCase.assertEquals(TEST_EMAIL, principal.getName());
+    assertNotNull(principal);
+    assertEquals(TEST_EMAIL, principal.getName());
 
     Mockito.verify(jwtTokenUtil, Mockito.times(1)).validateToken(TEST_TOKEN, userDetails);
     Mockito.verify(stompHeaderAccessor, Mockito.times(1)).setUser(principal);

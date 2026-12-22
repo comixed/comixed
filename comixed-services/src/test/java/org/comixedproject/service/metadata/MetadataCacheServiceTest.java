@@ -18,11 +18,11 @@
 
 package org.comixedproject.service.metadata;
 
-import static junit.framework.TestCase.*;
 import static org.comixedproject.service.admin.ConfigurationService.CFG_METADATA_CACHE_EXPIRATION_DAYS;
 import static org.comixedproject.service.metadata.MetadataCacheService.MAX_EXPIRATION_DAYS;
 import static org.comixedproject.service.metadata.MetadataCacheService.MIN_EXPIRATION_DAYS;
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.util.ArrayList;
 import java.util.Date;

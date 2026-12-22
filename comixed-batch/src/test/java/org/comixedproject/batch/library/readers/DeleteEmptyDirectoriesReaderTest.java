@@ -18,7 +18,7 @@
 
 package org.comixedproject.batch.library.readers;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.File;
 import java.util.ArrayList;

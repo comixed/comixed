@@ -18,8 +18,8 @@
 
 package org.comixedproject.batch.comicbooks.processors;
 
-import static junit.framework.TestCase.assertNull;
 import static org.comixedproject.batch.comicbooks.EditComicMetadataConfiguration.*;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
 import org.apache.commons.lang.math.RandomUtils;

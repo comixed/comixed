@@ -18,7 +18,7 @@
 
 package org.comixedproject.service.collections;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -130,7 +130,7 @@ class SeriesDetailServiceTest {
       final Pageable pageRequest = pageableArgumentCaptor.getValue();
       assertEquals(TEST_PAGE_INDEX, pageRequest.getPageNumber());
       assertEquals(TEST_PAGE_SIZE, pageRequest.getPageSize());
-      assertTrue(TEST_SORT_BY, pageRequest.getSort().isSorted());
+      assertTrue(pageRequest.getSort().isSorted(), TEST_SORT_BY);
 
       Mockito.verify(seriesDetailsRepository, Mockito.times(1)).findAll(pageRequest);
     }
@@ -150,7 +150,7 @@ class SeriesDetailServiceTest {
     final Pageable pageRequest = pageableArgumentCaptor.getValue();
     assertEquals(TEST_PAGE_INDEX, pageRequest.getPageNumber());
     assertEquals(TEST_PAGE_SIZE, pageRequest.getPageSize());
-    assertFalse(TEST_SORT_BY, pageRequest.getSort().isSorted());
+    assertFalse(pageRequest.getSort().isSorted(), TEST_SORT_BY);
 
     Mockito.verify(seriesDetailsRepository, Mockito.times(1)).findAll(pageRequest);
   }

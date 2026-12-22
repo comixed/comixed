@@ -18,8 +18,8 @@
 
 package org.comixedproject.batch.metadata.listeners;
 
-import static junit.framework.TestCase.*;
 import static org.comixedproject.batch.metadata.MetadataProcessConfiguration.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import org.comixedproject.messaging.PublishingException;

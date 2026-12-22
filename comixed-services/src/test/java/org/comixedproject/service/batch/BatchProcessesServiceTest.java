@@ -18,7 +18,7 @@
 
 package org.comixedproject.service.batch;
 
-import static junit.framework.TestCase.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
