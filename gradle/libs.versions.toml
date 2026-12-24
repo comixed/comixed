@@ -8,7 +8,7 @@ pnpm = "12.11.2"
 spotless = "8.12.0"
 
 # Spring platform
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 
 # Java libraries
 commons-compress = "1.28.0"
