@@ -1,0 +1,397 @@
+name: Promote Release Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_candidate:
+        description: Release candidate tag to promote (for example, v5.1.1-rc.2)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: write
+
+concurrency:
+  group: promote-release-${{ inputs.release_candidate }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Rebuild and Publish Stable Release
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.validate.outputs.version }}
+      major: ${{ steps.validate.outputs.major }}
+      branch: ${{ steps.validate.outputs.branch }}
+      sha: ${{ steps.validate.outputs.sha }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch tags and branches
+        run: |
+          git fetch --force --tags origin
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+
+      - name: Validate release candidate
+        id: validate
+        env:
+          RC_TAG: ${{ inputs.release_candidate }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          if [[ ! "$RC_TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)-rc\.([0-9]+)$ ]]; then
+            echo "::error::Invalid release candidate tag: $RC_TAG"
+            exit 1
+          fi
+
+          VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+          MAJOR="${BASH_REMATCH[1]}"
+          BRANCH="release/v${MAJOR}"
+
+          if ! git rev-parse -q --verify "refs/tags/${RC_TAG}" >/dev/null; then
+            echo "::error::Release candidate tag ${RC_TAG} does not exist."
+            exit 1
+          fi
+
+          if ! gh release view "$RC_TAG" >/dev/null 2>&1; then
+            echo "::error::GitHub release ${RC_TAG} does not exist."
+            exit 1
+          fi
+
+          IS_PRERELEASE=$(gh release view "$RC_TAG" --json isPrerelease --jq '.isPrerelease')
+
+          if [[ "$IS_PRERELEASE" != "true" ]]; then
+            echo "::error::Release ${RC_TAG} is not marked as a prerelease."
+            exit 1
+          fi
+
+          echo "Confirmed ${RC_TAG} is a GitHub prerelease."
+
+          if git rev-parse -q --verify "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::Stable release v${VERSION} already exists."
+            exit 1
+          fi
+
+          SHA=$(git rev-list -n 1 "$RC_TAG")
+
+          if ! git merge-base --is-ancestor "$SHA" "origin/${BRANCH}"; then
+            echo "::error::Candidate ${RC_TAG} is not on ${BRANCH}."
+            exit 1
+          fi
+
+          PREVIOUS_STABLE_TAG=$(
+            git tag --list "v${MAJOR}.*.*" --sort=-version:refname |
+              grep -E "^v${MAJOR}\.[0-9]+\.[0-9]+$" |
+              head -n 1 || true
+          )
+
+          echo "previous_stable_tag=$PREVIOUS_STABLE_TAG" >> "$GITHUB_OUTPUT"
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+          echo "Promoting ${RC_TAG}"
+          echo "Stable version: ${VERSION}"
+          echo "Source commit: ${SHA}"
+
+      - name: Check out candidate commit
+        env:
+          SHA: ${{ steps.validate.outputs.sha }}
+        run: |
+          git checkout "$SHA"
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: comixed-webui/package.json
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: comixed-webui/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: comixed-webui
+        run: pnpm install --frozen-lockfile
+
+      - name: Publish Maven artifacts
+        env:
+          VERSION: ${{ steps.validate.outputs.version }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSWORD }}
+        run: |
+          ./gradlew \
+            "-PreleaseVersion=${VERSION}" \
+            :comixed-model:publishToMavenCentral \
+            :comixed-metadata:publishToMavenCentral \
+            :comixed-plugins:publishToMavenCentral \
+            --console=plain
+
+      - name: Build stable release distributions
+        env:
+          VERSION: ${{ steps.validate.outputs.version }}
+        run: |
+          ./gradlew \
+            "-PreleaseVersion=${VERSION}" \
+            :comixed-release:releaseZip \
+            :comixed-release:releaseTar \
+            --console=plain
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: comixed-release
+          path: build/distributions/*.zip
+          if-no-files-found: error
+
+      - name: Create stable GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.validate.outputs.version }}
+          SHA: ${{ steps.validate.outputs.sha }}
+          PREVIOUS_STABLE_TAG: ${{ steps.validate.outputs.previous_stable_tag }}
+        shell: bash
+        run: |
+          NOTES_ARGS=()
+
+          if [[ -n "$PREVIOUS_STABLE_TAG" ]]; then
+            NOTES_ARGS+=(--notes-start-tag "$PREVIOUS_STABLE_TAG")
+          fi
+
+          gh release create "v${VERSION}" \
+            build/distributions/*.zip \
+            build/distributions/*.tar.gz \
+            --title "ComiXed ${VERSION}" \
+            --target "$SHA" \
+            --generate-notes \
+            "${NOTES_ARGS[@]}"
+
+  windows:
+    name: Build Windows Installer
+    needs: promote
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out promoted commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.promote.outputs.sha }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: comixed-webui/package.json
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: comixed-webui/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: comixed-webui
+        run: pnpm install --frozen-lockfile
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+
+      - name: Stage Windows installer
+        env:
+          VERSION: ${{ needs.promote.outputs.version }}
+        shell: pwsh
+        run: |
+          .\gradlew.bat `
+            "-PreleaseVersion=${env:VERSION}" `
+            :comixed-release:stageWindowsInstaller `
+            --console=plain
+
+      - name: Compile Windows installer
+        working-directory: comixed-release/build/windows-installer
+        shell: pwsh
+        run: |
+          $distributionDirectory = "$env:GITHUB_WORKSPACE\build\distributions"
+          New-Item -ItemType Directory -Force $distributionDirectory | Out-Null
+
+          $makensis = Get-Command makensis.exe -ErrorAction SilentlyContinue
+
+          if ($makensis) {
+            $makensisPath = $makensis.Source
+          } else {
+            $candidates = @(
+              "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+              "$env:ProgramFiles\NSIS\makensis.exe"
+            )
+
+            $makensisPath = $candidates |
+              Where-Object { Test-Path $_ } |
+              Select-Object -First 1
+          }
+
+          if (-not $makensisPath) {
+            throw "Unable to locate makensis.exe after installing NSIS."
+          }
+
+          & $makensisPath comixed.nsi
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Attach Windows installer to stable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.promote.outputs.version }}
+        shell: pwsh
+        run: |
+          $distributionDirectory = "$env:GITHUB_WORKSPACE\build\distributions"
+
+          $installers = @(
+            Get-ChildItem `
+              -Path $distributionDirectory `
+              -Filter "ComiXed * Installer.exe" `
+              -File
+          )
+
+          if ($installers.Count -ne 1) {
+            throw "Expected exactly one Windows installer, found $($installers.Count)."
+          }
+
+          gh release upload `
+            "v${env:VERSION}" `
+            $installers[0].FullName `
+            --clobber
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+  docker:
+    name: Build and Publish Docker Image
+    needs: promote
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out promoted commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.promote.outputs.sha }}
+
+      - name: Download release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: comixed-release
+          path: comixed-release/target
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and publish Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          build-args: |
+            VERSION=${{ needs.promote.outputs.version }}
+          tags: |
+            comixed/comixed:${{ needs.promote.outputs.version }}
+            comixed/comixed:latest
+
+  version-bump:
+    name: Create Version Bump Pull Request
+    needs: promote
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out release branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.promote.outputs.branch }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: comixed-webui/package.json
+          run_install: false
+
+      - name: Update Gradle version
+        env:
+          VERSION: ${{ needs.promote.outputs.version }}
+        shell: bash
+        run: |
+          printf 'releaseVersion=%s\n' "$VERSION" > gradle.properties
+
+      - name: Update Angular version
+        env:
+          VERSION: ${{ needs.promote.outputs.version }}
+        working-directory: comixed-webui
+        run: |
+          pnpm pkg set "version=${VERSION}"
+
+      - name: Create version bump pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/version-bump-${{ needs.promote.outputs.version }}
+          base: ${{ needs.promote.outputs.branch }}
+          delete-branch: true
+          commit-message: >-
+            chore(release): update version to
+            ${{ needs.promote.outputs.version }}
+          title: >-
+            chore(release): update version to
+            ${{ needs.promote.outputs.version }}
+          body: |
+            This pull request updates the project versions following
+            the release of ${{ needs.promote.outputs.version }}.
+
+            - Updates the Gradle releaseVersion property.
+            - Updates the Angular package version.
+
+            These changes prepare the release branch for subsequent development.
+          add-paths: |
+            gradle.properties
+            comixed-webui/package.json

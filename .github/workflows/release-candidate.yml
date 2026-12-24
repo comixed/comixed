@@ -1,0 +1,214 @@
+
+name: Build Release Candidate
+
+on:
+  push:
+    branches:
+      - 'release/v[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-candidate:
+    name: Build Release Candidate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate release branch
+        id: branch
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^release/v([0-9]+)$ ]]; then
+            echo "::error::Release branches must use the format release/vMAJOR."
+            exit 1
+          fi
+
+          echo "major=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch tags and semantic-release notes
+        shell: bash
+        run: |
+          git fetch --force --tags origin
+
+          if git ls-remote --exit-code origin refs/notes/semantic-release >/dev/null; then
+            git fetch origin \
+              refs/notes/semantic-release:refs/notes/semantic-release
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Install semantic-release
+        run: |
+          npm install --no-save --no-package-lock \
+            semantic-release@25.0.9 \
+            @semantic-release/changelog \
+            @semantic-release/commit-analyzer \
+            @semantic-release/exec \
+            @semantic-release/git \
+            @semantic-release/github \
+            @semantic-release/release-notes-generator
+
+      - name: Determine candidate version
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAJOR: ${{ steps.branch.outputs.major }}
+        shell: bash
+        run: |
+          set -o pipefail
+
+          git checkout "$GITHUB_SHA"
+
+          # Ask semantic-release to apply the project's normal
+          # Conventional Commit rules without creating a release.
+          set +e
+          npx semantic-release --dry-run 2>&1 | tee "$RUNNER_TEMP/semantic-release.log"
+          SEMANTIC_RELEASE_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if [[ "$SEMANTIC_RELEASE_STATUS" -ne 0 ]]; then
+            echo "::error::semantic-release dry run failed."
+            exit "$SEMANTIC_RELEASE_STATUS"
+          fi
+
+          VERSION=$(
+            sed -nE \
+              's/.*The next release version is ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' \
+              "$RUNNER_TEMP/semantic-release.log" |
+              tail -n 1
+          )
+
+          # Documentation-only and other non-release commits still
+          # produce a candidate for the next patch release.
+          if [[ -z "$VERSION" ]]; then
+            LATEST_TAG=$(
+              git tag --list "v${MAJOR}.*.*" --sort=-version:refname |
+                grep -E "^v${MAJOR}\.[0-9]+\.[0-9]+$" |
+                head -n 1 || true
+            )
+
+            if [[ -n "$LATEST_TAG" ]]; then
+              VERSION="${LATEST_TAG#v}"
+              IFS='.' read -r VERSION_MAJOR VERSION_MINOR VERSION_PATCH <<< "$VERSION"
+              VERSION="${VERSION_MAJOR}.${VERSION_MINOR}.$((VERSION_PATCH + 1))"
+            else
+              VERSION="${MAJOR}.0.0"
+            fi
+          fi
+
+          if [[ ! "$VERSION" =~ ^${MAJOR}\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Calculated version '$VERSION' does not belong to major version $MAJOR."
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Candidate base version: $VERSION"
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: comixed-webui/package.json
+          run_install: false
+
+      - name: Set up Node.js frontend environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: comixed-webui/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: comixed-webui
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and tag release candidate
+        id: candidate
+        env:
+          BASE_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for attempt in {1..20}; do
+            git fetch --force --tags origin
+
+            LAST_NUMBER=$(
+              git tag --list "v${BASE_VERSION}-rc.*" |
+                sed -nE \
+                  's/^v[0-9]+\.[0-9]+\.[0-9]+-rc\.([0-9]+)$/\1/p' |
+                sort -n |
+                tail -n 1
+            )
+
+            NEXT_NUMBER=$(( ${LAST_NUMBER:-0} + 1 ))
+            RC_VERSION="${BASE_VERSION}-rc.${NEXT_NUMBER}"
+            RC_TAG="v${RC_VERSION}"
+
+            echo "Building candidate ${RC_TAG} (attempt ${attempt}/20)."
+
+            mkdir -p build/distributions
+            rm -f build/distributions/*
+
+            ./gradlew \
+              "-PreleaseVersion=${RC_VERSION}" \
+              :comixed-release:releaseZip \
+              :comixed-release:releaseTar \
+              --console=plain
+
+            git tag -a "$RC_TAG" "$GITHUB_SHA" \
+              -m "Release candidate $RC_TAG"
+
+            if git push origin "refs/tags/${RC_TAG}"; then
+              echo "version=${RC_VERSION}" >> "$GITHUB_OUTPUT"
+              echo "tag=${RC_TAG}" >> "$GITHUB_OUTPUT"
+              echo "Successfully created ${RC_TAG}."
+              exit 0
+            fi
+
+            git tag -d "$RC_TAG"
+
+            if git ls-remote --exit-code origin \
+              "refs/tags/${RC_TAG}" >/dev/null 2>&1; then
+              echo "Another run created ${RC_TAG}; retrying with the next number."
+              continue
+            fi
+
+            echo "::error::Unable to push ${RC_TAG}; the failure was not a tag collision."
+            exit 1
+          done
+
+          echo "::error::Unable to allocate a unique candidate tag after 20 attempts."
+          exit 1
+
+      - name: Publish GitHub prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.candidate.outputs.tag }}
+          VERSION: ${{ steps.candidate.outputs.version }}
+          BASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$TAG" \
+            build/distributions/*.zip \
+            build/distributions/*.tar.gz \
+            --title "ComiXed ${VERSION}" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --generate-notes
+
+          echo "Published release candidate ${TAG} for ${BASE_VERSION}."
