@@ -309,9 +309,9 @@ export class ComicMetadataDetail implements OnInit {
 
   protected onLoadVolumes(): void {
     const metadataSource = this.metadataSource()!;
-    const publisher = this.scrapingForm.controls['publisher'].value;
+    const publisher = this.scrapingForm.controls['publisher'].value || '';
     const series = this.scrapingForm.controls['series'].value;
-    const volume = this.scrapingForm.controls['volume'].value;
+    const volume = this.scrapingForm.controls['volume'].value || '';
     const matchPublisher = this.matchPublisher;
     const maximumRecords = this.maximumRecords;
     const skipCache = this.skipCache;
