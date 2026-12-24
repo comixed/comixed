@@ -3,7 +3,6 @@ name: Build and Release
 on:
   push:
     branches:
-      - 'v[0-9]*'
       - 'epic/**'
   schedule:
     - cron: '15 6 * * *'
