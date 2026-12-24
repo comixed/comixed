@@ -309,4 +309,35 @@ describe('ComicMetadataDetail', () => {
       );
     });
   });
+
+  describe('clicking the submit button with null values', () => {
+    let dispatchSpy: Mock;
+
+    beforeEach(() => {
+      component.scrapingForm.controls['publisher'].setValue(null);
+      component.scrapingForm.controls['volume'].setValue(null);
+      fixture.detectChanges();
+      dispatchSpy = vi.spyOn(store, 'dispatch');
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+        '#submit-form-button button'
+      );
+      expect(button).not.toBeNull();
+      button.click();
+      fixture.detectChanges();
+    });
+
+    it('should dispatch an action to load volumes', () => {
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        SingleComicScrapingActions.loadVolumes({
+          metadataSource: TEST_METADATA_SOURCE,
+          publisher: '',
+          series: TEST_COMIC.series,
+          volume: '',
+          matchPublisher: false,
+          maximumRecords: 0,
+          skipCache: false
+        })
+      );
+    });
+  });
 });
