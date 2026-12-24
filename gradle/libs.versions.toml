@@ -28,7 +28,7 @@ tika = "4.3.0"
 xz = "1.13"
 
 # Runtime and release dependencies with independently pinned versions
-h2 = "2.5.252"
+h2 = "2.6.260"
 winsw = "1.9"
 
 
