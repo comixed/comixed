@@ -93,6 +93,7 @@ jspecify = { module = "org.jspecify:jspecify" }
 
 # Database drivers and testing
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
+spring-boot-h2console = { module = "org.springframework.boot:spring-boot-h2console" }
 hsqldb = { module = "org.hsqldb:hsqldb" }
 mariadb-java-client = { module = "org.mariadb.jdbc:mariadb-java-client" }
 mysql-connector-j = { module = "com.mysql:mysql-connector-j" }

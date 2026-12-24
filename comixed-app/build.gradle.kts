@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.security.config)
+    implementation(libs.spring.boot.h2console)
     implementation(libs.jakarta.annotation)
 
     compileOnly(libs.lombok)
