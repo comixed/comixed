@@ -18,13 +18,9 @@
 
 package org.comixedproject.opds.rest;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
@@ -36,13 +32,7 @@ import java.util.UUID;
 import org.comixedproject.model.comicbooks.PublisherSummary;
 import org.comixedproject.model.comicbooks.SeriesSummary;
 import org.comixedproject.opds.model.*;
-import org.comixedproject.opds.service.CatalogNavigationService;
-import org.comixedproject.opds.service.OPDS1NavigationFeedMapper;
-import org.comixedproject.opds.service.OPDS1PublicationFeedMapper;
-import org.comixedproject.opds.service.OPDS2NavigationFeedMapper;
-import org.comixedproject.opds.service.OPDS2PublicationFeedMapper;
-import org.comixedproject.opds.service.PublicationAcquisitionService;
-import org.comixedproject.opds.service.PublicationCatalogService;
+import org.comixedproject.opds.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,6 +61,7 @@ class CatalogNavigationControllerTest {
   @Mock private CatalogNavigationService catalogNavigationService;
   @Mock private PublicationCatalogService publicationCatalogService;
   @Mock private PublicationAcquisitionService publicationAcquisitionService;
+  @Mock private CatalogUrlUtils catalogUrlUtils;
   @Mock private OPDS1NavigationFeedMapper opds1NavigationFeedMapper;
   @Mock private OPDS2NavigationFeedMapper opds2NavigationFeedMapper;
   @Mock private OPDS1PublicationFeedMapper opds1PublicationFeedMapper;
@@ -85,6 +76,9 @@ class CatalogNavigationControllerTest {
 
   @BeforeEach
   void setUp() {
+    lenient()
+        .when(this.catalogUrlUtils.decodePathSegment(anyString()))
+        .thenAnswer(invocation -> invocation.getArgument(0));
     this.publisher = new PublisherSummary(PUBLISHER_NAME, "Marvel");
     this.series = new SeriesSummary(SERIES_NAME, "Batman V2026");
 

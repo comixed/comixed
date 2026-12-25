@@ -18,7 +18,6 @@
 
 package org.comixedproject.opds.service;
 
-import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import lombok.NonNull;
@@ -33,36 +32,43 @@ import org.springframework.stereotype.Component;
 @Component
 @Log4j2
 public class CatalogUrlUtils {
-  private static final String ENCODED_SLASH = "[SLASH]";
+  private static final String ENCODED_SLASH = "!SLASH!";
 
   public String encodePathSegment(@NonNull final String value) {
     log.debug("Encoding catalog URL path segment: {}", value);
 
-    return URLEncoder.encode(
-            value.replace("\\", "\\\\").replace("/", "\\/"), StandardCharsets.UTF_8)
-        .replace("+", "%20");
+    return URLEncoder.encode(value.replace("!", "!!"), StandardCharsets.UTF_8)
+        .replace("+", "%20")
+        .replace("%2F", ENCODED_SLASH);
   }
 
+  /**
+   * Decodes a path segment after Spring has performed normal URL decoding.
+   *
+   * @param value the Spring-decoded path segment
+   * @return the original path segment value
+   */
   public String decodePathSegment(@NonNull final String value) {
     log.debug("Decoding catalog URL path segment: {}", value);
 
-    final String decoded = URLDecoder.decode(value, StandardCharsets.UTF_8);
     final StringBuilder result = new StringBuilder();
 
-    for (int index = 0; index < decoded.length(); index++) {
-      final char current = decoded.charAt(index);
+    for (int index = 0; index < value.length(); index++) {
+      final char current = value.charAt(index);
 
-      if (current == '\\' && index + 1 < decoded.length()) {
-        final char next = decoded.charAt(index + 1);
-
-        if (next == '\\' || next == '/') {
-          result.append(next);
+      if (current == '!') {
+        if (value.startsWith(ENCODED_SLASH, index)) {
+          result.append('/');
+          index += ENCODED_SLASH.length() - 1;
+        } else if (index + 1 < value.length() && value.charAt(index + 1) == '!') {
+          result.append('!');
           index++;
-          continue;
+        } else {
+          result.append(current);
         }
+      } else {
+        result.append(current);
       }
-
-      result.append(current);
     }
 
     return result.toString();
