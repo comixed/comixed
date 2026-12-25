@@ -211,12 +211,15 @@ jobs:
           VERSION: ${{ steps.candidate.outputs.version }}
           BASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
+          node scripts/cumulative-release-notes.cjs "$VERSION" "$GITHUB_SHA" \
+            > "$RUNNER_TEMP/release-notes.md"
+
           gh release create "$TAG" \
             build/distributions/*.zip \
             build/distributions/*.tar.gz \
             --title "ComiXed ${VERSION}" \
             --prerelease \
             --target "$GITHUB_SHA" \
-            --generate-notes
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
           echo "Published release candidate ${TAG} for ${BASE_VERSION}."
