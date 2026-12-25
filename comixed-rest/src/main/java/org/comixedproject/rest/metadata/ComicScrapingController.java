@@ -34,10 +34,11 @@ import org.comixedproject.metadata.MetadataException;
 import org.comixedproject.metadata.model.IssueMetadata;
 import org.comixedproject.metadata.model.StoryMetadata;
 import org.comixedproject.metadata.model.VolumeMetadata;
-import org.comixedproject.model.library.DisplayableComic;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.net.metadata.*;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.metadata.MetadataCacheService;
@@ -64,7 +65,8 @@ public class ComicScrapingController {
 
   @Autowired private MetadataService metadataService;
   @Autowired private MetadataCacheService metadataCacheService;
-  @Autowired private OldComicService comicService;
+  @Autowired private ComicService comicService;
+  @Autowired private OldComicService oldComicService;
   @Autowired private DisplayableComicService displayableComicService;
   @Autowired private ComicSelectionService comicSelectionService;
 
@@ -191,7 +193,7 @@ public class ComicScrapingController {
         "Marking {} comic book{} for batch metadadata update",
         selectedComicIdList.size(),
         selectedComicIdList.size() == 1 ? "" : "s");
-    this.comicService.markComicsForBatchMetadataUpdate(selectedComicIdList);
+    this.oldComicService.markComicsForBatchMetadataUpdate(selectedComicIdList);
     log.trace("Launching add comics process");
     this.jobOperator.start(
         updateComicMetadata,
@@ -283,8 +285,7 @@ public class ComicScrapingController {
           MULTI_BOOK_SCRAPING_SELECTIONS, this.comicSelectionService.encodeSelections(comicIdList));
 
       final int pageSize = request.getPageSize();
-      final List<DisplayableComic> comics =
-          this.displayableComicService.loadComicsById(pageSize, 0, "", "", comicIdList);
+      final List<Comic> comics = this.comicService.loadComicsById(pageSize, 0, "", "", comicIdList);
 
       return new StartMultiBookScrapingResponse(pageSize, 0, comicIdList.size(), comics);
     } catch (ComicSelectionException error) {
@@ -321,8 +322,8 @@ public class ComicScrapingController {
         this.comicSelectionService.decodeSelections(
             session.getAttribute(MULTI_BOOK_SCRAPING_SELECTIONS));
 
-    final List<DisplayableComic> comics =
-        this.displayableComicService.loadComicsById(
+    final List<Comic> comics =
+        this.comicService.loadComicsById(
             pageSize, 0, request.getSortBy(), request.getSortDirection(), comicIds);
 
     return new LoadMultiBookScrapingResponse(pageSize, pageNumber, comicIds.size(), comics);
@@ -503,8 +504,8 @@ public class ComicScrapingController {
         MULTI_BOOK_SCRAPING_SELECTIONS, this.comicSelectionService.encodeSelections(comicIds));
 
     log.debug("Loading page of comic books still to be scraped");
-    final List<DisplayableComic> comics =
-        this.displayableComicService.loadComicsById(pageSize, 0, sortBy, sortDirection, comicIds);
+    final List<Comic> comics =
+        this.comicService.loadComicsById(pageSize, 0, sortBy, sortDirection, comicIds);
     return new StartMultiBookScrapingResponse(pageSize, pageNumber, comicIds.size(), comics);
   }
 }
