@@ -36,12 +36,11 @@ import org.comixedproject.metadata.MetadataException;
 import org.comixedproject.metadata.model.IssueMetadata;
 import org.comixedproject.metadata.model.StoryMetadata;
 import org.comixedproject.metadata.model.VolumeMetadata;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.metadata.*;
-import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.ComicSelectionException;
-import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.*;
+import org.comixedproject.service.comicbooks.SortFieldAdaptor;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.metadata.MetadataCacheService;
 import org.comixedproject.service.metadata.MetadataService;
@@ -89,7 +88,9 @@ class ComicScrapingControllerTest {
   @Mock private MetadataService metadataService;
   @Mock private MetadataCacheService metadataCacheService;
   @Mock private ComicSelectionService comicSelectionService;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
+  @Mock private SortFieldAdaptor sortFieldAdaptor;
+  @Mock private OldComicService oldComicService;
   @Mock private DisplayableComicService displayableComicService;
   @Mock private List<VolumeMetadata> comicVolumeList;
   @Mock private IssueMetadata comicIssue;
@@ -102,6 +103,7 @@ class ComicScrapingControllerTest {
   @Mock private HttpSession session;
   @Mock private Principal principal;
   @Mock private List<DisplayableComic> displayableComicList;
+  @Mock private List<Comic> comicList;
   @Mock private ScrapeSeriesResponse scrapeSeriesResponse;
   @Mock private List<StoryMetadata> storyList;
 
@@ -278,7 +280,7 @@ class ComicScrapingControllerTest {
 
   @Test
   void startBatchMetadataUpdate_comicServiceException() throws Exception {
-    doThrow(ComicException.class).when(comicService).markComicsForBatchMetadataUpdate(anySet());
+    doThrow(ComicException.class).when(oldComicService).markComicsForBatchMetadataUpdate(anySet());
 
     assertThrows(
         ComicException.class,
@@ -300,7 +302,7 @@ class ComicScrapingControllerTest {
     assertNotNull(jobParameters);
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_SELECTIONS);
-    verify(comicService).markComicsForBatchMetadataUpdate(selectedIdList);
+    verify(oldComicService).markComicsForBatchMetadataUpdate(selectedIdList);
     verify(jobOperator).start(updateComicMetadata, jobParameters);
     verify(comicSelectionService).encodeSelections(selectedIdList);
     verify(session).setAttribute(LIBRARY_SELECTIONS, TEST_REENCODED_SELECTIONS);
@@ -361,20 +363,19 @@ class ComicScrapingControllerTest {
   @Test
   void startMultiBookScraping_hasSelections() throws MetadataException, ComicSelectionException {
     when(selectedIdList.isEmpty()).thenReturn(false);
-    when(displayableComicService.loadComicsById(
-            anyInt(), anyInt(), anyString(), anyString(), anySet()))
-        .thenReturn(displayableComicList);
+    when(comicService.loadComicsById(anyInt(), anyInt(), anyString(), anyString(), anySet()))
+        .thenReturn(comicList);
 
     final StartMultiBookScrapingResponse result =
         controller.startMultiBookScraping(
             session, principal, new StartMultiBookScrapingRequest(TEST_PAGE_SIZE));
 
     assertNotNull(result);
-    assertSame(displayableComicList, result.getComics());
+    assertSame(comicList, result.getComics());
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_MULTI_BOOKS);
     verify(multiBookIdList).addAll(selectedIdList);
-    verify(displayableComicService).loadComicsById(TEST_PAGE_SIZE, 0, "", "", multiBookIdList);
+    verify(comicService).loadComicsById(TEST_PAGE_SIZE, 0, "", "", multiBookIdList);
     verify(comicSelectionService).encodeSelections(multiBookIdList);
     verify(session).setAttribute(MULTI_BOOK_SCRAPING_SELECTIONS, TEST_REENCODED_MULTI_BOOKS);
   }
@@ -382,29 +383,27 @@ class ComicScrapingControllerTest {
   @Test
   void startMultiBookScraping_noSelections() throws MetadataException, ComicSelectionException {
     when(selectedIdList.isEmpty()).thenReturn(true);
-    when(displayableComicService.loadComicsById(
-            anyInt(), anyInt(), anyString(), anyString(), anySet()))
-        .thenReturn(displayableComicList);
+    when(comicService.loadComicsById(anyInt(), anyInt(), anyString(), anyString(), anySet()))
+        .thenReturn(comicList);
 
     final StartMultiBookScrapingResponse result =
         controller.startMultiBookScraping(
             session, principal, new StartMultiBookScrapingRequest(TEST_PAGE_SIZE));
 
     assertNotNull(result);
-    assertSame(displayableComicList, result.getComics());
+    assertSame(comicList, result.getComics());
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_MULTI_BOOKS);
     verify(multiBookIdList, never()).addAll(selectedIdList);
-    verify(displayableComicService).loadComicsById(TEST_PAGE_SIZE, 0, "", "", multiBookIdList);
+    verify(comicService).loadComicsById(TEST_PAGE_SIZE, 0, "", "", multiBookIdList);
     verify(comicSelectionService).encodeSelections(multiBookIdList);
     verify(session).setAttribute(MULTI_BOOK_SCRAPING_SELECTIONS, TEST_REENCODED_MULTI_BOOKS);
   }
 
   @Test
   void loadMultiBookScrapingPage() throws ComicSelectionException {
-    when(displayableComicService.loadComicsById(
-            anyInt(), anyInt(), anyString(), anyString(), anySet()))
-        .thenReturn(displayableComicList);
+    when(comicService.loadComicsById(anyInt(), anyInt(), anyString(), anyString(), anySet()))
+        .thenReturn(comicList);
 
     final LoadMultiBookScrapingResponse result =
         controller.loadMultiBookScrapingPage(
@@ -416,9 +415,9 @@ class ComicScrapingControllerTest {
     assertEquals(TEST_PAGE_SIZE, result.getPageSize());
     assertEquals(TEST_PAGE_NUMBER, result.getPageNumber());
     assertEquals(multiBookIdList.size(), result.getTotalComics());
-    assertSame(displayableComicList, result.getComics());
+    assertSame(comicList, result.getComics());
 
-    verify(displayableComicService)
+    verify(comicService)
         .loadComicsById(TEST_PAGE_SIZE, 0, TEST_SORT_FIELD, TEST_SORT_DIRECTION, multiBookIdList);
   }
 
@@ -463,7 +462,7 @@ class ComicScrapingControllerTest {
     assertNotNull(result);
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_MULTI_BOOKS);
-    verify(displayableComicService)
+    verify(comicService)
         .loadComicsById(
             TEST_PAGE_SIZE, 0, TEST_SORT_FIELD, TEST_SORT_DIRECTION, localMultiBookIdList);
     verify(comicSelectionService).encodeSelections(localMultiBookIdList);
@@ -527,7 +526,7 @@ class ComicScrapingControllerTest {
     assertNotNull(result);
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_MULTI_BOOKS);
-    verify(displayableComicService)
+    verify(comicService)
         .loadComicsById(
             TEST_PAGE_SIZE, 0, TEST_SORT_FIELD, TEST_SORT_DIRECTION, localMultiBookIdList);
     verify(comicSelectionService).encodeSelections(localMultiBookIdList);

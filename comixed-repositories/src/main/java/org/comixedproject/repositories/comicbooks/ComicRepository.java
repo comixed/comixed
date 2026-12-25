@@ -18,14 +18,12 @@
 
 package org.comixedproject.repositories.comicbooks;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.repositories.comicbooks.projection.ComicSeriesVolume;
 import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -119,4 +117,7 @@ public interface ComicRepository extends Repository<Comic, Long> {
       "SELECT new org.comixedproject.repositories.comicbooks.projection.ComicSummary(c.uuid, c.title, c.description, c.publisher, c.imprint, c.series, c.volume, c.issueNumber, c.sortName, c.coverDate, c.storeDate, c.addedDate, c.lastModifiedDate, c.archiveType, c.pageCount) FROM Comic c WHERE NOT EXISTS (SELECT rc FROM ComiXedUser u JOIN u.readComics rc WHERE u.email = :email AND rc = c.comicId) AND (LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchTerm), '%') OR LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchTerm), '%') OR LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchTerm), '%') OR LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchTerm), '%') OR LOWER(COALESCE(c.issueNumber, '')) LIKE CONCAT('%', LOWER(:searchTerm), '%') OR EXISTS (SELECT tag FROM ComicTag tag WHERE tag.comic = c AND LOWER(tag.value) LIKE CONCAT('%', LOWER(:searchTerm), '%')))")
   List<ComicSummary> findUnreadSummariesBySearchTerm(
       @Param("email") String email, @Param("searchTerm") String searchTerm);
+
+  @Query("SELECT d FROM Comic d WHERE d.comicId IN :comicIdList")
+  List<Comic> loadComicsById(@Param("comicIdList") Set<Long> comicIdList, Pageable pageable);
 }
