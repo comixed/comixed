@@ -177,7 +177,7 @@ val stageWindowsInstaller =
         }
 
         from(rootProject.projectDir) {
-            into("doc")
+            into("docs")
             include(windowsDocumentation)
         }
 
@@ -191,7 +191,7 @@ val stageWindowsInstaller =
             windowsDocumentation.forEach { filename ->
                 val stagedFile = windowsStagingDirectory
                     .get()
-                    .file("doc/$filename")
+                    .file("docs/$filename")
                     .asFile
 
                 check(stagedFile.isFile) {
