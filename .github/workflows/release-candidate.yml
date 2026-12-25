@@ -13,6 +13,10 @@ jobs:
     name: Build Release Candidate
     runs-on: ubuntu-latest
 
+    outputs:
+      version: ${{ steps.candidate.outputs.version }}
+      tag: ${{ steps.candidate.outputs.tag }}
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -223,3 +227,119 @@ jobs:
             --notes-file "$RUNNER_TEMP/release-notes.md"
 
           echo "Published release candidate ${TAG} for ${BASE_VERSION}."
+
+  windows:
+    name: Build Windows Installer
+    needs: release-candidate
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out release candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-candidate.outputs.tag }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          package_json_file: comixed-webui/package.json
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: comixed-webui/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        working-directory: comixed-webui
+        run: pnpm install --frozen-lockfile
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          choco install nsis --yes --no-progress
+
+      - name: Stage Windows installer
+        env:
+          VERSION: ${{ needs.release-candidate.outputs.version }}
+        shell: pwsh
+        run: |
+          .\gradlew.bat `
+            "-PreleaseVersion=${env:VERSION}" `
+            :comixed-release:stageWindowsInstaller `
+            --console=plain
+
+      - name: Compile Windows installer
+        working-directory: comixed-release/build/windows-installer
+        shell: pwsh
+        run: |
+          $distributionDirectory = "$env:GITHUB_WORKSPACE\build\distributions"
+          New-Item -ItemType Directory -Force $distributionDirectory | Out-Null
+
+          $makensis = Get-Command makensis.exe -ErrorAction SilentlyContinue
+
+          if ($makensis) {
+            $makensisPath = $makensis.Source
+          } else {
+            $candidates = @(
+              "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+              "$env:ProgramFiles\NSIS\makensis.exe"
+            )
+
+            $makensisPath = $candidates |
+              Where-Object { Test-Path $_ } |
+              Select-Object -First 1
+          }
+
+          if (-not $makensisPath) {
+            throw "Unable to locate makensis.exe after installing NSIS."
+          }
+
+          Write-Host "Using NSIS compiler: $makensisPath"
+
+          & $makensisPath comixed.nsi
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Attach Windows installer to release candidate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release-candidate.outputs.tag }}
+        shell: pwsh
+        run: |
+          $distributionDirectory = "$env:GITHUB_WORKSPACE\build\distributions"
+
+          $installers = @(
+            Get-ChildItem `
+              -Path $distributionDirectory `
+              -Filter "ComiXed * Installer.exe" `
+              -File
+          )
+
+          if ($installers.Count -ne 1) {
+            throw "Expected exactly one Windows installer, found $($installers.Count)."
+          }
+
+          $installer = $installers[0]
+
+          Write-Host "Uploading $($installer.FullName)"
+
+          gh release upload `
+            $env:TAG `
+            $installer.FullName `
+            --clobber
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
