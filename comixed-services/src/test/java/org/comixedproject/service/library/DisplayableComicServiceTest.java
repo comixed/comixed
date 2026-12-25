@@ -21,8 +21,7 @@ package org.comixedproject.service.library;
 import static org.comixedproject.model.library.DisplayableComic.FIELD_NAME_COMIC_ID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import java.util.Date;
 import java.util.List;
@@ -39,6 +38,7 @@ import org.comixedproject.model.lists.ReadingList;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.library.DisplayableComicRepository;
 import org.comixedproject.service.comicbooks.ComicException;
+import org.comixedproject.service.comicbooks.SortFieldAdaptor;
 import org.comixedproject.service.lists.ReadingListException;
 import org.comixedproject.service.lists.ReadingListService;
 import org.junit.jupiter.api.BeforeEach;
@@ -84,6 +84,7 @@ class DisplayableComicServiceTest {
   private static final long TEST_COMIC_ID = 717L;
 
   @InjectMocks private DisplayableComicService service;
+  @Mock private SortFieldAdaptor sortFieldAdaptor;
   @Mock private DisplayableComicRepository displayableComicRepository;
   @Mock private ObjectFactory<DisplayableComicExampleBuilder> exampleBuilderObjectFactory;
   @Mock private ReadingListService readingListService;
@@ -593,13 +594,19 @@ class DisplayableComicServiceTest {
 
     for (String[] field : fields) {
       // ascending
+      reset(sortFieldAdaptor);
+      when(sortFieldAdaptor.fieldFor(anyString())).thenReturn(field[1]);
       Sort result = service.doCreateSort(field[0], "asc");
+      verify(sortFieldAdaptor).fieldFor(field[0]);
 
       assertNotNull(result);
       assertEquals(String.format("%s: ASC,comicId: ASC", field[1]), result.toString());
 
       // descending
+      reset(sortFieldAdaptor);
+      when(sortFieldAdaptor.fieldFor(anyString())).thenReturn(field[1]);
       result = service.doCreateSort(field[0], "desc");
+      verify(sortFieldAdaptor).fieldFor(field[0]);
 
       assertNotNull(result);
       assertEquals(String.format("%s: DESC,comicId: DESC", field[1]), result.toString());

@@ -18,28 +18,26 @@
 
 package org.comixedproject.service.comicbooks;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.TreeMap;
-import java.util.UUID;
+import java.util.*;
 import lombok.NonNull;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.comicbooks.PublisherSummary;
 import org.comixedproject.model.comicbooks.SeriesSummary;
+import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.repositories.comicbooks.ComicRepository;
 import org.comixedproject.repositories.comicbooks.projection.ComicSeriesVolume;
 import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
 import org.comixedproject.service.comicpages.ComicPageException;
 import org.comixedproject.service.comicpages.PageCacheService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Service
 @Log4j2
@@ -47,6 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ComicService {
   @Autowired private ComicRepository comicRepository;
   @Autowired private PageCacheService pageCacheService;
+  @Autowired private SortFieldAdaptor sortFieldAdaptor;
 
   public Optional<Comic> findByUuid(@NonNull final UUID uuid) {
     log.debug("Finding comic by UUID: {}", uuid);
@@ -275,5 +274,31 @@ public class ComicService {
     log.debug("Searching unread comic summaries for {}: {}", email, normalizedSearchTerm);
 
     return this.comicRepository.findUnreadSummariesBySearchTerm(email, normalizedSearchTerm);
+  }
+
+  public List<Comic> loadComicsById(
+      final int size,
+      final int index,
+      final String sortBy,
+      final String sortDirection,
+      final Set<Long> comicIds) {
+    return this.comicRepository.loadComicsById(
+        comicIds, PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
+  }
+
+  Sort doCreateSort(final String sortField, final String sortDirection) {
+    String fieldName = this.sortFieldAdaptor.fieldFor(sortField);
+    if (!StringUtils.hasLength(fieldName)) fieldName = DisplayableComic.FIELD_NAME_COMIC_ID;
+
+    Sort.Direction direction = Sort.Direction.DESC;
+    if (StringUtils.hasLength(sortDirection) && (sortDirection.equals("asc"))) {
+      direction = Sort.Direction.ASC;
+    }
+
+    if (fieldName.equalsIgnoreCase(DisplayableComic.FIELD_NAME_COMIC_ID)) {
+      return Sort.by(direction, fieldName);
+    } else {
+      return Sort.by(direction, fieldName, DisplayableComic.FIELD_NAME_COMIC_ID);
+    }
   }
 }

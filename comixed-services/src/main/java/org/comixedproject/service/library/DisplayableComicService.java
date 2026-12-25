@@ -30,6 +30,7 @@ import org.comixedproject.model.lists.ReadingList;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.library.DisplayableComicRepository;
 import org.comixedproject.service.comicbooks.ComicException;
+import org.comixedproject.service.comicbooks.SortFieldAdaptor;
 import org.comixedproject.service.lists.ReadingListException;
 import org.comixedproject.service.lists.ReadingListService;
 import org.springframework.beans.factory.ObjectFactory;
@@ -53,24 +54,7 @@ public class DisplayableComicService {
   @Autowired private DisplayableComicRepository displayableComicRepository;
   @Autowired private ObjectFactory<DisplayableComicExampleBuilder> exampleBuilderObjectFactory;
   @Autowired private ReadingListService readingListService;
-
-  private final Map<String, String> sortFields = new HashMap<>();
-
-  public DisplayableComicService() {
-    this.sortFields.put("archive-type", DisplayableComic.FIELD_NAME_ARCHIVE_TYPE);
-    this.sortFields.put("comic-state", DisplayableComic.FIELD_NAME_COMIC_STATE);
-    this.sortFields.put("comic-type", DisplayableComic.FIELD_NAME_COMIC_TYPE);
-    this.sortFields.put("publisher", DisplayableComic.FIELD_NAME_PUBLISHER);
-    this.sortFields.put("series", DisplayableComic.FIELD_NAME_SERIES);
-    this.sortFields.put("volume", DisplayableComic.FIELD_NAME_VOLUME);
-    this.sortFields.put("issue-number", DisplayableComic.FIELD_NAME_SORTABLE_ISSUE_NUMBER);
-    this.sortFields.put("page-count", DisplayableComic.FIELD_NAME_PAGE_COUNT);
-    this.sortFields.put("added-date", DisplayableComic.FIELD_NAME_ADDED_DATE);
-    this.sortFields.put("cover-date", DisplayableComic.FIELD_NAME_COVER_DATE);
-    this.sortFields.put("comic-count", DisplayableComic.FIELD_NAME_COMIC_COUNT);
-    this.sortFields.put("tag-value", DisplayableComic.FIELD_NAME_TAG_VALUE);
-    this.sortFields.put("store-date", DisplayableComic.FIELD_NAME_STORE_DATE);
-  }
+  @Autowired private SortFieldAdaptor sortFieldAdaptor;
 
   /**
    * Loads comics filtered by the optional fields values provided.
@@ -561,7 +545,7 @@ public class DisplayableComicService {
   }
 
   Sort doCreateSort(final String sortField, final String sortDirection) {
-    String fieldName = this.sortFields.get(sortField);
+    String fieldName = this.sortFieldAdaptor.fieldFor(sortField);
     if (!StringUtils.hasLength(fieldName)) fieldName = DisplayableComic.FIELD_NAME_COMIC_ID;
 
     Sort.Direction direction = Sort.Direction.DESC;
