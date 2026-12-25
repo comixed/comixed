@@ -13,7 +13,7 @@
   ],
   "plugins": [
     "@semantic-release/commit-analyzer",
-    "@semantic-release/release-notes-generator",
+    "./scripts/cumulative-release-notes.cjs",
     [
       "@semantic-release/exec",
       {
