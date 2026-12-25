@@ -86,14 +86,6 @@ jobs:
             exit 1
           fi
 
-          PREVIOUS_STABLE_TAG=$(
-            git tag --list "v${MAJOR}.*.*" --sort=-version:refname |
-              grep -E "^v${MAJOR}\.[0-9]+\.[0-9]+$" |
-              head -n 1 || true
-          )
-
-          echo "previous_stable_tag=$PREVIOUS_STABLE_TAG" >> "$GITHUB_OUTPUT"
-
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "major=$MAJOR" >> "$GITHUB_OUTPUT"
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
@@ -170,22 +162,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.validate.outputs.version }}
           SHA: ${{ steps.validate.outputs.sha }}
-          PREVIOUS_STABLE_TAG: ${{ steps.validate.outputs.previous_stable_tag }}
         shell: bash
         run: |
-          NOTES_ARGS=()
-
-          if [[ -n "$PREVIOUS_STABLE_TAG" ]]; then
-            NOTES_ARGS+=(--notes-start-tag "$PREVIOUS_STABLE_TAG")
-          fi
+          node scripts/cumulative-release-notes.cjs "$VERSION" "$SHA" \
+            > "$RUNNER_TEMP/release-notes.md"
 
           gh release create "v${VERSION}" \
             build/distributions/*.zip \
             build/distributions/*.tar.gz \
             --title "ComiXed ${VERSION}" \
             --target "$SHA" \
-            --generate-notes \
-            "${NOTES_ARGS[@]}"
+            --notes-file "$RUNNER_TEMP/release-notes.md"
 
   windows:
     name: Build Windows Installer
