@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -71,6 +72,7 @@ import org.xml.sax.InputSource;
   CatalogNavigationController.class,
   ComiXedSecurityConfiguration.class,
   ComiXedAuthenticationFilter.class,
+  CatalogUrlUtils.class,
   OPDS1XmlMapper.class,
   OPDS1NavigationFeedMapper.class,
   OPDS2NavigationFeedMapper.class,
@@ -841,6 +843,31 @@ class CatalogNavigationHttpTest {
         .andExpect(content().string(containsString("Amazing Spider-Man")));
 
     verify(this.publicationCatalogService).findPublisherByName("marvel");
+  }
+
+  @Test
+  @WithMockUser(roles = "READER")
+  void getPublisherSeriesWithEncodedSlashAsOPDS2() throws Exception {
+    final PublisherSummary dcPublisher = new PublisherSummary("dc/publishing", "DCPublishing");
+
+    when(this.publicationCatalogService.findPublisherByName("dc/publishing"))
+        .thenReturn(Optional.of(dcPublisher));
+
+    when(this.catalogNavigationService.findSeriesByPublisher(dcPublisher))
+        .thenReturn(new CatalogNavigation("series", "DC Publishing Series", List.of()));
+
+    this.mockMvc
+        .perform(
+            get("/opds/catalog/publishers/dc!SLASH!publishing/series")
+                .accept(OPDS2NavigationFeed.MEDIA_TYPE)
+                .with(user("user").roles("READER")))
+        .andDo(print())
+        .andExpect(status().isOk())
+        .andExpect(content().contentTypeCompatibleWith(OPDS2NavigationFeed.MEDIA_TYPE))
+        .andExpect(content().string(containsString("\"title\":\"DC Publishing Series\"")));
+
+    verify(this.publicationCatalogService).findPublisherByName("dc/publishing");
+    verify(this.catalogNavigationService).findSeriesByPublisher(dcPublisher);
   }
 
   @Test

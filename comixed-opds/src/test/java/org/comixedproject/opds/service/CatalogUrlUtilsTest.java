@@ -20,6 +20,8 @@ package org.comixedproject.opds.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
 class CatalogUrlUtilsTest {
@@ -32,7 +34,7 @@ class CatalogUrlUtilsTest {
 
   @Test
   void encodePathSegmentWithSlash() {
-    assertEquals("Vertigo%5C%2FComics", this.catalogUrlUtils.encodePathSegment("Vertigo/Comics"));
+    assertEquals("Vertigo!SLASH!Comics", this.catalogUrlUtils.encodePathSegment("Vertigo/Comics"));
   }
 
   @Test
@@ -42,39 +44,54 @@ class CatalogUrlUtilsTest {
   }
 
   @Test
+  void encodePathSegmentWithSlashAndSpecialCharacters() {
+    assertEquals(
+        "Batman!SLASH!Superman%3A%20World%27s%20Finest%20V2022",
+        this.catalogUrlUtils.encodePathSegment("Batman/Superman: World's Finest V2022"));
+  }
+
+  @Test
   void decodePathSegment() {
-    assertEquals("DC Comics", this.catalogUrlUtils.decodePathSegment("DC%20Comics"));
+    assertEquals("DC Comics", this.catalogUrlUtils.decodePathSegment("DC Comics"));
   }
 
   @Test
   void decodePathSegmentWithSlash() {
-    assertEquals("Vertigo/Comics", this.catalogUrlUtils.decodePathSegment("Vertigo%5C%2FComics"));
+    assertEquals("Vertigo/Comics", this.catalogUrlUtils.decodePathSegment("Vertigo!SLASH!Comics"));
+  }
+
+  @Test
+  void decodePathSegmentDoesNotDecodePercentSequencesAgain() {
+    assertEquals("DC%20Comics", this.catalogUrlUtils.decodePathSegment("DC%20Comics"));
   }
 
   @Test
   void encodeAndDecodePathSegment() {
     final String value = "Marvel/Spider-Man: Beyond";
 
-    assertEquals(
-        value,
-        this.catalogUrlUtils.decodePathSegment(this.catalogUrlUtils.encodePathSegment(value)));
+    final String encoded = this.catalogUrlUtils.encodePathSegment(value);
+    final String springDecoded = URLDecoder.decode(encoded, StandardCharsets.UTF_8);
+
+    assertEquals(value, this.catalogUrlUtils.decodePathSegment(springDecoded));
   }
 
   @Test
   void encodeAndDecodePathSegmentWithLiteralSlashMarker() {
-    final String value = "Vertigo[SLASH]Comics";
+    final String value = "Vertigo!SLASH!Comics";
 
-    assertEquals(
-        value,
-        this.catalogUrlUtils.decodePathSegment(this.catalogUrlUtils.encodePathSegment(value)));
+    final String encoded = this.catalogUrlUtils.encodePathSegment(value);
+    final String springDecoded = URLDecoder.decode(encoded, StandardCharsets.UTF_8);
+
+    assertEquals(value, this.catalogUrlUtils.decodePathSegment(springDecoded));
   }
 
   @Test
   void encodeAndDecodePathSegmentWithBackslash() {
     final String value = "Vertigo\\Comics";
 
-    assertEquals(
-        value,
-        this.catalogUrlUtils.decodePathSegment(this.catalogUrlUtils.encodePathSegment(value)));
+    final String encoded = this.catalogUrlUtils.encodePathSegment(value);
+    final String springDecoded = URLDecoder.decode(encoded, StandardCharsets.UTF_8);
+
+    assertEquals(value, this.catalogUrlUtils.decodePathSegment(springDecoded));
   }
 }

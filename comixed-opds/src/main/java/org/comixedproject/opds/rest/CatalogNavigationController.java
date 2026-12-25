@@ -53,6 +53,7 @@ public class CatalogNavigationController {
   @Autowired private OPDS2NavigationFeedMapper opds2NavigationFeedMapper;
   @Autowired private OPDS1PublicationFeedMapper opds1PublicationFeedMapper;
   @Autowired private OPDS2PublicationFeedMapper opds2PublicationFeedMapper;
+  @Autowired private CatalogUrlUtils catalogUrlUtils;
 
   @GetMapping(produces = OPDS1Feed.MEDIA_TYPE)
   public OPDS1Feed getRootCatalogAsOPDS1(HttpServletRequest request) {
@@ -740,21 +741,25 @@ public class CatalogNavigationController {
   }
 
   private SeriesSummary findGlobalSeries(String normalizedName) {
+    final String decodedName = this.catalogUrlUtils.decodePathSegment(normalizedName);
+
     return this.publicationCatalogService
-        .findSeriesByName(normalizedName)
+        .findSeriesByName(decodedName)
         .orElseThrow(
             () ->
                 new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
+                    HttpStatus.NOT_FOUND, "Series not found: " + decodedName));
   }
 
   private SeriesSummary findUnreadGlobalSeries(String email, String normalizedName) {
+    final String decodedName = this.catalogUrlUtils.decodePathSegment(normalizedName);
+
     return this.publicationCatalogService
-        .findUnreadSeriesByName(email, normalizedName)
+        .findUnreadSeriesByName(email, decodedName)
         .orElseThrow(
             () ->
                 new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
+                    HttpStatus.NOT_FOUND, "Series not found: " + decodedName));
   }
 
   private List<Publication> findGlobalPublications(SeriesSummary series) {
@@ -766,11 +771,13 @@ public class CatalogNavigationController {
   }
 
   private List<Publication> findTagPublications(String category, String value) {
-    return this.publicationCatalogService.findByTagValue(findTagType(category), value);
+    return this.publicationCatalogService.findByTagValue(
+        findTagType(category), this.catalogUrlUtils.decodePathSegment(value));
   }
 
   private List<Publication> findUnreadTagPublications(String email, String category, String value) {
-    return this.publicationCatalogService.findUnreadByTagValue(email, findTagType(category), value);
+    return this.publicationCatalogService.findUnreadByTagValue(
+        email, findTagType(category), this.catalogUrlUtils.decodePathSegment(value));
   }
 
   @GetMapping(path = "/publications/{publicationId}", produces = OPDS1PublicationEntry.MEDIA_TYPE)
@@ -837,21 +844,25 @@ public class CatalogNavigationController {
   }
 
   private PublisherSummary findPublisher(String normalizedName) {
+    final String decodedName = this.catalogUrlUtils.decodePathSegment(normalizedName);
+
     return this.publicationCatalogService
-        .findPublisherByName(normalizedName)
+        .findPublisherByName(decodedName)
         .orElseThrow(
             () ->
                 new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Publisher not found: " + normalizedName));
+                    HttpStatus.NOT_FOUND, "Publisher not found: " + decodedName));
   }
 
   private SeriesSummary findSeries(PublisherSummary publisher, String normalizedName) {
+    final String decodedName = this.catalogUrlUtils.decodePathSegment(normalizedName);
+
     return this.publicationCatalogService
-        .findSeriesByName(publisher, normalizedName)
+        .findSeriesByName(publisher, decodedName)
         .orElseThrow(
             () ->
                 new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Series not found: " + normalizedName));
+                    HttpStatus.NOT_FOUND, "Series not found: " + decodedName));
   }
 
   private List<Publication> findPublications(PublisherSummary publisher, SeriesSummary series) {
