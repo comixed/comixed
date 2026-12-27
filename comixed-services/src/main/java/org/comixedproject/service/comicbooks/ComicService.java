@@ -307,6 +307,19 @@ public class ComicService {
   }
 
   public Comic save(final Comic comic) {
+    log.debug("Saving comic: {}", comic.getBaseFilename());
     return this.comicRepository.save(comic);
+  }
+
+  public Set<Long> getIdsByPublisher(final String publisher) {
+    log.debug("Getting comic ids for publisher: {}", publisher);
+    return this.comicRepository.getIdsByPublisher(publisher);
+  }
+
+  public Set<Long> getIdsByPublisherSeriesAndVolume(
+      final String publisher, final String series, final String volume) {
+    log.debug(
+        "Getting comic ids for pbulisher, series, and volume: {} {} {}", publisher, series, volume);
+    return this.comicRepository.getIdsByPublisherSeriesAndVolume(publisher, series, volume);
   }
 }
