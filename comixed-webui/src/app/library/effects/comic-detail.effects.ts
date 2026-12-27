@@ -42,7 +42,7 @@ export class ComicDetailEffects {
           tap(response => this.logger.debug('Response received:', response)),
           map(response =>
             ComicDetailAction.loadSuccess({
-              comic: response.detail,
+              comic: response.comic,
               pages: response.pages,
               tags: response.tags,
               metadata: response.metadata

@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 import org.comixedproject.messaging.PublishingException;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicDataSet;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.views.View;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,15 +49,15 @@ class PublishComicUpdateActionTest {
   @Mock private SimpMessagingTemplate messagingTemplate;
   @Mock private ObjectMapper objectMapper;
   @Mock private ObjectWriter objectWriter;
-  @Mock private DisplayableComic comics;
+  @Mock private Comic comic;
   @Mock private ComicDataSet data;
 
   @BeforeEach
   void setUp() throws JacksonException {
     when(objectMapper.writerWithView(Mockito.any())).thenReturn(objectWriter);
     when(objectWriter.writeValueAsString(Mockito.any())).thenReturn(TEST_COMIC_AS_JSON);
-    when(comics.getComicId()).thenReturn(TEST_COMIC_ID);
-    when(data.getComic()).thenReturn(comics);
+    when(comic.getComicId()).thenReturn(TEST_COMIC_ID);
+    when(data.getComic()).thenReturn(comic);
   }
 
   @Test

@@ -53,7 +53,7 @@ import {
   QUERY_PARAM_COMIC_DETAIL_TAB
 } from '@app/library/library-constants';
 import { WebSocketService } from '@app/messaging/services/web-socket-service';
-import { LoadComicDetailResponse } from '@app/library/models/net/load-comic-detail-response';
+import { ComicDataSet } from '@app/library/models/net/comic-data-set';
 import { interpolate } from '@app/app-functions';
 import { Comic } from '@app/library/models/comic';
 import { selectUserIsAdmin } from '@app/account/selectors/user.selectors';
@@ -118,13 +118,13 @@ export class ComicPage {
         this.logger.info('Loading comic by id:', comicId);
         this.store.dispatch(ComicDetailAction.load({ comicId }));
         this.logger.debug('Subscribing to updates for comicId:', comicId);
-        this.webSocketService.subscribe<LoadComicDetailResponse>(
+        this.webSocketService.subscribe<ComicDataSet>(
           interpolate(COMIC_UPDATE_TOPIC, { comicId }),
           payload => {
             this.logger.debug('Received comic update:', payload);
             this.store.dispatch(
               ComicDetailAction.updateReceived({
-                comic: payload.detail,
+                comic: payload.comic,
                 pages: payload.pages,
                 tags: payload.tags,
                 metadata: payload.metadata

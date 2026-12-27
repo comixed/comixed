@@ -21,7 +21,7 @@ import { ComicService } from '@app/library/services/comic-service';
 import { LoggerLevel, provideLogger } from '@angular-ru/cdk/logger';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { firstValueFrom, Observable, of, throwError } from 'rxjs';
-import { LoadComicDetailResponse } from '@app/library/models/net/load-comic-detail-response';
+import { ComicDataSet } from '@app/library/models/net/comic-data-set';
 import {
   COMIC_1,
   COMIC_PAGE_1,
@@ -74,11 +74,11 @@ describe('ComicDetailEffects', () => {
   describe('loading a comic', () => {
     it('should dispatch an action on success', async () => {
       const serviceResponse = {
-        detail: TEST_COMIC,
+        comic: TEST_COMIC,
         pages: TEST_PAGE_LIST,
         tags: TEST_TAG_LIST,
         metadata: TEST_METADATA
-      } as LoadComicDetailResponse;
+      } as ComicDataSet;
       const action = ComicDetailAction.load({
         comicId: TEST_COMIC_ID
       });
@@ -143,11 +143,11 @@ describe('ComicDetailEffects', () => {
   describe('saving a comic', () => {
     it('should dispatch an action on success', async () => {
       const serviceResponse = {
-        detail: TEST_COMIC,
+        comic: TEST_COMIC,
         pages: TEST_PAGE_LIST,
         tags: TEST_TAG_LIST,
         metadata: TEST_METADATA
-      } as LoadComicDetailResponse;
+      } as ComicDataSet;
       const action = ComicDetailAction.save({
         comic: TEST_COMIC
       });
