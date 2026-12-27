@@ -42,7 +42,7 @@ import { LoadSelectedComicsRequest } from '@app/library/models/net/load-selected
 import { LoadComicsByFilterRequest } from '@app/library/models/net/load-comics-by-filter-request';
 import { LoadComicListResponse } from '@app/library/models/net/load-comic-list-response';
 import { Observable } from 'rxjs';
-import { LoadComicDetailResponse } from '@app/library/models/net/load-comic-detail-response';
+import { ComicDataSet } from '@app/library/models/net/comic-data-set';
 import { Store } from '@ngrx/store';
 import { ComicListActions } from '@app/library/actions/comic-list.actions';
 import { selectMessagingStarted } from '@app/messaging/selectors/messaging.selectors';
@@ -71,12 +71,12 @@ export class LibraryService {
             }
           );
           this.logger.debug('Subscribing to comic list updates');
-          this.webSocketService.subscribe<LoadComicDetailResponse>(
+          this.webSocketService.subscribe<ComicDataSet>(
             COMIC_LIST_UPDATE_TOPIC,
             update => {
               this.logger.debug('Comic update message received:', update);
               this.store.dispatch(
-                ComicListActions.listUpdate({ comic: update.detail })
+                ComicListActions.listUpdate({ comic: update.comic })
               );
             }
           );

@@ -24,11 +24,11 @@ import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.repositories.comicbooks.projection.ComicSeriesVolume;
 import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-public interface ComicRepository extends Repository<Comic, Long> {
+public interface ComicRepository extends JpaRepository<Comic, Long> {
   Optional<Comic> findByUuid(UUID uuid);
 
   Optional<Comic> findByComicId(Long comicId);

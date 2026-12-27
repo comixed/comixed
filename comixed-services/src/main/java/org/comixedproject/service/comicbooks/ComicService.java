@@ -66,9 +66,13 @@ public class ComicService {
             comic.get().getComicId(), PageCacheService.MISSING_COMIC_COVER_FILENAME));
   }
 
-  public Optional<Comic> findById(final long id) {
+  public Comic getById(final long id) throws ComicException {
     log.debug("Finding comic by id: {}", id);
-    return this.comicRepository.findByComicId(id);
+    final Optional<Comic> result = this.comicRepository.findByComicId(id);
+    if (result.isEmpty()) {
+      throw new ComicException(String.format("No such comic: id=%d", id));
+    }
+    return result.get();
   }
 
   public List<ComicSummary> findAllSummaries() {
@@ -300,5 +304,9 @@ public class ComicService {
     } else {
       return Sort.by(direction, fieldName, DisplayableComic.FIELD_NAME_COMIC_ID);
     }
+  }
+
+  public Comic save(final Comic comic) {
+    return this.comicRepository.save(comic);
   }
 }

@@ -24,7 +24,6 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.comixedproject.model.comicpages.ComicPage;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.views.View;
 
 /**
@@ -34,10 +33,10 @@ import org.comixedproject.views.View;
  */
 @AllArgsConstructor
 public class ComicDataSet {
-  @JsonProperty("detail")
+  @JsonProperty("comic")
   @JsonView(View.ComicView.class)
   @Getter
-  private DisplayableComic comic;
+  private Comic comic;
 
   @JsonProperty("pages")
   @JsonView(View.ComicView.class)

@@ -19,9 +19,6 @@
 package org.comixedproject.service.comicbooks;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
@@ -31,11 +28,9 @@ import org.apache.commons.io.FilenameUtils;
 import org.comixedproject.adaptors.file.FileTypeAdaptor;
 import org.comixedproject.model.comicbooks.*;
 import org.comixedproject.model.comicpages.ComicPage;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.DownloadDocument;
 import org.comixedproject.model.net.comicbooks.PageOrderEntry;
 import org.comixedproject.service.comicpages.ComicPageService;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.junit.jupiter.api.Test;
@@ -62,8 +57,8 @@ class ComicDataServiceTest {
       new Date(System.currentTimeMillis() - 30L * 24L * 60L * 60L * 24L);
 
   @InjectMocks private ComicDataService service;
-  @Mock private DisplayableComicService displayableComicService;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
+  @Mock private OldComicService oldComicService;
   @Mock private ComicPageService comicPageService;
   @Mock private ComicMetadataSourceService comicMetadataSourceService;
   @Mock private ComicTagService comicTagService;
@@ -71,7 +66,6 @@ class ComicDataServiceTest {
   @Mock private ComicStateAdaptor comicStateAdaptor;
   @Mock private FileTypeAdaptor fileTypeAdaptor;
 
-  @Mock private DisplayableComic displayableComic;
   @Mock private Comic comic;
   @Mock private ComicMetadataSource comicMetadataSource;
   @Mock private List<ComicTag> tagList;
@@ -80,16 +74,16 @@ class ComicDataServiceTest {
 
   @Test
   void getComic_noSuchComic() throws ComicException {
-    when(displayableComicService.getForComicId(anyLong())).thenThrow(ComicException.class);
+    when(comicService.getById(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(ComicException.class, () -> service.getComic(TEST_COMIC_ID));
 
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
   }
 
   @Test
   void getComic() throws ComicException {
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
+    when(comicService.getById(anyLong())).thenReturn(comic);
     when(comicPageService.getPagesForComic(anyLong())).thenReturn(pageList);
     when(comicMetadataSourceService.getMetadataForComic(anyLong())).thenReturn(comicMetadataSource);
     when(comicTagService.getTagsForComic(anyLong())).thenReturn(tagList);
@@ -97,12 +91,12 @@ class ComicDataServiceTest {
     final ComicDataSet result = service.getComic(TEST_COMIC_ID);
 
     assertNotNull(result);
-    assertSame(displayableComic, result.getComic());
+    assertSame(comic, result.getComic());
     assertSame(pageList, result.getPages());
     assertSame(comicMetadataSource, result.getMetadata());
     assertSame(tagList, result.getTags());
 
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
     verify(comicPageService).getPagesForComic(TEST_COMIC_ID);
     verify(comicMetadataSourceService).getMetadataForComic(TEST_COMIC_ID);
     verify(comicTagService).getTagsForComic(TEST_COMIC_ID);
@@ -110,26 +104,26 @@ class ComicDataServiceTest {
 
   @Test
   void getComicContent_noSuchComic() throws ComicException {
-    when(comicService.getComic(anyLong())).thenThrow(ComicException.class);
+    when(oldComicService.getComic(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(ComicException.class, () -> this.service.getComicContent(TEST_COMIC_ID));
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(oldComicService).getComic(TEST_COMIC_ID);
   }
 
   @Test
   void getComicContent_filenameNotFound() throws ComicException {
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(oldComicService.getComic(anyLong())).thenReturn(comic);
     when(comic.getFilename()).thenReturn(TEST_COMIC_FILENAME.substring(1));
 
     assertThrows(ComicException.class, () -> this.service.getComicContent(TEST_COMIC_ID));
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(oldComicService).getComic(TEST_COMIC_ID);
   }
 
   @Test
   void getComicContent() throws ComicException {
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(oldComicService.getComic(anyLong())).thenReturn(comic);
     when(comic.getFilename()).thenReturn(TEST_COMIC_FILENAME);
 
     final DownloadDocument result = this.service.getComicContent(TEST_COMIC_ID);
@@ -139,13 +133,13 @@ class ComicDataServiceTest {
     assertNotNull(result.getContent());
     assertTrue(result.getContent().length > 0);
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(oldComicService).getComic(TEST_COMIC_ID);
     verify(fileTypeAdaptor).getMimeTypeFor(any());
   }
 
   @Test
   void updateComic_invalidComicId() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenThrow(ComicException.class);
+    when(comicService.getById(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(
         ComicException.class,
@@ -163,13 +157,12 @@ class ComicDataServiceTest {
                 TEST_COVER_DATE,
                 TEST_STORE_DATE));
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
   }
 
   @Test
   void updateComic_partial() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenReturn(comic);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
+    when(comicService.getById(anyLong())).thenReturn(comic);
     when(comicPageService.getPagesForComic(anyLong())).thenReturn(pageList);
     when(comicMetadataSourceService.getMetadataForComic(anyLong())).thenReturn(comicMetadataSource);
     when(comicTagService.getTagsForComic(anyLong())).thenReturn(tagList);
@@ -189,12 +182,12 @@ class ComicDataServiceTest {
             null);
 
     assertNotNull(result);
-    assertSame(displayableComic, result.getComic());
+    assertSame(comic, result.getComic());
     assertSame(pageList, result.getPages());
     assertSame(comicMetadataSource, result.getMetadata());
     assertSame(tagList, result.getTags());
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(comicService, atLeastOnce()).getById(TEST_COMIC_ID);
     verify(comic).setPublisher(TEST_PUBLISHER);
     verify(comic).setSeries(TEST_SERIES);
     verify(comic).setVolume(TEST_VOLUME);
@@ -203,8 +196,7 @@ class ComicDataServiceTest {
     verify(imprintService).update(comic);
 
     verify(comicStateAdaptor).fireEvent(comic, ComicEvent.comicMetadataChanged);
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(comicService, atLeastOnce()).getById(TEST_COMIC_ID);
     verify(comicPageService).getPagesForComic(TEST_COMIC_ID);
     verify(comicMetadataSourceService).getMetadataForComic(TEST_COMIC_ID);
     verify(comicTagService).getTagsForComic(TEST_COMIC_ID);
@@ -212,8 +204,7 @@ class ComicDataServiceTest {
 
   @Test
   void updateComic() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenReturn(comic);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
+    when(comicService.getById(anyLong())).thenReturn(comic);
     when(comicPageService.getPagesForComic(anyLong())).thenReturn(pageList);
     when(comicMetadataSourceService.getMetadataForComic(anyLong())).thenReturn(comicMetadataSource);
     when(comicTagService.getTagsForComic(anyLong())).thenReturn(tagList);
@@ -233,12 +224,12 @@ class ComicDataServiceTest {
             TEST_STORE_DATE);
 
     assertNotNull(result);
-    assertSame(displayableComic, result.getComic());
+    assertSame(comic, result.getComic());
     assertSame(pageList, result.getPages());
     assertSame(comicMetadataSource, result.getMetadata());
     assertSame(tagList, result.getTags());
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(comicService, atLeastOnce()).getById(TEST_COMIC_ID);
     verify(comic).setComicType(TEST_COMIC_TYPE);
     verify(comic).setPublisher(TEST_PUBLISHER);
     verify(comic).setImprint(TEST_IMPRINT);
@@ -251,8 +242,7 @@ class ComicDataServiceTest {
     verify(comic).setStoreDate(TEST_STORE_DATE);
     verify(imprintService).update(comic);
     verify(comicStateAdaptor).fireEvent(comic, ComicEvent.comicMetadataChanged);
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(comicService, atLeastOnce()).getById(TEST_COMIC_ID);
     verify(comicPageService).getPagesForComic(TEST_COMIC_ID);
     verify(comicMetadataSourceService).getMetadataForComic(TEST_COMIC_ID);
     verify(comicTagService).getTagsForComic(TEST_COMIC_ID);
@@ -261,11 +251,11 @@ class ComicDataServiceTest {
   @Test
   void savePageOrder_invalidId() throws ComicException {
     List<PageOrderEntry> entryList = new ArrayList<>();
-    when(comicService.getComic(anyLong())).thenThrow(ComicException.class);
+    when(oldComicService.getComic(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(ComicException.class, () -> service.savePageOrder(TEST_COMIC_ID, entryList));
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(oldComicService).getComic(TEST_COMIC_ID);
   }
 
   @Test
@@ -279,11 +269,11 @@ class ComicDataServiceTest {
       pageList.add(page);
     }
 
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(oldComicService.getComic(anyLong())).thenReturn(comic);
 
     assertThrows(ComicException.class, () -> service.savePageOrder(TEST_COMIC_ID, entryList));
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(oldComicService).getComic(TEST_COMIC_ID);
     verify(comicStateAdaptor, never()).fireEvent(any(), any());
   }
 
@@ -298,12 +288,12 @@ class ComicDataServiceTest {
       pageList.add(page);
     }
 
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(oldComicService.getComic(anyLong())).thenReturn(comic);
     when(comic.getPages()).thenReturn(pageList);
 
     assertThrows(ComicException.class, () -> service.savePageOrder(TEST_COMIC_ID, entryList));
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(oldComicService).getComic(TEST_COMIC_ID);
   }
 
   @Test
@@ -317,7 +307,7 @@ class ComicDataServiceTest {
       pageList.add(page);
     }
 
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(oldComicService.getComic(anyLong())).thenReturn(comic);
     when(comic.getPages()).thenReturn(pageList);
 
     service.savePageOrder(TEST_COMIC_ID, entryList);
@@ -333,95 +323,95 @@ class ComicDataServiceTest {
       assertEquals(pageOrderEntry.getPosition(), pageListEntry.get().getPageNumber().intValue());
     }
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(oldComicService).getComic(TEST_COMIC_ID);
     verify(comicStateAdaptor).fireEvent(comic, ComicEvent.comicMetadataChanged);
   }
 
   @Test
   void deleteComic_noSuchComic() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenThrow(ComicException.class);
+    when(oldComicService.getByComicId(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(ComicException.class, () -> service.deleteComic(TEST_COMIC_ID));
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor, never()).fireEvent(any(), any());
   }
 
   @Test
   void deleteComic() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenReturn(comic);
+    when(oldComicService.getByComicId(anyLong())).thenReturn(comic);
 
     service.deleteComic(TEST_COMIC_ID);
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor).fireEvent(comic, ComicEvent.markComicForRemoval);
   }
 
   @Test
   void undeleteComic_noSuchComic() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenThrow(ComicException.class);
+    when(oldComicService.getByComicId(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(ComicException.class, () -> service.undeleteComic(TEST_COMIC_ID));
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor, never()).fireEvent(any(), any());
   }
 
   @Test
   void deleteComicsById_invalidId() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenThrow(ComicException.class);
+    when(oldComicService.getByComicId(anyLong())).thenThrow(ComicException.class);
 
     final Set<Long> comicIdList = new HashSet<>(Arrays.asList(TEST_COMIC_ID));
 
     assertThrows(ComicException.class, () -> service.deleteComicsById(comicIdList));
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor, never()).fireEvent(any(), any());
   }
 
   @Test
   void deleteComicsById() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenReturn(comic);
+    when(oldComicService.getByComicId(anyLong())).thenReturn(comic);
 
     final Set<Long> comicIdList = new HashSet<>(Arrays.asList(TEST_COMIC_ID));
 
     service.deleteComicsById(comicIdList);
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor).fireEvent(comic, ComicEvent.markComicForRemoval);
   }
 
   @Test
   void undeleteComicsById_invalidId() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenThrow(ComicException.class);
+    when(oldComicService.getByComicId(anyLong())).thenThrow(ComicException.class);
 
     final Set<Long> comicIdList = new HashSet<>(Arrays.asList(TEST_COMIC_ID));
 
     assertThrows(ComicException.class, () -> service.undeleteComicsById(comicIdList));
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor, never()).fireEvent(any(), any());
   }
 
   @Test
   void undeleteComicsById() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenReturn(comic);
+    when(oldComicService.getByComicId(anyLong())).thenReturn(comic);
 
     final Set<Long> comicIdList = new HashSet<>(Arrays.asList(TEST_COMIC_ID));
 
     service.undeleteComicsById(comicIdList);
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor).fireEvent(comic, ComicEvent.unmarkComicForRemoval);
   }
 
   @Test
   void undeleteComic() throws ComicException {
-    when(comicService.getByComicId(anyLong())).thenReturn(comic);
+    when(oldComicService.getByComicId(anyLong())).thenReturn(comic);
 
     service.undeleteComic(TEST_COMIC_ID);
 
-    verify(comicService).getByComicId(TEST_COMIC_ID);
+    verify(oldComicService).getByComicId(TEST_COMIC_ID);
     verify(comicStateAdaptor).fireEvent(comic, ComicEvent.unmarkComicForRemoval);
   }
 }

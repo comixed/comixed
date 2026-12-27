@@ -1,8 +1,6 @@
 package org.comixedproject.service.comicbooks;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.Date;
@@ -18,7 +16,10 @@ import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -28,7 +29,7 @@ class ComicStateChangeAdaptorTest {
 
   @InjectMocks private ComicStateChangeAdaptor adaptor;
   @Mock private org.comixedproject.state.comicbooks.ComicStateAdaptor comicStateAdaptor;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private DisplayableComicService displayableComicService;
   @Mock private PublishComicUpdateAction comicUpdatePublishAction;
   @Mock private PublishComicRemovalAction comicRemovalPublishAction;
@@ -78,11 +79,9 @@ class ComicStateChangeAdaptorTest {
   }
 
   @Test
-  void onComicStateChange() throws PublishingException, ComicException {
+  void onComicStateChange() throws PublishingException {
     when(comic.getState()).thenReturn(TEST_STATE);
     when(comicService.save(any(Comic.class))).thenReturn(savedComic);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
-    when(savedComic.getComicId()).thenReturn(TEST_COMIC_ID);
     when(savedComic.getMetadata()).thenReturn(comicMetadataSource);
     when(savedComic.getPages()).thenReturn(pageList);
     when(savedComic.getTags()).thenReturn(comicTagList);
@@ -99,11 +98,9 @@ class ComicStateChangeAdaptorTest {
   }
 
   @Test
-  void onComicStateChange_publishingError() throws PublishingException, ComicException {
+  void onComicStateChange_publishingError() throws PublishingException {
     when(comic.getState()).thenReturn(TEST_STATE);
     when(comicService.save(any(Comic.class))).thenReturn(savedComic);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
-    when(savedComic.getComicId()).thenReturn(TEST_COMIC_ID);
     when(savedComic.getMetadata()).thenReturn(comicMetadataSource);
     when(savedComic.getPages()).thenReturn(pageList);
     when(savedComic.getTags()).thenReturn(comicTagList);
@@ -115,7 +112,7 @@ class ComicStateChangeAdaptorTest {
 
     final ComicDataSet comicDataSet = comicDataArgumentCaptor.getValue();
     assertNotNull(comicDataSet);
-    assertSame(displayableComic, comicDataSet.getComic());
+    assertSame(savedComic, comicDataSet.getComic());
     assertSame(comicMetadataSource, comicDataSet.getMetadata());
     assertSame(pageList, comicDataSet.getPages());
     assertEquals(comicTagList.stream().toList(), comicDataSet.getTags());
