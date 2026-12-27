@@ -34,7 +34,7 @@ import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.comicbooks.*;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.library.DisplayableComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,7 +61,7 @@ class ComicSelectionControllerTest {
 
   @InjectMocks private ComicSelectionController controller;
   @Mock private ComicSelectionService comicSelectionService;
-  @Mock private DisplayableComicService displayableComicService;
+  @Mock private ComicService comicService;
   @Mock private UserService userService;
   @Mock private HttpSession httpSession;
   @Mock private Set<Long> selectedIds;
@@ -187,13 +187,13 @@ class ComicSelectionControllerTest {
 
   @Test
   void addSelectionsByPublisherForAddition_selecting() throws ComicSelectionException {
-    when(displayableComicService.getIdsByPublisher(anyString())).thenReturn(selectedIds);
+    when(comicService.getIdsByPublisher(anyString())).thenReturn(selectedIds);
 
     controller.addComicSelectionsByPublisher(
         httpSession, principal, new AddComicSelectionsByPublisherRequest(TEST_PUBLISHER, true));
 
     verify(httpSession).getAttribute(LIBRARY_SELECTIONS);
-    verify(displayableComicService).getIdsByPublisher(TEST_PUBLISHER);
+    verify(comicService).getIdsByPublisher(TEST_PUBLISHER);
     verify(selectedIds).addAll(selectedIds);
     verify(comicSelectionService).encodeSelections(selectedIds);
     verify(httpSession).setAttribute(LIBRARY_SELECTIONS, TEST_REENCODED_SELECTIONS);
@@ -201,13 +201,13 @@ class ComicSelectionControllerTest {
 
   @Test
   void addSelectionsByPublisherForAddition_deselecting() throws ComicSelectionException {
-    when(displayableComicService.getIdsByPublisher(anyString())).thenReturn(selectedIds);
+    when(comicService.getIdsByPublisher(anyString())).thenReturn(selectedIds);
 
     controller.addComicSelectionsByPublisher(
         httpSession, principal, new AddComicSelectionsByPublisherRequest(TEST_PUBLISHER, false));
 
     verify(httpSession).getAttribute(LIBRARY_SELECTIONS);
-    verify(displayableComicService).getIdsByPublisher(TEST_PUBLISHER);
+    verify(comicService).getIdsByPublisher(TEST_PUBLISHER);
     verify(selectedIds).removeAll(selectedIds);
     verify(comicSelectionService).encodeSelections(selectedIds);
     verify(httpSession).setAttribute(LIBRARY_SELECTIONS, TEST_REENCODED_SELECTIONS);
@@ -215,8 +215,7 @@ class ComicSelectionControllerTest {
 
   @Test
   void addSelectionsByPublisherSeriesVolume_selecting() throws ComicSelectionException {
-    when(this.displayableComicService.getIdsByPublisherSeriesAndVolume(
-            anyString(), anyString(), anyString()))
+    when(this.comicService.getIdsByPublisherSeriesAndVolume(anyString(), anyString(), anyString()))
         .thenReturn(selectedIds);
 
     controller.addComicSelectionsByPublisherSeriesVolume(
@@ -226,8 +225,7 @@ class ComicSelectionControllerTest {
             TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, true));
 
     verify(httpSession).getAttribute(LIBRARY_SELECTIONS);
-    verify(displayableComicService)
-        .getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
+    verify(comicService).getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
     verify(selectedIds).addAll(selectedIds);
     verify(comicSelectionService).encodeSelections(selectedIds);
     verify(httpSession).setAttribute(LIBRARY_SELECTIONS, TEST_REENCODED_SELECTIONS);
@@ -235,8 +233,7 @@ class ComicSelectionControllerTest {
 
   @Test
   void addSelectionsByPublisherSeriesVolume_deselecting() throws ComicSelectionException {
-    when(displayableComicService.getIdsByPublisherSeriesAndVolume(
-            anyString(), anyString(), anyString()))
+    when(comicService.getIdsByPublisherSeriesAndVolume(anyString(), anyString(), anyString()))
         .thenReturn(selectedIds);
 
     controller.addComicSelectionsByPublisherSeriesVolume(
@@ -246,8 +243,7 @@ class ComicSelectionControllerTest {
             TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, false));
 
     verify(httpSession).getAttribute(LIBRARY_SELECTIONS);
-    verify(displayableComicService)
-        .getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
+    verify(comicService).getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
     verify(selectedIds).removeAll(selectedIds);
     verify(comicSelectionService).encodeSelections(selectedIds);
     verify(httpSession).setAttribute(LIBRARY_SELECTIONS, TEST_REENCODED_SELECTIONS);

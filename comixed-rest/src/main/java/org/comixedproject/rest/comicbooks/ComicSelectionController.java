@@ -26,7 +26,7 @@ import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.net.comicbooks.*;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.library.DisplayableComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.library.DuplicateComicService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
@@ -49,7 +49,7 @@ public class ComicSelectionController {
 
   @Autowired private ComicSelectionService comicSelectionService;
   @Autowired private UserService userService;
-  @Autowired private DisplayableComicService displayableComicService;
+  @Autowired private ComicService comicService;
   @Autowired private DuplicateComicService duplicateComicService;
 
   /**
@@ -282,10 +282,10 @@ public class ComicSelectionController {
 
     if (selected) {
       log.info("Adding ids from comic book selections");
-      selections.addAll(this.displayableComicService.getIdsByPublisher(publisher));
+      selections.addAll(this.comicService.getIdsByPublisher(publisher));
     } else {
       log.info("Removing ids from comic book selections");
-      selections.removeAll(this.displayableComicService.getIdsByPublisher(publisher));
+      selections.removeAll(this.comicService.getIdsByPublisher(publisher));
     }
 
     this.comicSelectionService.publishSelections(email, selections);
@@ -326,11 +326,11 @@ public class ComicSelectionController {
     if (selected) {
       log.info("Adding ids from comic book selections");
       selections.addAll(
-          this.displayableComicService.getIdsByPublisherSeriesAndVolume(publisher, series, volume));
+          this.comicService.getIdsByPublisherSeriesAndVolume(publisher, series, volume));
     } else {
       log.info("Removing ids from comic book selections");
       selections.removeAll(
-          this.displayableComicService.getIdsByPublisherSeriesAndVolume(publisher, series, volume));
+          this.comicService.getIdsByPublisherSeriesAndVolume(publisher, series, volume));
     }
 
     this.comicSelectionService.publishSelections(email, selections);

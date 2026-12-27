@@ -33,10 +33,7 @@ import org.comixedproject.service.comicpages.PageCacheService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +45,9 @@ class ComicServiceTest {
   private static final String TEST_EMAIL = "reader@comixedproject.org";
   public static final String TEST_SORT_FIELD = "added-date";
   public static final String TEST_VETTER_SORT_FIELD = "sort-field";
+  private static final String TEST_PUBLISHER = "the.publisher";
+  private static final String TEST_SERIES = "the.series";
+  private static final String TEST_VOLUME = "2026";
 
   @InjectMocks private ComicService service;
   @Mock private ComicRepository comicRepository;
@@ -57,6 +57,7 @@ class ComicServiceTest {
   @Captor private ArgumentCaptor<Pageable> pageableArgumentCaptor;
 
   private List<Comic> comicList = new ArrayList<>();
+  private Set<Long> comicIdSet = new HashSet<>();
 
   private Comic comic;
 
@@ -321,5 +322,33 @@ class ComicServiceTest {
 
     verify(comicRepository).loadComicsById(comicIdList, pageable);
     verify(sortFieldAdaptor).fieldFor(TEST_SORT_FIELD);
+  }
+
+  @Test
+  void getIdsByPublisher() {
+    when(comicRepository.getIdsByPublisher(Mockito.anyString())).thenReturn(comicIdSet);
+
+    final Set<Long> result = service.getIdsByPublisher(TEST_PUBLISHER);
+
+    assertNotNull(result);
+    assertSame(comicIdSet, result);
+
+    verify(comicRepository).getIdsByPublisher(TEST_PUBLISHER);
+  }
+
+  @Test
+  void GetIdsByPublisherAndSeriesAndVolume() {
+    when(comicRepository.getIdsByPublisherSeriesAndVolume(
+            Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
+        .thenReturn(comicIdSet);
+
+    final Set<Long> result =
+        service.getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
+
+    assertNotNull(result);
+    assertSame(comicIdSet, result);
+
+    verify(comicRepository)
+        .getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
   }
 }

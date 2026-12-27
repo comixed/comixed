@@ -334,34 +334,6 @@ class DisplayableComicServiceTest {
   }
 
   @Test
-  void GetIdsByPublisher() {
-    when(displayableComicRepository.getIdsByPublisher(Mockito.anyString())).thenReturn(isSet);
-
-    final Set<Long> result = service.getIdsByPublisher(TEST_PUBLISHER);
-
-    assertNotNull(result);
-    assertSame(isSet, result);
-
-    verify(displayableComicRepository).getIdsByPublisher(TEST_PUBLISHER);
-  }
-
-  @Test
-  void GetIdsByPublisherAndSeriesAndVolume() {
-    when(displayableComicRepository.getIdsByPublisherSeriesAndVolume(
-            Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
-        .thenReturn(isSet);
-
-    final Set<Long> result =
-        service.getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
-
-    assertNotNull(result);
-    assertSame(isSet, result);
-
-    verify(displayableComicRepository)
-        .getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
-  }
-
-  @Test
   void GetCoverYearsForTagTypeAndValue() {
     when(displayableComicRepository.getCoverYearsForTagTypeAndValue(
             Mockito.any(ComicTagType.class), Mockito.anyString()))
