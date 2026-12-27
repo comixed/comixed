@@ -120,4 +120,14 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
 
   @Query("SELECT d FROM Comic d WHERE d.comicId IN :comicIdList")
   List<Comic> loadComicsById(@Param("comicIdList") Set<Long> comicIdList, Pageable pageable);
+
+  @Query("SELECT d.comicId from Comic d WHERE d.publisher = :publisher")
+  Set<Long> getIdsByPublisher(@Param("publisher") String publisher);
+
+  @Query(
+      "SELECT d.comicId From Comic d WHERE d.publisher = :publisher AND d.series = :series AND d.volume = :volume")
+  Set<Long> getIdsByPublisherSeriesAndVolume(
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume);
 }

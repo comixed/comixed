@@ -373,32 +373,6 @@ public class DisplayableComicService {
   }
 
   /**
-   * Loads all comic ids for the given publisher.
-   *
-   * @param publisher the publisher
-   * @return the comic ids
-   */
-  @Transactional
-  public Set<Long> getIdsByPublisher(final String publisher) {
-    return this.displayableComicRepository.getIdsByPublisher(publisher);
-  }
-
-  /**
-   * Loads all comic ids for the given publisher, series, and volume.
-   *
-   * @param publisher the publisher
-   * @param series the series
-   * @param volume the volume
-   * @return the ids
-   */
-  @Transactional
-  public Set<Long> getIdsByPublisherSeriesAndVolume(
-      final String publisher, final String series, final String volume) {
-    return this.displayableComicRepository.getIdsByPublisherSeriesAndVolume(
-        publisher, series, volume);
-  }
-
-  /**
    * Gets the cover years for comics with the given tag type and value.
    *
    * @param tagType the tag type
