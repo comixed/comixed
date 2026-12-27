@@ -51,8 +51,9 @@ import org.springframework.util.StringUtils;
 @Service
 @Log4j2
 public class ComicDataService {
+  @Autowired private ComicService comicService;
   @Autowired private DisplayableComicService displayableComicService;
-  @Autowired private OldComicService comicService;
+  @Autowired private OldComicService oldComicService;
   @Autowired private ComicPageService comicPageService;
   @Autowired private ComicMetadataSourceService comicMetadataSourceService;
   @Autowired private ComicTagService comicTagService;
@@ -81,7 +82,7 @@ public class ComicDataService {
    */
   public DownloadDocument getComicContent(final long comicId) throws ComicException {
     log.debug("Loading contents for file: {}", comicId);
-    final Comic comic = this.comicService.getComic(comicId);
+    final Comic comic = this.oldComicService.getComic(comicId);
     final String filename = comic.getFilename();
     final String baseFilename = FilenameUtils.getName(filename);
 
@@ -107,7 +108,7 @@ public class ComicDataService {
   public void savePageOrder(final long comicId, final List<PageOrderEntry> pageOrderEntryList)
       throws ComicException {
     log.trace("Loading comic: id={}", comicId);
-    final Comic comic = this.comicService.getComic(comicId);
+    final Comic comic = this.oldComicService.getComic(comicId);
     log.trace("Sorting new page list");
     pageOrderEntryList.sort(Comparator.comparingInt(PageOrderEntry::getPosition));
     log.trace("Checking for holes in order");
@@ -153,7 +154,7 @@ public class ComicDataService {
       throws ComicException {
     log.debug("Updating comic: id={}", comicId);
     try {
-      final Comic comic = this.comicService.getByComicId(comicId);
+      final Comic comic = this.comicService.getById(comicId);
 
       log.trace("Updating the comic fields");
 
@@ -241,7 +242,7 @@ public class ComicDataService {
   private void doFireEvent(final long comicId, final ComicEvent event) throws ComicException {
     log.debug("Firing comic event: id={} event={}", comicId, event);
     try {
-      final Comic comic = this.comicService.getByComicId(comicId);
+      final Comic comic = this.oldComicService.getByComicId(comicId);
       this.comicStateAdaptor.fireEvent(comic, event);
     } catch (ComicException error) {
       throw new ComicException(
@@ -251,7 +252,7 @@ public class ComicDataService {
 
   private ComicDataSet doLoadComicData(final long comicId) throws ComicException {
     return new ComicDataSet(
-        this.displayableComicService.getForComicId(comicId),
+        this.comicService.getById(comicId),
         this.comicPageService.getPagesForComic(comicId),
         this.comicMetadataSourceService.getMetadataForComic(comicId),
         this.comicTagService.getTagsForComic(comicId));

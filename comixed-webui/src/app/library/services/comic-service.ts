@@ -32,7 +32,7 @@ import {
   UPDATE_COMIC_URL
 } from '@app/library/library-constants';
 import { interpolate } from '@app/app-functions';
-import { LoadComicDetailResponse } from '@app/library/models/net/load-comic-detail-response';
+import { ComicDataSet } from '@app/library/models/net/comic-data-set';
 import { ComicType } from '@app/library/models/comic-type';
 import { UpdateComicRequest } from '@app/library/models/net/update-comic-request';
 import { ArchiveType } from '@app/library/models/archive-type';
@@ -45,9 +45,9 @@ export class ComicService {
   readonly logger = inject(LoggerService);
   readonly http = inject(HttpClient);
 
-  load(args: { comicId: number }): Observable<LoadComicDetailResponse> {
+  load(args: { comicId: number }): Observable<ComicDataSet> {
     this.logger.debug('Loading comic:', args);
-    return this.http.get<LoadComicDetailResponse>(
+    return this.http.get<ComicDataSet>(
       interpolate(LOAD_COMIC_URL, { comicId: args.comicId })
     );
   }
@@ -64,9 +64,9 @@ export class ComicService {
     title?: string;
     coverDate: number | null;
     storeDate: number | null;
-  }): Observable<LoadComicDetailResponse> {
+  }): Observable<ComicDataSet> {
     this.logger.debug('Updating one comic:', args);
-    return this.http.put<LoadComicDetailResponse>(
+    return this.http.put<ComicDataSet>(
       interpolate(UPDATE_COMIC_URL, { id: args.comicId }),
       {
         comicType: args.comicType,

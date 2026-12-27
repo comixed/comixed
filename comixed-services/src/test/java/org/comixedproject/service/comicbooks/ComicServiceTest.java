@@ -125,12 +125,12 @@ class ComicServiceTest {
   }
 
   @Test
-  void findById() {
+  void findById() throws ComicException {
     when(this.comicRepository.findByComicId(TEST_COMIC_ID)).thenReturn(Optional.of(this.comic));
 
-    final Optional<Comic> result = this.service.findById(TEST_COMIC_ID);
+    final Comic result = this.service.getById(TEST_COMIC_ID);
 
-    assertEquals(Optional.of(this.comic), result);
+    assertEquals(this.comic, result);
     verify(this.comicRepository).findByComicId(TEST_COMIC_ID);
   }
 

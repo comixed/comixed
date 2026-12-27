@@ -24,7 +24,7 @@ import {
   HttpTestingController,
   provideHttpClientTesting
 } from '@angular/common/http/testing';
-import { LoadComicDetailResponse } from '@app/library/models/net/load-comic-detail-response';
+import { ComicDataSet } from '@app/library/models/net/comic-data-set';
 import {
   COMIC_1,
   COMIC_PAGE_1,
@@ -78,11 +78,11 @@ describe('ComicService', () => {
 
   it('should load a comic', () => {
     const serverResponse = {
-      detail: TEST_COMIC,
+      comic: TEST_COMIC,
       pages: TEST_PAGES,
       tags: TEST_TAGS,
       metadata: TEST_METADATA
-    } as LoadComicDetailResponse;
+    } as ComicDataSet;
 
     service.load({ comicId: TEST_COMIC.comicId }).subscribe({
       next: response => expect(response).toBe(serverResponse)
@@ -98,11 +98,11 @@ describe('ComicService', () => {
 
   it('should update a comic', () => {
     const serverResponse = {
-      detail: TEST_COMIC,
+      comic: TEST_COMIC,
       pages: TEST_PAGES,
       tags: TEST_TAGS,
       metadata: TEST_METADATA
-    } as LoadComicDetailResponse;
+    } as ComicDataSet;
     service
       .save({
         comicId: TEST_COMIC.comicId,

@@ -21,8 +21,8 @@ import { ComicMetadataSource } from '@app/library/models/comic-metadata-source';
 import { ComicPage } from '@app/library/models/comic-page';
 import { ComicTag } from '@app/library/models/comic-tag';
 
-export interface LoadComicDetailResponse {
-  detail: Comic;
+export interface ComicDataSet {
+  comic: Comic;
   metadata: ComicMetadataSource;
   pages: ComicPage[];
   tags: ComicTag[];

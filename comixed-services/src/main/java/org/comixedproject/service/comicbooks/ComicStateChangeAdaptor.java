@@ -27,7 +27,6 @@ import org.comixedproject.messaging.comicbooks.PublishComicRemovalAction;
 import org.comixedproject.messaging.comicbooks.PublishComicUpdateAction;
 import org.comixedproject.model.comicbooks.*;
 import org.comixedproject.model.comicpages.ComicPage;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.comixedproject.state.comicbooks.ComicStateListener;
@@ -44,7 +43,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Log4j2
 public class ComicStateChangeAdaptor implements InitializingBean, ComicStateListener {
-  @Autowired private OldComicService comicService;
+  @Autowired private ComicService comicService;
   @Autowired private ComicStateAdaptor comicStateAdaptor;
   @Autowired private PublishComicUpdateAction publishComicUpdateAction;
   @Autowired private PublishComicRemovalAction publishComicRemovalAction;
@@ -67,14 +66,12 @@ public class ComicStateChangeAdaptor implements InitializingBean, ComicStateList
         log.debug("Saving updated comic book");
         comic.setLastModifiedDate(new Date());
         final Comic updated = this.comicService.save(comic);
-        final DisplayableComic details =
-            this.displayableComicService.getForComicId(updated.getComicId());
         final List<ComicPage> pages = updated.getPages();
         final ComicMetadataSource metadata = updated.getMetadata();
         final Set<ComicTag> tags = updated.getTags();
 
         this.publishComicUpdateAction.publish(
-            new ComicDataSet(details, pages, metadata, tags.stream().toList()));
+            new ComicDataSet(updated, pages, metadata, tags.stream().toList()));
       }
     } catch (PublishingException | ComicException error) {
       log.error("Failed to publish comic state change", error);
