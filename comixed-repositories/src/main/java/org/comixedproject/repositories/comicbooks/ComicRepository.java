@@ -19,17 +19,14 @@
 
 package org.comixedproject.repositories.comicbooks;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import org.comixedproject.model.archives.ArchiveType;
 import org.comixedproject.model.collections.CollectionEntry;
 import org.comixedproject.model.collections.SeriesDetail;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicState;
 import org.comixedproject.model.comicbooks.ComicTagType;
+import org.comixedproject.model.comicbooks.ComicType;
 import org.comixedproject.model.net.library.PublisherAndYearSegment;
 import org.comixedproject.model.net.library.RemoteLibrarySegmentState;
 import org.comixedproject.repositories.comicbooks.projection.ComicSeriesVolume;
@@ -133,6 +130,26 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
   @Query("SELECT d FROM Comic d WHERE d.comicId IN :comicIdList")
   List<Comic> loadComicsById(@Param("comicIdList") Set<Long> comicIdList, Pageable pageable);
 
+  @Query(
+      "SELECT c FROM Comic c WHERE EXISTS (SELECT t FROM ComicTag t WHERE t.comic = c AND t.type = :tagType AND t.value = :tagValue)")
+  List<Comic> loadComicsByTagTypeAndValue(
+      @Param("tagType") ComicTagType tagType,
+      @Param("tagValue") String tagValue,
+      Pageable pageable);
+
+  @Query(
+      "SELECT COUNT(c) FROM Comic c WHERE EXISTS (SELECT t FROM ComicTag t WHERE t.comic = c AND t.type = :tagType AND t.value = :tagValue)")
+  long getComicCountForTagTypeAndValue(
+      @Param("tagType") ComicTagType tagType, @Param("tagValue") String tagValue);
+
+  @Query(
+      "SELECT c FROM Comic c WHERE NOT EXISTS (SELECT u FROM ComiXedUser u JOIN u.readComics rc WHERE u.email = :email AND rc = c.comicId)")
+  List<Comic> loadUnreadComics(@Param("email") String email, Pageable pageable);
+
+  @Query(
+      "SELECT c FROM Comic c WHERE c.comicId IN (SELECT l.entryIds FROM ReadingList l WHERE l.readingListId = :listId)")
+  List<Comic> loadComicsForList(@Param("listId") Long listId, Pageable pageable);
+
   @Query("SELECT d.comicId FROM Comic d WHERE d.publisher = :publisher")
   Set<Long> getIdsByPublisher(@Param("publisher") String publisher);
 
@@ -187,11 +204,6 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
       @Param("tagType") ComicTagType tagType, @Param("filterText") String filterText);
 
   // Comic and tag counts
-
-  @Query(
-      "SELECT COUNT(DISTINCT t.comic.comicId) FROM ComicTag t WHERE t.type = :tagType AND t.value = :tagValue")
-  long getComicCountForTagTypeAndValue(
-      @Param("tagType") ComicTagType tagType, @Param("tagValue") String tagValue);
 
   @Query(
       "SELECT COUNT(DISTINCT d.series, d.volume) FROM Comic d WHERE LENGTH(d.publisher) > 0 AND d.publisher = :name")
@@ -305,6 +317,25 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
       @Param("issueNumber") String issueNumber);
 
   @Query(
+      "SELECT c FROM Comic c WHERE c.publisher = :publisher AND c.series = :series AND c.volume = :volume AND c.issueNumber = :issueNumber AND ((:coverDate IS NULL AND c.coverDate IS NULL) OR c.coverDate = :coverDate)")
+  List<Comic> loadComicsForDuplicateGroup(
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("issueNumber") String issueNumber,
+      @Param("coverDate") Date coverDate,
+      Pageable pageable);
+
+  @Query(
+      "SELECT COUNT(c) FROM Comic c WHERE c.publisher = :publisher AND c.series = :series AND c.volume = :volume AND c.issueNumber = :issueNumber AND ((:coverDate IS NULL AND c.coverDate IS NULL) OR c.coverDate = :coverDate)")
+  long getDuplicateGroupComicCount(
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("issueNumber") String issueNumber,
+      @Param("coverDate") Date coverDate);
+
+  @Query(
       "SELECT DISTINCT d.publisher FROM Comic d WHERE d.comicId IN (SELECT t.comic.comicId FROM ComicTag t WHERE t.type = 'STORY' AND t.value = :name)")
   Set<String> findDistinctPublishersForStory(@Param("name") String name);
 
@@ -372,4 +403,191 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
   @Query(
       "SELECT COUNT(c) FROM Comic c WHERE c.comicId IN (SELECT p.comic.comicId FROM ComicPage p WHERE p.hash IS NULL OR LENGTH(p.hash) = 0)")
   long findComicsWithUnhashedPagesCount();
+
+  @Query(
+      """
+                    SELECT c FROM Comic c WHERE
+                    (:searchText IS NOT NULL AND (
+                        LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                        LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                        LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                        LOWER(COALESCE(c.notes, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                        LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
+                    ))
+                    OR
+                    (:searchText IS NULL AND
+                        (:coverYear IS NULL OR c.yearPublished = :coverYear) AND
+                        (:coverMonth IS NULL OR c.monthPublished = :coverMonth) AND
+                        (:archiveType IS NULL OR c.archiveType = :archiveType) AND
+                        (:comicType IS NULL OR c.comicType = :comicType) AND
+                        (:comicState IS NULL OR c.state = :comicState) AND
+                        (:unscrapedState IS NULL OR :unscrapedState = FALSE OR c.unscraped = TRUE) AND
+                        (:missing IS NULL OR :missing = FALSE OR c.missing = TRUE) AND
+                        (:publisher IS NULL OR :publisher = '' OR c.publisher = :publisher) AND
+                        (:series IS NULL OR :series = '' OR c.series = :series) AND
+                        (:volume IS NULL OR :volume = '' OR c.volume = :volume) AND
+                        (:pageCount IS NULL OR :pageCount < 0 OR c.pageCount = :pageCount)
+                    )
+                    """)
+  List<Comic> loadComicsByFilter(
+      @Param("coverYear") Integer coverYear,
+      @Param("coverMonth") Integer coverMonth,
+      @Param("archiveType") ArchiveType archiveType,
+      @Param("comicType") ComicType comicType,
+      @Param("comicState") ComicState comicState,
+      @Param("unscrapedState") Boolean unscrapedState,
+      @Param("missing") Boolean missing,
+      @Param("searchText") String searchText,
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("pageCount") Integer pageCount,
+      Pageable pageable);
+
+  @Query(
+      """
+            SELECT COUNT(c) FROM Comic c WHERE
+            (:searchText IS NOT NULL AND (
+                LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                LOWER(COALESCE(c.notes, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+                LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
+            ))
+            OR
+            (:searchText IS NULL AND
+                (:coverYear IS NULL OR c.yearPublished = :coverYear) AND
+                (:coverMonth IS NULL OR c.monthPublished = :coverMonth) AND
+                (:archiveType IS NULL OR c.archiveType = :archiveType) AND
+                (:comicType IS NULL OR c.comicType = :comicType) AND
+                (:comicState IS NULL OR c.state = :comicState) AND
+                (:unscrapedState IS NULL OR :unscrapedState = FALSE OR c.unscraped = TRUE) AND
+                (:missing IS NULL OR :missing = FALSE OR c.missing = TRUE) AND
+                (:publisher IS NULL OR :publisher = '' OR c.publisher = :publisher) AND
+                (:series IS NULL OR :series = '' OR c.series = :series) AND
+                (:volume IS NULL OR :volume = '' OR c.volume = :volume) AND
+                (:pageCount IS NULL OR :pageCount < 0 OR c.pageCount = :pageCount)
+            )
+            """)
+  long countComicsByFilter(
+      @Param("coverYear") Integer coverYear,
+      @Param("coverMonth") Integer coverMonth,
+      @Param("archiveType") ArchiveType archiveType,
+      @Param("comicType") ComicType comicType,
+      @Param("comicState") ComicState comicState,
+      @Param("unscrapedState") Boolean unscrapedState,
+      @Param("missing") Boolean missing,
+      @Param("searchText") String searchText,
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("pageCount") Integer pageCount);
+
+  @Query(
+      """
+      SELECT DISTINCT c.yearPublished FROM Comic c WHERE
+      (:searchText IS NOT NULL AND (
+          LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.notes, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
+      ))
+      OR
+      (:searchText IS NULL AND
+          (:archiveType IS NULL OR c.archiveType = :archiveType) AND
+          (:comicType IS NULL OR c.comicType = :comicType) AND
+          (:comicState IS NULL OR c.state = :comicState) AND
+          (:unscrapedState IS NULL OR :unscrapedState = FALSE OR c.unscraped = TRUE) AND
+          (:missing IS NULL OR :missing = FALSE OR c.missing = TRUE) AND
+          (:publisher IS NULL OR :publisher = '' OR c.publisher = :publisher) AND
+          (:series IS NULL OR :series = '' OR c.series = :series) AND
+          (:volume IS NULL OR :volume = '' OR c.volume = :volume) AND
+          (:pageCount IS NULL OR :pageCount < 0 OR c.pageCount = :pageCount)
+      )
+      """)
+  List<Integer> findCoverYearsByFilter(
+      @Param("archiveType") ArchiveType archiveType,
+      @Param("comicType") ComicType comicType,
+      @Param("comicState") ComicState comicState,
+      @Param("unscrapedState") Boolean unscrapedState,
+      @Param("missing") Boolean missing,
+      @Param("searchText") String searchText,
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("pageCount") Integer pageCount);
+
+  @Query(
+      """
+      SELECT DISTINCT c.monthPublished FROM Comic c WHERE
+      (:searchText IS NOT NULL AND (
+          LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.notes, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+          LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
+      ))
+      OR
+      (:searchText IS NULL AND
+          (:archiveType IS NULL OR c.archiveType = :archiveType) AND
+          (:comicType IS NULL OR c.comicType = :comicType) AND
+          (:comicState IS NULL OR c.state = :comicState) AND
+          (:unscrapedState IS NULL OR :unscrapedState = FALSE OR c.unscraped = TRUE) AND
+          (:missing IS NULL OR :missing = FALSE OR c.missing = TRUE) AND
+          (:publisher IS NULL OR :publisher = '' OR c.publisher = :publisher) AND
+          (:series IS NULL OR :series = '' OR c.series = :series) AND
+          (:volume IS NULL OR :volume = '' OR c.volume = :volume) AND
+          (:pageCount IS NULL OR :pageCount < 0 OR c.pageCount = :pageCount)
+      )
+      """)
+  List<Integer> findCoverMonthsByFilter(
+      @Param("archiveType") ArchiveType archiveType,
+      @Param("comicType") ComicType comicType,
+      @Param("comicState") ComicState comicState,
+      @Param("unscrapedState") Boolean unscrapedState,
+      @Param("missing") Boolean missing,
+      @Param("searchText") String searchText,
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("pageCount") Integer pageCount);
+
+  @Query(
+      """
+          SELECT c.comicId FROM Comic c WHERE
+          (:searchText IS NOT NULL AND (
+              LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+              LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+              LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+              LOWER(COALESCE(c.notes, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
+              LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
+          ))
+          OR
+          (:searchText IS NULL AND
+              (:coverYear IS NULL OR c.yearPublished = :coverYear) AND
+              (:coverMonth IS NULL OR c.monthPublished = :coverMonth) AND
+              (:archiveType IS NULL OR c.archiveType = :archiveType) AND
+              (:comicType IS NULL OR c.comicType = :comicType) AND
+              (:comicState IS NULL OR c.state = :comicState) AND
+              (:unscrapedState IS NULL OR :unscrapedState = FALSE OR c.unscraped = TRUE) AND
+              (:missing IS NULL OR :missing = FALSE OR c.missing = TRUE) AND
+              (:pageCount IS NULL OR :pageCount < 0 OR c.pageCount = :pageCount)
+          )
+          """)
+  List<Long> getIdsByFilter(
+      @Param("coverYear") Integer coverYear,
+      @Param("coverMonth") Integer coverMonth,
+      @Param("archiveType") ArchiveType archiveType,
+      @Param("comicType") ComicType comicType,
+      @Param("comicState") ComicState comicState,
+      @Param("unscrapedState") Boolean unscrapedState,
+      @Param("missing") Boolean missing,
+      @Param("pageCount") Integer pageCount,
+      @Param("searchText") String searchText);
+
+  @Query(
+      "SELECT DISTINCT c.comicId FROM Comic c WHERE EXISTS (SELECT t FROM ComicTag t WHERE t.comic = c AND t.type = :tagType AND t.value = :tagValue)")
+  Set<Long> getIdsByTagTypeAndValue(
+      @Param("tagType") ComicTagType tagType, @Param("tagValue") String tagValue);
 }

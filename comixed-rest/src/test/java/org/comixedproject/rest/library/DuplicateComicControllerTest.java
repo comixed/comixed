@@ -22,13 +22,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Date;
 import java.util.List;
-import org.comixedproject.model.library.DisplayableComic;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.library.DuplicateComic;
 import org.comixedproject.model.net.library.LoadComicsResponse;
 import org.comixedproject.model.net.library.LoadDuplicateComicsListRequest;
 import org.comixedproject.model.net.library.LoadDuplicateComicsListResponse;
 import org.comixedproject.model.net.library.LoadDuplicateComicsRequest;
-import org.comixedproject.service.library.DisplayableComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.library.DuplicateComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,9 +52,9 @@ class DuplicateComicControllerTest {
 
   @InjectMocks private DuplicateComicController controller;
   @Mock private DuplicateComicService duplicateComicService;
-  @Mock private DisplayableComicService displayableComicService;
+  @Mock private ComicService comicService;
   @Mock private List<DuplicateComic> duplicateComicList;
-  @Mock private List<DisplayableComic> displayableComicList;
+  @Mock private List<Comic> comicList;
 
   @Test
   void loadDuplicateComicsList() {
@@ -83,24 +83,20 @@ class DuplicateComicControllerTest {
   @Test
   void loadDuplicateComics() {
     Mockito.when(
-            displayableComicService.loadComics(
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.any(Date.class),
-                Mockito.anyInt(),
-                Mockito.anyInt(),
-                Mockito.anyString(),
-                Mockito.anyString()))
-        .thenReturn(displayableComicList);
+            comicService.loadComicsForDuplicateGroup(
+                TEST_PUBLISHER,
+                TEST_SERIES,
+                TEST_VOLUME,
+                TEST_ISSUE_NUMBER,
+                TEST_COVER_DATE,
+                TEST_PAGE_INDEX,
+                TEST_PAGE_SIZE,
+                TEST_SORT_FIELD,
+                TEST_SORT_DIRECTION))
+        .thenReturn(comicList);
     Mockito.when(
-            displayableComicService.getComicCount(
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.any(Date.class)))
+            comicService.getDuplicateGroupComicCount(
+                TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, TEST_ISSUE_NUMBER, TEST_COVER_DATE))
         .thenReturn(TEST_DUPLICATE_COMIC_COUNT);
 
     final LoadComicsResponse result =
@@ -117,12 +113,12 @@ class DuplicateComicControllerTest {
                 TEST_SORT_DIRECTION));
 
     assertNotNull(result);
-    assertSame(displayableComicList, result.getComics());
+    assertSame(comicList, result.getComics());
     assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getTotal());
     assertEquals(TEST_DUPLICATE_COMIC_COUNT, result.getFilterTotal());
 
-    Mockito.verify(displayableComicService, Mockito.times(1))
-        .loadComics(
+    Mockito.verify(comicService, Mockito.times(1))
+        .loadComicsForDuplicateGroup(
             TEST_PUBLISHER,
             TEST_SERIES,
             TEST_VOLUME,
@@ -132,8 +128,8 @@ class DuplicateComicControllerTest {
             TEST_PAGE_SIZE,
             TEST_SORT_FIELD,
             TEST_SORT_DIRECTION);
-    Mockito.verify(displayableComicService, Mockito.times(1))
-        .getComicCount(
+    Mockito.verify(comicService, Mockito.times(1))
+        .getDuplicateGroupComicCount(
             TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, TEST_ISSUE_NUMBER, TEST_COVER_DATE);
   }
 }

@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import lombok.*;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.views.View;
 
 /**
@@ -54,7 +55,7 @@ public class DuplicatePage {
   @JsonView(View.DuplicatePageListView.class)
   @Getter
   @Setter
-  private Set<DisplayableComic> comics = new HashSet<>();
+  private Set<Comic> comics = new HashSet<>();
 
   @Override
   public boolean equals(final Object o) {

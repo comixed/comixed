@@ -21,7 +21,7 @@ package org.comixedproject.messaging.comicbooks;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.messaging.AbstractPublishAction;
 import org.comixedproject.messaging.PublishingException;
-import org.comixedproject.model.library.DisplayableComic;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.views.View;
 import org.springframework.stereotype.Component;
 
@@ -33,7 +33,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Log4j2
-public class PublishComicRemovalAction extends AbstractPublishAction<DisplayableComic> {
+public class PublishComicRemovalAction extends AbstractPublishAction<Comic> {
   /** Topic which receives comic list removals in real time. */
   public static final String COMIC_LIST_REMOVAL_TOPIC = "/topic/comic-list.removal";
 
@@ -41,7 +41,7 @@ public class PublishComicRemovalAction extends AbstractPublishAction<Displayable
   public static final String COMIC_REMOVAL_TOPIC = "/topic/comic-book.%d.removal";
 
   @Override
-  public void publish(final DisplayableComic comic) throws PublishingException {
+  public void publish(final Comic comic) throws PublishingException {
     log.trace("Publishing comic list removal");
     this.doPublish(COMIC_LIST_REMOVAL_TOPIC, comic, View.ComicView.class);
     log.trace("Publishing comic book removal");

@@ -19,7 +19,6 @@
 package org.comixedproject.service.comicbooks;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -38,7 +37,6 @@ import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.comicbooks.ComicType;
 import org.comixedproject.model.messaging.comicbooks.ComicSelectionEvent;
 import org.comixedproject.model.user.ComiXedUser;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -75,7 +73,7 @@ class ComicSelectionServiceTest {
   private final List<Comic> comicList = new ArrayList<>();
 
   @InjectMocks private ComicSelectionService service;
-  @Mock private DisplayableComicService displayableComicService;
+  @Mock private ComicService comicService;
   @Mock private UserService userService;
   @Mock private ObjectMapper objectMapper;
   @Mock private PublishComicSelectionStateAction publishComicSelectionStateAction;
@@ -182,7 +180,7 @@ class ComicSelectionServiceTest {
     final List<Long> comicIds = new ArrayList<>();
     comicIds.add(TEST_COMIC_ID);
 
-    when(displayableComicService.getIdsByFilter(
+    when(comicService.getIdsByFilter(
             anyInt(),
             anyInt(),
             any(ArchiveType.class),
@@ -219,7 +217,7 @@ class ComicSelectionServiceTest {
 
     verify(publishComicSelectionStateAction, times(comicList.size())).publish(event);
 
-    verify(displayableComicService)
+    verify(comicService)
         .getIdsByFilter(
             TEST_YEAR,
             TEST_MONTH,
@@ -238,7 +236,7 @@ class ComicSelectionServiceTest {
     comicIds.add(TEST_COMIC_ID);
     selectedIds.add(TEST_COMIC_ID);
 
-    when(displayableComicService.getIdsByFilter(
+    when(comicService.getIdsByFilter(
             anyInt(),
             anyInt(),
             any(ArchiveType.class),
@@ -272,7 +270,7 @@ class ComicSelectionServiceTest {
 
     verify(publishComicSelectionStateAction, times(comicList.size())).publish(event);
 
-    verify(displayableComicService)
+    verify(comicService)
         .getIdsByFilter(
             TEST_YEAR,
             TEST_MONTH,
@@ -375,7 +373,7 @@ class ComicSelectionServiceTest {
     final Set<Long> existingIds = new HashSet<>();
     existingIds.add(TEST_COMIC_ID);
 
-    when(displayableComicService.getIdsByTagTypeAndValue(any(ComicTagType.class), anyString()))
+    when(comicService.getIdsByTagTypeAndValue(any(ComicTagType.class), anyString()))
         .thenReturn(existingIds);
 
     final Set<Long> emptyIds = new HashSet<>();
@@ -384,7 +382,7 @@ class ComicSelectionServiceTest {
 
     assertTrue(emptyIds.contains(TEST_COMIC_ID));
 
-    verify(displayableComicService).getIdsByTagTypeAndValue(TEST_TAG_TYPE, TEST_TAG_VALUE);
+    verify(comicService).getIdsByTagTypeAndValue(TEST_TAG_TYPE, TEST_TAG_VALUE);
   }
 
   @Test
@@ -392,7 +390,7 @@ class ComicSelectionServiceTest {
     final Set<Long> existingIds = new HashSet<>();
     existingIds.add(TEST_COMIC_ID);
 
-    when(displayableComicService.getIdsByTagTypeAndValue(any(ComicTagType.class), anyString()))
+    when(comicService.getIdsByTagTypeAndValue(any(ComicTagType.class), anyString()))
         .thenReturn(existingIds);
 
     final Set<Long> emptyIds = new HashSet();
@@ -404,6 +402,6 @@ class ComicSelectionServiceTest {
     assertFalse(emptyIds.contains(TEST_COMIC_ID));
     assertFalse(emptyIds.isEmpty());
 
-    verify(displayableComicService).getIdsByTagTypeAndValue(TEST_TAG_TYPE, TEST_TAG_VALUE);
+    verify(comicService).getIdsByTagTypeAndValue(TEST_TAG_TYPE, TEST_TAG_VALUE);
   }
 }
