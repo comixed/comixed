@@ -19,18 +19,16 @@
 package org.comixedproject.service.comicpages;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicpages.DeletedPage;
 import org.comixedproject.model.comicpages.DeletedPageAndComic;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.repositories.comicpages.ComicPageRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.library.DisplayableComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -45,8 +43,8 @@ class DeletedPageServiceTest {
   @InjectMocks private DeletedPageService service;
   @Mock private ComicPageRepository comicPageRepository;
   @Mock private DeletedPageAndComic deletedPage;
-  @Mock private DisplayableComicService displayableComicService;
-  @Mock private DisplayableComic comic;
+  @Mock private ComicService comicService;
+  @Mock private Comic comic;
 
   private List<DeletedPageAndComic> deletedPageList = new ArrayList<>();
 
@@ -56,12 +54,12 @@ class DeletedPageServiceTest {
     when(comicPageRepository.loadAllDeletedPages()).thenReturn(deletedPageList);
     when(deletedPage.getHash()).thenReturn(TEST_PAGE_HASH);
     when(deletedPage.getComicId()).thenReturn(TEST_COMIC_ID);
-    when(displayableComicService.getForComicId(anyLong())).thenThrow(ComicException.class);
+    when(comicService.getById(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(ComicPageException.class, () -> service.loadAll());
 
     verify(comicPageRepository).loadAllDeletedPages();
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
   }
 
   @Test
@@ -70,7 +68,7 @@ class DeletedPageServiceTest {
     when(comicPageRepository.loadAllDeletedPages()).thenReturn(deletedPageList);
     when(deletedPage.getHash()).thenReturn(TEST_PAGE_HASH);
     when(deletedPage.getComicId()).thenReturn(TEST_COMIC_ID);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(comic);
+    when(comicService.getById(anyLong())).thenReturn(comic);
 
     final List<DeletedPage> result = service.loadAll();
 
@@ -79,6 +77,6 @@ class DeletedPageServiceTest {
     assertTrue(result.get(0).getComics().contains(comic));
 
     verify(comicPageRepository).loadAllDeletedPages();
-    verify(displayableComicService, times(deletedPageList.size())).getForComicId(TEST_COMIC_ID);
+    verify(comicService, times(deletedPageList.size())).getById(TEST_COMIC_ID);
   }
 }

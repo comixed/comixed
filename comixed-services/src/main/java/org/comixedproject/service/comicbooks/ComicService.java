@@ -30,21 +30,17 @@ import org.comixedproject.model.batch.UpdateMetadataEvent;
 import org.comixedproject.model.collections.CollectionEntry;
 import org.comixedproject.model.collections.SeriesDetail;
 import org.comixedproject.model.comicbooks.*;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.library.PublisherAndYearSegment;
 import org.comixedproject.model.net.library.RemoteLibrarySegmentState;
 import org.comixedproject.repositories.comicbooks.ComicRepository;
 import org.comixedproject.repositories.comicbooks.projection.ComicSeriesVolume;
 import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
-import org.comixedproject.service.comicpages.ComicPageException;
-import org.comixedproject.service.comicpages.PageCacheService;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,7 +51,6 @@ import org.springframework.util.StringUtils;
 @Transactional(readOnly = true)
 public class ComicService {
   @Autowired private ComicRepository comicRepository;
-  @Autowired private PageCacheService pageCacheService;
   @Autowired private SortFieldAdaptor sortFieldAdaptor;
   @Autowired private ComicFileAdaptor comicFileAdaptor;
   @Autowired private ComicStateAdaptor comicStateAdaptor;
@@ -64,20 +59,6 @@ public class ComicService {
   public Optional<Comic> findByUuid(@NonNull final UUID uuid) {
     log.debug("Finding comic by UUID: {}", uuid);
     return this.comicRepository.findByUuid(uuid);
-  }
-
-  public Optional<ResponseEntity<byte[]>> getCoverPageContent(@NonNull final UUID uuid)
-      throws ComicPageException {
-    log.debug("Getting comic cover by UUID: {}", uuid);
-
-    final Optional<Comic> comic = this.findByUuid(uuid);
-    if (comic.isEmpty()) {
-      return Optional.empty();
-    }
-
-    return Optional.of(
-        this.pageCacheService.getCoverPageContent(
-            comic.get().getComicId(), PageCacheService.MISSING_COMIC_COVER_FILENAME));
   }
 
   public Comic getById(final long id) throws ComicException {
@@ -302,10 +283,53 @@ public class ComicService {
         comicIds, PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
   }
 
+  public List<Comic> loadComicsByTagTypeAndValue(
+      final int size,
+      final int index,
+      final ComicTagType tagType,
+      final String tagValue,
+      final String sortBy,
+      final String sortDirection) {
+    log.debug("Loading comics for tag: {}={}", tagType, tagValue);
+
+    return this.comicRepository.loadComicsByTagTypeAndValue(
+        tagType, tagValue, PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
+  }
+
+  public long getComicCountForTagTypeAndValue(final ComicTagType tagType, final String tagValue) {
+    log.debug("Getting comic count for tag: {}={}", tagType, tagValue);
+
+    return this.comicRepository.getComicCountForTagTypeAndValue(tagType, tagValue);
+  }
+
+  public List<Comic> loadUnreadComics(
+      final String email,
+      final int size,
+      final int index,
+      final String sortBy,
+      final String sortDirection) {
+    log.debug("Loading unread comics for: {}", email);
+
+    return this.comicRepository.loadUnreadComics(
+        email, PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
+  }
+
+  public List<Comic> loadComicsForList(
+      final long readingListId,
+      final int size,
+      final int index,
+      final String sortBy,
+      final String sortDirection) {
+    log.debug("Loading comics for reading list: {}", readingListId);
+
+    return this.comicRepository.loadComicsForList(
+        readingListId, PageRequest.of(index, size, this.doCreateSort(sortBy, sortDirection)));
+  }
+
   Sort doCreateSort(final String sortField, final String sortDirection) {
     String fieldName = this.sortFieldAdaptor.fieldFor(sortField);
     if (!StringUtils.hasLength(fieldName)) {
-      fieldName = DisplayableComic.FIELD_NAME_COMIC_ID;
+      fieldName = "comicId";
     }
 
     Sort.Direction direction = Sort.Direction.DESC;
@@ -313,10 +337,10 @@ public class ComicService {
       direction = Sort.Direction.ASC;
     }
 
-    if (fieldName.equalsIgnoreCase(DisplayableComic.FIELD_NAME_COMIC_ID)) {
+    if (fieldName.equalsIgnoreCase("comicId")) {
       return Sort.by(direction, fieldName);
     } else {
-      return Sort.by(direction, fieldName, DisplayableComic.FIELD_NAME_COMIC_ID);
+      return Sort.by(direction, fieldName, "comicId");
     }
   }
 
@@ -561,6 +585,168 @@ public class ComicService {
         publisher, series, volume, issueNumber);
   }
 
+  public List<Comic> loadComicsForDuplicateGroup(
+      final String publisher,
+      final String series,
+      final String volume,
+      final String issueNumber,
+      final Date coverDate,
+      final int pageIndex,
+      final int pageSize,
+      final String sortBy,
+      final String sortDirection) {
+    log.trace(
+        "Loading duplicate group: publisher={} series={} volume={} issue #={} cover date={}",
+        publisher,
+        series,
+        volume,
+        issueNumber,
+        coverDate);
+
+    return this.comicRepository.loadComicsForDuplicateGroup(
+        publisher,
+        series,
+        volume,
+        issueNumber,
+        coverDate,
+        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+  }
+
+  public long getDuplicateGroupComicCount(
+      final String publisher,
+      final String series,
+      final String volume,
+      final String issueNumber,
+      final Date coverDate) {
+    log.trace(
+        "Getting duplicate group comic count: publisher={} series={} volume={} issue #={} cover date={}",
+        publisher,
+        series,
+        volume,
+        issueNumber,
+        coverDate);
+
+    return this.comicRepository.getDuplicateGroupComicCount(
+        publisher, series, volume, issueNumber, coverDate);
+  }
+
+  public List<Comic> loadComicsByFilter(
+      final Integer coverYear,
+      final Integer coverMonth,
+      final ArchiveType archiveType,
+      final ComicType comicType,
+      final ComicState comicState,
+      final Boolean unscrapedState,
+      final Boolean missing,
+      final String searchText,
+      final String publisher,
+      final String series,
+      final String volume,
+      final Integer pageCount,
+      final int pageIndex,
+      final int pageSize,
+      final String sortBy,
+      final String sortDirection) {
+    log.debug("Loading comics by filter");
+
+    return this.comicRepository.loadComicsByFilter(
+        coverYear,
+        coverMonth,
+        archiveType,
+        comicType,
+        comicState,
+        unscrapedState,
+        missing,
+        searchText,
+        publisher,
+        series,
+        volume,
+        pageCount,
+        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+  }
+
+  public long getComicCountForFilter(
+      final Integer coverYear,
+      final Integer coverMonth,
+      final ArchiveType archiveType,
+      final ComicType comicType,
+      final ComicState comicState,
+      final Boolean unscrapedState,
+      final Boolean missing,
+      final String searchText,
+      final String publisher,
+      final String series,
+      final String volume,
+      final Integer pageCount) {
+    log.debug("Getting comic count by filter");
+
+    return this.comicRepository.countComicsByFilter(
+        coverYear,
+        coverMonth,
+        archiveType,
+        comicType,
+        comicState,
+        unscrapedState,
+        missing,
+        searchText,
+        publisher,
+        series,
+        volume,
+        pageCount);
+  }
+
+  public List<Integer> getCoverYearsForFilter(
+      final ArchiveType archiveType,
+      final ComicType comicType,
+      final ComicState comicState,
+      final Boolean unscrapedState,
+      final Boolean missing,
+      final String searchText,
+      final String publisher,
+      final String series,
+      final String volume,
+      final Integer pageCount) {
+    log.debug("Getting cover years by filter");
+
+    return this.comicRepository.findCoverYearsByFilter(
+        archiveType,
+        comicType,
+        comicState,
+        unscrapedState,
+        missing,
+        searchText,
+        publisher,
+        series,
+        volume,
+        pageCount);
+  }
+
+  public List<Integer> getCoverMonthsForFilter(
+      final ArchiveType archiveType,
+      final ComicType comicType,
+      final ComicState comicState,
+      final Boolean unscrapedState,
+      final Boolean missing,
+      final String searchText,
+      final String publisher,
+      final String series,
+      final String volume,
+      final Integer pageCount) {
+    log.debug("Getting cover months by filter");
+
+    return this.comicRepository.findCoverMonthsByFilter(
+        archiveType,
+        comicType,
+        comicState,
+        unscrapedState,
+        missing,
+        searchText,
+        publisher,
+        series,
+        volume,
+        pageCount);
+  }
+
   public long getComicsWithoutContentCount() {
     log.trace("Getting the number of unprocessed comics without content");
     return this.comicRepository.findUnprocessedComicsWithoutContentCount();
@@ -741,5 +927,35 @@ public class ComicService {
 
   public long findComicsWithUnhashedPagesCount() {
     return this.comicRepository.findComicsWithUnhashedPagesCount();
+  }
+
+  public List<Long> getIdsByFilter(
+      final Integer coverYear,
+      final Integer coverMonth,
+      final ArchiveType archiveType,
+      final ComicType comicType,
+      final ComicState comicState,
+      final Boolean unscrapedState,
+      final Boolean missing,
+      final Integer pageCount,
+      final String searchText) {
+    log.debug("Getting comic ids by filter");
+
+    return this.comicRepository.getIdsByFilter(
+        coverYear,
+        coverMonth,
+        archiveType,
+        comicType,
+        comicState,
+        unscrapedState,
+        missing,
+        pageCount,
+        searchText);
+  }
+
+  public Set<Long> getIdsByTagTypeAndValue(final ComicTagType tagType, final String tagValue) {
+    log.debug("Getting comic ids for tag: {}={}", tagType, tagValue);
+
+    return this.comicRepository.getIdsByTagTypeAndValue(tagType, tagValue);
   }
 }

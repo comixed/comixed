@@ -23,13 +23,13 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import lombok.extern.log4j.Log4j2;
-import org.comixedproject.model.library.DisplayableComic;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.library.DuplicateComic;
 import org.comixedproject.model.net.library.LoadComicsResponse;
 import org.comixedproject.model.net.library.LoadDuplicateComicsListRequest;
 import org.comixedproject.model.net.library.LoadDuplicateComicsListResponse;
 import org.comixedproject.model.net.library.LoadDuplicateComicsRequest;
-import org.comixedproject.service.library.DisplayableComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.library.DuplicateComicService;
 import org.comixedproject.views.View;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,7 +48,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Log4j2
 public class DuplicateComicController {
   @Autowired private DuplicateComicService duplicateComicService;
-  @Autowired private DisplayableComicService displayableComicService;
+  @Autowired private ComicService comicService;
 
   /**
    * Loads the duplicate comic books list.
@@ -100,8 +100,9 @@ public class DuplicateComicController {
     final String sortBy = request.getSortBy();
     final String sortDirection = request.getSortDirection();
     log.info("Loading duplicate comic book details: {}", request);
-    final List<DisplayableComic> comics =
-        this.displayableComicService.loadComics(
+
+    final List<Comic> comics =
+        this.comicService.loadComicsForDuplicateGroup(
             publisher,
             series,
             volume,
@@ -111,9 +112,11 @@ public class DuplicateComicController {
             pageSize,
             sortBy,
             sortDirection);
+
     final long total =
-        this.displayableComicService.getComicCount(
+        this.comicService.getDuplicateGroupComicCount(
             publisher, series, volume, issueNumber, coverDate);
+
     return new LoadComicsResponse(
         comics, Collections.emptyList(), Collections.emptyList(), total, total);
   }

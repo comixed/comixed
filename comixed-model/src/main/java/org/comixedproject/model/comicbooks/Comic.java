@@ -71,7 +71,6 @@ public class Comic implements StatefulItem<ComicState>, PublicationDetail {
   @OneToMany(mappedBy = "comic", cascade = CascadeType.ALL, orphanRemoval = true)
   @OrderColumn(name = "page_number")
   @JsonProperty("pages")
-  @JsonView({View.ComicListView.class, View.ReadingListView.class})
   @Getter
   List<ComicPage> pages = new ArrayList<>();
 

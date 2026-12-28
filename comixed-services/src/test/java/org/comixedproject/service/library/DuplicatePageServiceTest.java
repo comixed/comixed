@@ -10,14 +10,17 @@ import java.util.ArrayList;
 import java.util.List;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicpages.ComicPage;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.library.DuplicatePage;
 import org.comixedproject.repositories.comicpages.ComicPageRepository;
 import org.comixedproject.service.comicbooks.ComicException;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -37,8 +40,8 @@ class DuplicatePageServiceTest {
 
   @InjectMocks private DuplicatePageService service;
   @Mock private ComicPageRepository comicPageRepository;
-  @Mock private DisplayableComicService displayableComicService;
-  @Mock private DisplayableComic displayableComic;
+  @Mock private ComicService comicService;
+  @Mock private Comic loadedComic;
   @Mock private Comic comic;
   @Mock private DuplicatePage duplicatePage;
   @Mock private ComicPage comicPage;
@@ -96,12 +99,12 @@ class DuplicatePageServiceTest {
     when(comicPageRepository.findByHash(anyString())).thenReturn(comicPageList);
     when(comicPage.getComic()).thenReturn(comic);
     when(comic.getComicId()).thenReturn(TEST_COMIC_ID);
-    when(displayableComicService.getForComicId(anyLong())).thenThrow(ComicException.class);
+    when(comicService.getById(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(DuplicatePageException.class, () -> service.getForHash(TEST_PAGE_HASH));
 
     verify(comicPageRepository).findByHash(TEST_PAGE_HASH);
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
   }
 
   @Test
@@ -111,16 +114,16 @@ class DuplicatePageServiceTest {
     when(comicPageRepository.findByHash(anyString())).thenReturn(comicPageList);
     when(comicPage.getComic()).thenReturn(comic);
     when(comic.getComicId()).thenReturn(TEST_COMIC_ID);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic);
 
     final DuplicatePage result = service.getForHash(TEST_PAGE_HASH);
 
     assertNotNull(result);
     assertEquals(TEST_PAGE_HASH, result.getHash());
-    assertTrue(result.getComics().contains(displayableComic));
+    assertTrue(result.getComics().contains(loadedComic));
 
     verify(comicPageRepository).findByHash(TEST_PAGE_HASH);
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
   }
 
   @Test

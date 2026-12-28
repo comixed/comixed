@@ -101,6 +101,7 @@ postgresql = { module = "org.postgresql:postgresql" }
 database-rider-junit5 = { module = "com.github.database-rider:rider-junit5", version.ref = "database-rider" }
 dbunit = { module = "org.dbunit:dbunit", version.ref = "dbunit" }
 spring-test-dbunit = { module = "com.github.springtestdbunit:spring-test-dbunit", version.ref = "spring-test-dbunit" }
+spring-boot-starter-liquibase = { module = "org.springframework.boot:spring-boot-starter-liquibase" }
 
 # Apache Commons and archive support
 commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }

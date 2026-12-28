@@ -36,5 +36,6 @@
     <include file="/db/migrations/4.0/018_2443_add_next_and_previous_issue_to_displayable_comics_view.xml"/>
     <include file="/db/migrations/4.0/019_2785_create_read_comics_table.xml"/>
     <include file="/db/migrations/4.0/020_3218_add_comics_uuid_column.xml"/>
+    <include file="/db/migrations/4.0/021_3252_drop_displayable_comics_view.xml"/>
 
 </databaseChangeLog>

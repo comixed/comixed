@@ -20,6 +20,8 @@ package org.comixedproject.service.comicpages;
 
 import java.io.*;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.IOUtils;
@@ -165,6 +167,26 @@ public class PageCacheService {
                 this.comicPageService.markCoverPagesToHaveCacheEntryCreated(hash);
               }
             });
+  }
+
+  /**
+   * Returns the cover content for a comic identified by its UUID.
+   *
+   * @param uuid the comic UUID
+   * @return the cover content, or empty if the comic does not exist
+   * @throws ComicPageException if the cover cannot be retrieved
+   */
+  public Optional<ResponseEntity<byte[]>> getCoverPageContent(final UUID uuid)
+      throws ComicPageException {
+    log.debug("Getting comic cover by UUID: {}", uuid);
+
+    final Optional<Comic> comic = this.comicService.findByUuid(uuid);
+    if (comic.isEmpty()) {
+      return Optional.empty();
+    }
+
+    return Optional.of(
+        this.getCoverPageContent(comic.get().getComicId(), MISSING_COMIC_COVER_FILENAME));
   }
 
   public ResponseEntity<byte[]> getCoverPageContent(

@@ -34,7 +34,6 @@ import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.comicbooks.ComicType;
 import org.comixedproject.model.messaging.comicbooks.ComicSelectionEvent;
 import org.comixedproject.model.user.ComiXedUser;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +51,7 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 @Log4j2
 public class ComicSelectionService {
-  @Autowired private DisplayableComicService displayableComicService;
+  @Autowired private ComicService comicService;
   @Autowired private UserService userService;
   @Autowired private PublishComicSelectionStateAction publishComicSelectionStateAction;
   @Autowired private ObjectMapper objectMapper;
@@ -121,7 +120,7 @@ public class ComicSelectionService {
       final String searchText,
       final boolean adding) {
     final List selectedIds =
-        this.displayableComicService.getIdsByFilter(
+        this.comicService.getIdsByFilter(
             coverYear,
             coverMonth,
             archiveType,
@@ -224,7 +223,7 @@ public class ComicSelectionService {
    */
   public void addByTagTypeAndValue(
       final Set<Long> selections, final ComicTagType tagType, final String tagValue) {
-    selections.addAll(this.displayableComicService.getIdsByTagTypeAndValue(tagType, tagValue));
+    selections.addAll(this.comicService.getIdsByTagTypeAndValue(tagType, tagValue));
   }
 
   /**
@@ -236,7 +235,7 @@ public class ComicSelectionService {
    */
   public void removeByTagTypeAndValue(
       final Set<Long> selections, final ComicTagType tagType, final String tagValue) {
-    selections.removeAll(this.displayableComicService.getIdsByTagTypeAndValue(tagType, tagValue));
+    selections.removeAll(this.comicService.getIdsByTagTypeAndValue(tagType, tagValue));
   }
 
   @NoArgsConstructor

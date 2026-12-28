@@ -21,7 +21,6 @@ package org.comixedproject.service.comicbooks;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.log4j.Log4j2;
-import org.comixedproject.model.library.DisplayableComic;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -30,19 +29,17 @@ public class SortFieldAdaptor {
   final Map<String, String> sortFields = new HashMap<>();
 
   public SortFieldAdaptor() {
-    this.sortFields.put("archive-type", DisplayableComic.FIELD_NAME_ARCHIVE_TYPE);
-    this.sortFields.put("comic-state", DisplayableComic.FIELD_NAME_COMIC_STATE);
-    this.sortFields.put("comic-type", DisplayableComic.FIELD_NAME_COMIC_TYPE);
-    this.sortFields.put("publisher", DisplayableComic.FIELD_NAME_PUBLISHER);
-    this.sortFields.put("series", DisplayableComic.FIELD_NAME_SERIES);
-    this.sortFields.put("volume", DisplayableComic.FIELD_NAME_VOLUME);
-    this.sortFields.put("issue-number", DisplayableComic.FIELD_NAME_SORTABLE_ISSUE_NUMBER);
-    this.sortFields.put("page-count", DisplayableComic.FIELD_NAME_PAGE_COUNT);
-    this.sortFields.put("added-date", DisplayableComic.FIELD_NAME_ADDED_DATE);
-    this.sortFields.put("cover-date", DisplayableComic.FIELD_NAME_COVER_DATE);
-    this.sortFields.put("comic-count", DisplayableComic.FIELD_NAME_COMIC_COUNT);
-    this.sortFields.put("tag-value", DisplayableComic.FIELD_NAME_TAG_VALUE);
-    this.sortFields.put("store-date", DisplayableComic.FIELD_NAME_STORE_DATE);
+    this.sortFields.put("archive-type", "archiveType");
+    this.sortFields.put("comic-state", "state");
+    this.sortFields.put("comic-type", "comicType");
+    this.sortFields.put("publisher", "publisher");
+    this.sortFields.put("series", "series");
+    this.sortFields.put("volume", "volume");
+    this.sortFields.put("issue-number", "sortableIssueNumber");
+    this.sortFields.put("page-count", "pageCount");
+    this.sortFields.put("added-date", "addedDate");
+    this.sortFields.put("cover-date", "coverDate");
+    this.sortFields.put("store-date", "storeDate");
   }
 
   /**
