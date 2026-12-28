@@ -19,19 +19,20 @@
 package org.comixedproject.service.collections;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import org.comixedproject.model.collections.Issue;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.repositories.collections.IssueRepository;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -47,7 +48,7 @@ class IssueServiceTest {
 
   @InjectMocks private IssueService service;
   @Mock private IssueRepository issueRepository;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private List<Issue> savedIssueList;
   @Mock private Comic comic;
 
@@ -61,54 +62,43 @@ class IssueServiceTest {
     issue.setVolume(TEST_VOLUME);
     issueList.add(issue);
 
-    Mockito.when(comic.getPublisher()).thenReturn(TEST_PUBLISHER);
-    Mockito.when(comic.getSeries()).thenReturn(TEST_SERIES);
-    Mockito.when(comic.getVolume()).thenReturn(TEST_VOLUME);
-    Mockito.when(comic.getIssueNumber()).thenReturn(TEST_ISSUE_NUMBER);
+    when(comic.getPublisher()).thenReturn(TEST_PUBLISHER);
+    when(comic.getSeries()).thenReturn(TEST_SERIES);
+    when(comic.getVolume()).thenReturn(TEST_VOLUME);
+    when(comic.getIssueNumber()).thenReturn(TEST_ISSUE_NUMBER);
     comicList.add(comic);
   }
 
   @Test
   void getCountForSeriesAndVolume() {
-    Mockito.when(
-            issueRepository.getCountForSeriesAndVolume(Mockito.anyString(), Mockito.anyString()))
+    when(issueRepository.getCountForSeriesAndVolume(anyString(), anyString()))
         .thenReturn(TEST_COUNT);
 
     final long result = service.getCountForSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
 
     assertEquals(TEST_COUNT, result);
 
-    Mockito.verify(issueRepository, Mockito.times(1))
-        .getCountForSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
+    verify(issueRepository).getCountForSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
   }
 
   @Test
   void getAllForSeriesAndVolume() {
-    Mockito.when(
-            issueRepository.getAll(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
-        .thenReturn(issueList);
+    when(issueRepository.getAll(anyString(), anyString(), anyString())).thenReturn(issueList);
 
     final List<Issue> result = service.getAll(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
 
     assertNotNull(result);
     assertSame(issueList, result);
 
-    Mockito.verify(issueRepository, Mockito.times(1))
-        .getAll(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
+    verify(issueRepository).getAll(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
   }
 
   @Test
   void getAllForSeriesAndVolume_noneFound() {
-    Mockito.when(
-            issueRepository.getAll(Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
+    when(issueRepository.getAll(anyString(), anyString(), anyString()))
         .thenReturn(new ArrayList<>());
-    Mockito.when(
-            comicService.getAllComicsForPublisherAndSeriesAndVolume(
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyString(),
-                Mockito.anyBoolean()))
+    when(comicService.getAllComicsForPublisherAndSeriesAndVolume(
+            anyString(), anyString(), anyString(), anyString(), anyBoolean()))
         .thenReturn(comicList);
 
     final List<Issue> result = service.getAll(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
@@ -120,39 +110,32 @@ class IssueServiceTest {
     assertEquals(TEST_VOLUME, result.get(0).getVolume());
     assertEquals(TEST_ISSUE_NUMBER, result.get(0).getIssueNumber());
 
-    Mockito.verify(issueRepository, Mockito.times(1))
-        .getAll(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
-    Mockito.verify(comicService, Mockito.times(1))
+    verify(issueRepository).getAll(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
+    verify(comicService)
         .getAllComicsForPublisherAndSeriesAndVolume(
             TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, "", false);
   }
 
   @Test
   void saveIssues() {
-    Mockito.doNothing()
-        .when(issueRepository)
-        .deleteSeriesAndVolume(Mockito.anyString(), Mockito.anyString());
-    Mockito.when(issueRepository.saveAll(Mockito.anyList())).thenReturn(savedIssueList);
+    doNothing().when(issueRepository).deleteSeriesAndVolume(anyString(), anyString());
+    when(issueRepository.saveAll(anyList())).thenReturn(savedIssueList);
 
     final List<Issue> result = service.saveAll(issueList);
 
     assertNotNull(result);
     assertSame(savedIssueList, result);
 
-    Mockito.verify(issueRepository, Mockito.times(1))
-        .deleteSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
-    Mockito.verify(issueRepository, Mockito.times(1)).saveAll(issueList);
+    verify(issueRepository).deleteSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
+    verify(issueRepository).saveAll(issueList);
   }
 
   @Test
   void deleteForSeriesAndVolume() {
-    Mockito.doNothing()
-        .when(issueRepository)
-        .deleteSeriesAndVolume(Mockito.anyString(), Mockito.anyString());
+    doNothing().when(issueRepository).deleteSeriesAndVolume(anyString(), anyString());
 
     service.deleteSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
 
-    Mockito.verify(issueRepository, Mockito.times(1))
-        .deleteSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
+    verify(issueRepository).deleteSeriesAndVolume(TEST_SERIES, TEST_VOLUME);
   }
 }

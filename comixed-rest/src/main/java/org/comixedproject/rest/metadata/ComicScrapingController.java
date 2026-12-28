@@ -39,8 +39,6 @@ import org.comixedproject.model.net.metadata.*;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
 import org.comixedproject.service.comicbooks.ComicService;
-import org.comixedproject.service.comicbooks.OldComicService;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.metadata.MetadataCacheService;
 import org.comixedproject.service.metadata.MetadataService;
 import org.comixedproject.views.View;
@@ -66,8 +64,6 @@ public class ComicScrapingController {
   @Autowired private MetadataService metadataService;
   @Autowired private MetadataCacheService metadataCacheService;
   @Autowired private ComicService comicService;
-  @Autowired private OldComicService oldComicService;
-  @Autowired private DisplayableComicService displayableComicService;
   @Autowired private ComicSelectionService comicSelectionService;
 
   @Autowired
@@ -193,7 +189,7 @@ public class ComicScrapingController {
         "Marking {} comic book{} for batch metadadata update",
         selectedComicIdList.size(),
         selectedComicIdList.size() == 1 ? "" : "s");
-    this.oldComicService.markComicsForBatchMetadataUpdate(selectedComicIdList);
+    this.comicService.markComicsForBatchMetadataUpdate(selectedComicIdList);
     log.trace("Launching add comics process");
     this.jobOperator.start(
         updateComicMetadata,

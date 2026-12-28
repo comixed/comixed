@@ -31,12 +31,15 @@ import org.comixedproject.messaging.PublishingException;
 import org.comixedproject.messaging.lists.PublishStoryListUpdateAction;
 import org.comixedproject.model.collections.ScrapedStory;
 import org.comixedproject.repositories.collections.ScrapedStoryRepository;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.lists.StoryException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -49,7 +52,7 @@ class ScrapedStoryServiceTest {
 
   @InjectMocks private ScrapedStoryService service;
   @Mock private ScrapedStoryRepository scrapedStoryRepository;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private PublishStoryListUpdateAction publishStoryListUpdateAction;
   @Mock private ScrapedStory story;
 

@@ -30,7 +30,7 @@ import org.comixedproject.adaptors.file.FileTypeAdaptor;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicpages.ComicPage;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicfiles.ComicFileService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,7 +52,7 @@ public class PageCacheService {
   public static final String MISSING_COMIC_COVER_FILENAME = "/images/missing-comic.png";
 
   @Autowired private ComicPageService comicPageService;
-  @Autowired private OldComicService comicService;
+  @Autowired private ComicService comicService;
   @Autowired private ComicFileService comicFileService;
   @Autowired private ComicAdaptor comicAdaptor;
   @Autowired private FileTypeAdaptor fileTypeAdaptor;
@@ -177,7 +177,7 @@ public class PageCacheService {
 
     log.debug("Loading cover content from comic archive");
     try {
-      final Comic comic = this.comicService.getComic(comicId);
+      final Comic comic = this.comicService.getById(comicId);
       final byte[] content = this.comicFileService.getImportFileCover(comic.getFilename());
       if (content != null) {
         return this.doProcessContent(content, "cover", missingFilename);
