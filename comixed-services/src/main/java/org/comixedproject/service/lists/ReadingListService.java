@@ -33,7 +33,7 @@ import org.comixedproject.model.net.DownloadDocument;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.lists.ReadingListRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,7 +62,7 @@ public class ReadingListService {
 
   @Autowired private ReadingListRepository readingListRepository;
   @Autowired private UserService userService;
-  @Autowired private OldComicService comicService;
+  @Autowired private ComicService comicService;
   @Autowired private CsvAdaptor csvAdaptor;
   @Autowired private PublishReadingListDeletedAction publishReadingListDeletedAction;
 
@@ -256,7 +256,7 @@ public class ReadingListService {
                   };
                 } else {
                   try {
-                    final Comic comic = this.comicService.getComic(entryId);
+                    final Comic comic = this.comicService.getById(entryId);
                     return new String[] {
                       String.valueOf(index),
                       comic.getPublisher(),

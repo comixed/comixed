@@ -20,6 +20,9 @@ package org.comixedproject.service.user;
 
 import static org.comixedproject.service.user.UserService.IMPORT_ROOT_DIRECTORY;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -31,12 +34,15 @@ import org.comixedproject.model.user.ComiXedRole;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.users.ComiXedRoleRepository;
 import org.comixedproject.repositories.users.ComiXedUserRepository;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -60,7 +66,7 @@ class UserServiceTest {
   @InjectMocks private UserService service;
   @Mock private ComiXedUserRepository userRepository;
   @Mock private ComiXedRoleRepository roleRepository;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private GenericUtilitiesAdaptor genericUtilitiesAdaptor;
   @Mock private PublishCurrentUserAction publishCurrentUserAction;
   @Mock private ComiXedUser user;
@@ -79,46 +85,46 @@ class UserServiceTest {
 
   @BeforeEach
   void setUp() {
-    Mockito.when(existingUser.getRoles()).thenReturn(roleList);
+    when(existingUser.getRoles()).thenReturn(roleList);
     for (long index = 0; index < TEST_READ_COMIC_IDS; index++) readComicIdList.add(index);
-    Mockito.when(existingUser.getReadComics()).thenReturn(readComicIdList);
-    Mockito.when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(existingUser);
-    Mockito.when(roleRepository.findByName(ComiXedRole.ADMIN_ROLE)).thenReturn(adminRole);
-    Mockito.when(roleRepository.findByName(ComiXedRole.READER_ROLE)).thenReturn(readerRole);
-    Mockito.when(userRepository.findAll()).thenReturn(userList);
-    Mockito.when(userRepository.save(userArgumentCaptor.capture())).thenReturn(savedUser);
-    Mockito.when(userRepository.saveAndFlush(userArgumentCaptor.capture())).thenReturn(savedUser);
+    when(existingUser.getReadComics()).thenReturn(readComicIdList);
+    when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(existingUser);
+    when(roleRepository.findByName(ComiXedRole.ADMIN_ROLE)).thenReturn(adminRole);
+    when(roleRepository.findByName(ComiXedRole.READER_ROLE)).thenReturn(readerRole);
+    when(userRepository.findAll()).thenReturn(userList);
+    when(userRepository.save(userArgumentCaptor.capture())).thenReturn(savedUser);
+    when(userRepository.saveAndFlush(userArgumentCaptor.capture())).thenReturn(savedUser);
     for (long index = 0; index < TEST_TOTAL_COMICS; index++) comicIdList.add(index);
-    Mockito.when(comicService.getAllIds()).thenReturn(comicIdList);
+    when(comicService.getAllIds()).thenReturn(comicIdList);
   }
 
   @Test
   void findByEmailDoesNotExist() {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(null);
+    when(userRepository.findByEmail(anyString())).thenReturn(null);
 
     assertThrows(ComiXedUserException.class, () -> service.findByEmail(TEST_EMAIL));
   }
 
   @Test
   void findByEmail() throws ComiXedUserException {
-    Mockito.when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(userRecord);
+    when(userRepository.findByEmail(TEST_EMAIL)).thenReturn(userRecord);
 
     final ComiXedUser result = service.findByEmail(TEST_EMAIL);
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
+    verify(userRepository).findByEmail(TEST_EMAIL);
   }
 
   @Test
   void setUserProperty_publishingException() throws ComiXedUserException, PublishingException {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(user);
-    Mockito.doNothing().when(user).setProperty(Mockito.anyString(), Mockito.anyString());
-    Mockito.when(userRepository.save(Mockito.any(ComiXedUser.class))).thenReturn(userRecord);
-    Mockito.doThrow(PublishingException.class)
+    when(userRepository.findByEmail(anyString())).thenReturn(user);
+    doNothing().when(user).setProperty(anyString(), anyString());
+    when(userRepository.save(any(ComiXedUser.class))).thenReturn(userRecord);
+    doThrow(PublishingException.class)
         .when(publishCurrentUserAction)
-        .publish(Mockito.any(ComiXedUser.class));
+        .publish(any(ComiXedUser.class));
 
     final ComiXedUser result =
         service.setUserProperty(TEST_EMAIL, TEST_PROPERTY_NAME, TEST_PROPERTY_VALUE);
@@ -126,17 +132,17 @@ class UserServiceTest {
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.times(1)).setProperty(TEST_PROPERTY_NAME, TEST_PROPERTY_VALUE);
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(userRecord);
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(user).setProperty(TEST_PROPERTY_NAME, TEST_PROPERTY_VALUE);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(userRecord);
   }
 
   @Test
   void setUserProperty() throws ComiXedUserException, PublishingException {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(user);
-    Mockito.doNothing().when(user).setProperty(Mockito.anyString(), Mockito.anyString());
-    Mockito.when(userRepository.save(Mockito.any(ComiXedUser.class))).thenReturn(userRecord);
+    when(userRepository.findByEmail(anyString())).thenReturn(user);
+    doNothing().when(user).setProperty(anyString(), anyString());
+    when(userRepository.save(any(ComiXedUser.class))).thenReturn(userRecord);
 
     final ComiXedUser result =
         service.setUserProperty(TEST_EMAIL, TEST_PROPERTY_NAME, TEST_PROPERTY_VALUE);
@@ -144,17 +150,17 @@ class UserServiceTest {
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.times(1)).setProperty(TEST_PROPERTY_NAME, TEST_PROPERTY_VALUE);
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(userRecord);
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(user).setProperty(TEST_PROPERTY_NAME, TEST_PROPERTY_VALUE);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(userRecord);
   }
 
   @Test
   void setUserProperty_importRootDirectory() throws ComiXedUserException, PublishingException {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(user);
-    Mockito.doNothing().when(user).setProperty(Mockito.anyString(), Mockito.anyString());
-    Mockito.when(userRepository.save(Mockito.any(ComiXedUser.class))).thenReturn(userRecord);
+    when(userRepository.findByEmail(anyString())).thenReturn(user);
+    doNothing().when(user).setProperty(anyString(), anyString());
+    when(userRepository.save(any(ComiXedUser.class))).thenReturn(userRecord);
 
     final ComiXedUser result =
         service.setUserProperty(
@@ -163,67 +169,67 @@ class UserServiceTest {
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.times(1))
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(user)
         .setProperty(
             IMPORT_ROOT_DIRECTORY, FilenameUtils.normalize(TEST_DENORMALIZED_ROOT_DIRECTORY));
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(userRecord);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(userRecord);
   }
 
   @Test
   void deleteUserProperty_publishingException() throws ComiXedUserException, PublishingException {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(user);
-    Mockito.doNothing().when(user).deleteProperty(Mockito.anyString());
-    Mockito.when(userRepository.save(Mockito.any(ComiXedUser.class))).thenReturn(userRecord);
-    Mockito.doThrow(PublishingException.class)
+    when(userRepository.findByEmail(anyString())).thenReturn(user);
+    doNothing().when(user).deleteProperty(anyString());
+    when(userRepository.save(any(ComiXedUser.class))).thenReturn(userRecord);
+    doThrow(PublishingException.class)
         .when(publishCurrentUserAction)
-        .publish(Mockito.any(ComiXedUser.class));
+        .publish(any(ComiXedUser.class));
 
     final ComiXedUser result = service.deleteUserProperty(TEST_EMAIL, TEST_PROPERTY_NAME);
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.times(1)).deleteProperty(TEST_PROPERTY_NAME);
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(userRecord);
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(user).deleteProperty(TEST_PROPERTY_NAME);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(userRecord);
   }
 
   @Test
   void deleteUserProperty() throws ComiXedUserException, PublishingException {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(user);
-    Mockito.doNothing().when(user).deleteProperty(Mockito.anyString());
-    Mockito.when(userRepository.save(Mockito.any(ComiXedUser.class))).thenReturn(userRecord);
+    when(userRepository.findByEmail(anyString())).thenReturn(user);
+    doNothing().when(user).deleteProperty(anyString());
+    when(userRepository.save(any(ComiXedUser.class))).thenReturn(userRecord);
 
     final ComiXedUser result = service.deleteUserProperty(TEST_EMAIL, TEST_PROPERTY_NAME);
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.times(1)).deleteProperty(TEST_PROPERTY_NAME);
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(userRecord);
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(user).deleteProperty(TEST_PROPERTY_NAME);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(userRecord);
   }
 
   @Test
   void updateLastLoggedInDate() {
-    Mockito.when(userRepository.save(Mockito.any(ComiXedUser.class))).thenReturn(userRecord);
+    when(userRepository.save(any(ComiXedUser.class))).thenReturn(userRecord);
 
     final ComiXedUser result = service.updateLastLoggedInDate(user);
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(user, Mockito.times(1)).setLastLoginDate(Mockito.any(Date.class));
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
+    verify(user).setLastLoginDate(any(Date.class));
+    verify(userRepository).save(user);
   }
 
   @Test
   void updateCurrentUser_invalidId() {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(null);
+    when(userRepository.getById(anyLong())).thenReturn(null);
 
     assertThrows(
         ComiXedUserException.class,
@@ -232,10 +238,9 @@ class UserServiceTest {
 
   @Test
   void updateCurrentUser_saveThrowsException() {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(user);
-    Mockito.when(genericUtilitiesAdaptor.createHash(Mockito.any(byte[].class)))
-        .thenReturn(TEST_PASSWORD_HASH);
-    Mockito.when(userRepository.save(user)).thenThrow(ConstraintViolationException.class);
+    when(userRepository.getById(anyLong())).thenReturn(user);
+    when(genericUtilitiesAdaptor.createHash(any(byte[].class))).thenReturn(TEST_PASSWORD_HASH);
+    when(userRepository.save(user)).thenThrow(ConstraintViolationException.class);
 
     assertThrows(
         ComiXedUserException.class,
@@ -244,75 +249,73 @@ class UserServiceTest {
 
   @Test
   void updateCurrentUser_publishingException() throws ComiXedUserException, PublishingException {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(user);
-    Mockito.when(genericUtilitiesAdaptor.createHash(Mockito.any(byte[].class)))
-        .thenReturn(TEST_PASSWORD_HASH);
-    Mockito.when(userRepository.save(user)).thenReturn(userRecord);
-    Mockito.doThrow(PublishingException.class)
+    when(userRepository.getById(anyLong())).thenReturn(user);
+    when(genericUtilitiesAdaptor.createHash(any(byte[].class))).thenReturn(TEST_PASSWORD_HASH);
+    when(userRepository.save(user)).thenReturn(userRecord);
+    doThrow(PublishingException.class)
         .when(publishCurrentUserAction)
-        .publish(Mockito.any(ComiXedUser.class));
+        .publish(any(ComiXedUser.class));
 
     final ComiXedUser result = service.updateCurrentUser(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD);
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).getById(TEST_USER_ID);
-    Mockito.verify(user, Mockito.times(1)).setEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.times(1)).setPasswordHash(TEST_PASSWORD_HASH);
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(userRecord);
+    verify(userRepository).getById(TEST_USER_ID);
+    verify(user).setEmail(TEST_EMAIL);
+    verify(user).setPasswordHash(TEST_PASSWORD_HASH);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(userRecord);
   }
 
   @Test
   void updateCurrentUser() throws ComiXedUserException, PublishingException {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(user);
-    Mockito.when(genericUtilitiesAdaptor.createHash(Mockito.any(byte[].class)))
-        .thenReturn(TEST_PASSWORD_HASH);
-    Mockito.when(userRepository.save(user)).thenReturn(userRecord);
+    when(userRepository.getById(anyLong())).thenReturn(user);
+    when(genericUtilitiesAdaptor.createHash(any(byte[].class))).thenReturn(TEST_PASSWORD_HASH);
+    when(userRepository.save(user)).thenReturn(userRecord);
 
     final ComiXedUser result = service.updateCurrentUser(TEST_USER_ID, TEST_EMAIL, TEST_PASSWORD);
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).getById(TEST_USER_ID);
-    Mockito.verify(user, Mockito.times(1)).setEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.times(1)).setPasswordHash(TEST_PASSWORD_HASH);
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(userRecord);
+    verify(userRepository).getById(TEST_USER_ID);
+    verify(user).setEmail(TEST_EMAIL);
+    verify(user).setPasswordHash(TEST_PASSWORD_HASH);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(userRecord);
   }
 
   @Test
   void updateCurrentUser_nullPassword() throws ComiXedUserException {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(user);
-    Mockito.when(userRepository.save(user)).thenReturn(userRecord);
+    when(userRepository.getById(anyLong())).thenReturn(user);
+    when(userRepository.save(user)).thenReturn(userRecord);
 
     final ComiXedUser result = service.updateCurrentUser(TEST_USER_ID, TEST_EMAIL, null);
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).getById(TEST_USER_ID);
-    Mockito.verify(user, Mockito.times(1)).setEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.never()).setPasswordHash(Mockito.anyString());
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
+    verify(userRepository).getById(TEST_USER_ID);
+    verify(user).setEmail(TEST_EMAIL);
+    verify(user, never()).setPasswordHash(anyString());
+    verify(userRepository).save(user);
   }
 
   @Test
   void updateCurrentUser_emptyPassword() throws ComiXedUserException {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(user);
-    Mockito.when(userRepository.save(user)).thenReturn(userRecord);
+    when(userRepository.getById(anyLong())).thenReturn(user);
+    when(userRepository.save(user)).thenReturn(userRecord);
 
     final ComiXedUser result = service.updateCurrentUser(TEST_USER_ID, TEST_EMAIL, " ");
 
     assertNotNull(result);
     assertSame(userRecord, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).getById(TEST_USER_ID);
-    Mockito.verify(user, Mockito.times(1)).setEmail(TEST_EMAIL);
-    Mockito.verify(user, Mockito.never()).setPasswordHash(Mockito.anyString());
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
+    verify(userRepository).getById(TEST_USER_ID);
+    verify(user).setEmail(TEST_EMAIL);
+    verify(user, never()).setPasswordHash(anyString());
+    verify(userRepository).save(user);
   }
 
   @Test
@@ -323,36 +326,36 @@ class UserServiceTest {
 
     assertFalse(result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findAll();
+    verify(userRepository).findAll();
   }
 
   @Test
   void hasAdminAccounts_noAdminUsers() {
-    Mockito.when(user.isAdmin()).thenReturn(false);
+    when(user.isAdmin()).thenReturn(false);
     userList.add(user);
 
     final boolean result = service.hasAdminAccounts();
 
     assertFalse(result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findAll();
+    verify(userRepository).findAll();
   }
 
   @Test
   void hasAdminAccounts() {
-    Mockito.when(user.isAdmin()).thenReturn(true);
+    when(user.isAdmin()).thenReturn(true);
     userList.add(user);
 
     final boolean result = service.hasAdminAccounts();
 
     assertTrue(result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findAll();
+    verify(userRepository).findAll();
   }
 
   @Test
   void createAdminAccount_hasExistingAdmin() {
-    Mockito.when(user.isAdmin()).thenReturn(true);
+    when(user.isAdmin()).thenReturn(true);
     userList.add(user);
 
     assertThrows(
@@ -361,9 +364,9 @@ class UserServiceTest {
 
   @Test
   void CreateAdminAccount_emailAlreadyUsed() {
-    Mockito.when(user.isAdmin()).thenReturn(false);
+    when(user.isAdmin()).thenReturn(false);
     userList.add(user);
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(user);
+    when(userRepository.findByEmail(anyString())).thenReturn(user);
 
     assertThrows(
         ComiXedUserException.class, () -> service.createAdminAccount(TEST_EMAIL, TEST_PASSWORD));
@@ -373,10 +376,9 @@ class UserServiceTest {
   void createAdminAccount() throws ComiXedUserException {
     userList.clear();
 
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(null);
-    Mockito.when(userRepository.save(userArgumentCaptor.capture())).thenReturn(userRecord);
-    Mockito.when(genericUtilitiesAdaptor.createHash(Mockito.any(byte[].class)))
-        .thenReturn(TEST_PASSWORD_HASH);
+    when(userRepository.findByEmail(anyString())).thenReturn(null);
+    when(userRepository.save(userArgumentCaptor.capture())).thenReturn(userRecord);
+    when(genericUtilitiesAdaptor.createHash(any(byte[].class))).thenReturn(TEST_PASSWORD_HASH);
 
     service.createAdminAccount(TEST_EMAIL, TEST_PASSWORD);
 
@@ -387,10 +389,10 @@ class UserServiceTest {
     assertTrue(createdUser.getRoles().contains(readerRole));
     assertNotNull(createdUser.getLastLoginDate());
 
-    Mockito.verify(userRepository, Mockito.times(1)).findAll();
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(genericUtilitiesAdaptor, Mockito.times(1)).createHash(TEST_PASSWORD.getBytes());
-    Mockito.verify(userRepository, Mockito.times(1)).save(createdUser);
+    verify(userRepository).findAll();
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(genericUtilitiesAdaptor).createHash(TEST_PASSWORD.getBytes());
+    verify(userRepository).save(createdUser);
   }
 
   @Test
@@ -399,12 +401,12 @@ class UserServiceTest {
     assertNotNull(result);
     assertSame(userList, result);
 
-    Mockito.verify(userRepository, Mockito.times(1)).findAll();
+    verify(userRepository).findAll();
   }
 
   @Test
   void createUserAccount_emailAlreadyUsed() {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(user);
+    when(userRepository.findByEmail(anyString())).thenReturn(user);
 
     assertThrows(
         ComiXedUserException.class,
@@ -413,7 +415,7 @@ class UserServiceTest {
 
   @Test
   void createUserAccount_isAdmin() throws ComiXedUserException {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(null);
+    when(userRepository.findByEmail(anyString())).thenReturn(null);
 
     final List<ComiXedUser> result = service.createUserAccount(TEST_EMAIL, TEST_PASSWORD, true);
 
@@ -425,13 +427,13 @@ class UserServiceTest {
     assertTrue(createdUser.getRoles().contains(adminRole));
     assertTrue(createdUser.getRoles().contains(readerRole));
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(userRepository, Mockito.times(1)).saveAndFlush(createdUser);
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(userRepository).saveAndFlush(createdUser);
   }
 
   @Test
   void createUserAccount_isNotAdmin() throws ComiXedUserException {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(null);
+    when(userRepository.findByEmail(anyString())).thenReturn(null);
 
     final List<ComiXedUser> result = service.createUserAccount(TEST_EMAIL, TEST_PASSWORD, false);
 
@@ -443,13 +445,13 @@ class UserServiceTest {
     assertFalse(createdUser.getRoles().contains(adminRole));
     assertTrue(createdUser.getRoles().contains(readerRole));
 
-    Mockito.verify(userRepository, Mockito.times(1)).findByEmail(TEST_EMAIL);
-    Mockito.verify(userRepository, Mockito.times(1)).saveAndFlush(createdUser);
+    verify(userRepository).findByEmail(TEST_EMAIL);
+    verify(userRepository).saveAndFlush(createdUser);
   }
 
   @Test
   void updateUserAccount_invalidUser() {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(null);
+    when(userRepository.getById(anyLong())).thenReturn(null);
 
     assertThrows(
         ComiXedUserException.class,
@@ -458,9 +460,9 @@ class UserServiceTest {
 
   @Test
   void updateUserAccount_removeAdminFromLastAdmin() {
-    Mockito.when(existingUser.isAdmin()).thenReturn(true);
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(existingUser);
-    Mockito.when(savedUser.isAdmin()).thenReturn(true);
+    when(existingUser.isAdmin()).thenReturn(true);
+    when(userRepository.getById(anyLong())).thenReturn(existingUser);
+    when(savedUser.isAdmin()).thenReturn(true);
 
     userList.add(savedUser);
 
@@ -471,9 +473,9 @@ class UserServiceTest {
 
   @Test
   void updateUserAccount_removeAdmin() throws ComiXedUserException {
-    Mockito.when(existingUser.isAdmin()).thenReturn(true);
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(existingUser);
-    Mockito.when(savedUser.isAdmin()).thenReturn(true);
+    when(existingUser.isAdmin()).thenReturn(true);
+    when(userRepository.getById(anyLong())).thenReturn(existingUser);
+    when(savedUser.isAdmin()).thenReturn(true);
 
     userList.add(savedUser);
     userList.add(savedUser);
@@ -487,17 +489,17 @@ class UserServiceTest {
     final ComiXedUser updatedUser = userArgumentCaptor.getValue();
     assertNotNull(updatedUser);
 
-    Mockito.verify(existingUser, Mockito.times(1)).setEmail(TEST_EMAIL.substring(1));
-    Mockito.verify(existingUser, Mockito.times(1)).addRole(readerRole);
-    Mockito.verify(existingUser, Mockito.never()).addRole(adminRole);
+    verify(existingUser).setEmail(TEST_EMAIL.substring(1));
+    verify(existingUser).addRole(readerRole);
+    verify(existingUser, never()).addRole(adminRole);
 
-    Mockito.verify(userRepository, Mockito.times(1)).getById(TEST_USER_ID);
-    Mockito.verify(userRepository, Mockito.times(1)).saveAndFlush(updatedUser);
+    verify(userRepository).getById(TEST_USER_ID);
+    verify(userRepository).saveAndFlush(updatedUser);
   }
 
   @Test
   void updateUserAccount_addAdmin() throws ComiXedUserException {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(existingUser);
+    when(userRepository.getById(anyLong())).thenReturn(existingUser);
 
     final List<ComiXedUser> result =
         service.updateUserAccount(TEST_USER_ID, TEST_EMAIL.substring(1), TEST_PASSWORD, true);
@@ -508,26 +510,26 @@ class UserServiceTest {
     final ComiXedUser updatedUser = userArgumentCaptor.getValue();
     assertNotNull(updatedUser);
 
-    Mockito.verify(existingUser, Mockito.times(1)).setEmail(TEST_EMAIL.substring(1));
-    Mockito.verify(existingUser, Mockito.times(1)).addRole(readerRole);
-    Mockito.verify(existingUser, Mockito.times(1)).addRole(adminRole);
+    verify(existingUser).setEmail(TEST_EMAIL.substring(1));
+    verify(existingUser).addRole(readerRole);
+    verify(existingUser).addRole(adminRole);
 
-    Mockito.verify(userRepository, Mockito.times(1)).getById(TEST_USER_ID);
-    Mockito.verify(userRepository, Mockito.times(1)).saveAndFlush(updatedUser);
+    verify(userRepository).getById(TEST_USER_ID);
+    verify(userRepository).saveAndFlush(updatedUser);
   }
 
   @Test
   void deleteUserAccount_invalidUser() {
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(null);
+    when(userRepository.getById(anyLong())).thenReturn(null);
 
     assertThrows(ComiXedUserException.class, () -> service.deleteUserAccount(TEST_USER_ID));
   }
 
   @Test
   void deleteUserAccount_lastAdminAccount() {
-    Mockito.when(existingUser.isAdmin()).thenReturn(true);
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(existingUser);
-    Mockito.when(savedUser.isAdmin()).thenReturn(true);
+    when(existingUser.isAdmin()).thenReturn(true);
+    when(userRepository.getById(anyLong())).thenReturn(existingUser);
+    when(savedUser.isAdmin()).thenReturn(true);
     userList.add(savedUser);
 
     assertThrows(ComiXedUserException.class, () -> service.deleteUserAccount(TEST_USER_ID));
@@ -535,41 +537,41 @@ class UserServiceTest {
 
   @Test
   void deleteUserAccount() throws ComiXedUserException {
-    Mockito.when(existingUser.isAdmin()).thenReturn(true);
-    Mockito.when(userRepository.getById(Mockito.anyLong())).thenReturn(existingUser);
-    Mockito.when(savedUser.isAdmin()).thenReturn(true);
+    when(existingUser.isAdmin()).thenReturn(true);
+    when(userRepository.getById(anyLong())).thenReturn(existingUser);
+    when(savedUser.isAdmin()).thenReturn(true);
     userList.add(savedUser);
     userList.add(savedUser);
 
     service.deleteUserAccount(TEST_USER_ID);
 
-    Mockito.verify(userRepository, Mockito.times(1)).getById(TEST_USER_ID);
-    Mockito.verify(userRepository, Mockito.times(1)).delete(existingUser);
+    verify(userRepository).getById(TEST_USER_ID);
+    verify(userRepository).delete(existingUser);
   }
 
   @Test
   void saveUser_publishException() throws PublishingException {
-    Mockito.doThrow(PublishingException.class)
+    doThrow(PublishingException.class)
         .when(publishCurrentUserAction)
-        .publish(Mockito.any(ComiXedUser.class));
+        .publish(any(ComiXedUser.class));
 
     service.save(user);
 
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(savedUser);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(savedUser);
   }
 
   @Test
   void saveUser() throws PublishingException {
     service.save(user);
 
-    Mockito.verify(userRepository, Mockito.times(1)).save(user);
-    Mockito.verify(publishCurrentUserAction, Mockito.times(1)).publish(savedUser);
+    verify(userRepository).save(user);
+    verify(publishCurrentUserAction).publish(savedUser);
   }
 
   @Test
   void getComicIdsForUser_invalidUser() {
-    Mockito.when(userRepository.findByEmail(Mockito.anyString())).thenReturn(null);
+    when(userRepository.findByEmail(anyString())).thenReturn(null);
 
     assertThrows(ComiXedUserException.class, () -> service.getComicIdsForUser(TEST_EMAIL, true));
   }

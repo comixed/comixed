@@ -24,12 +24,15 @@ import static org.mockito.Mockito.*;
 import java.util.ArrayList;
 import java.util.List;
 import org.comixedproject.model.library.OrganizingComic;
-import org.comixedproject.repositories.comicbooks.OldComicRepository;
+import org.comixedproject.repositories.comicbooks.ComicRepository;
 import org.comixedproject.repositories.library.OrganizingComicRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -46,7 +49,7 @@ class OrganizingComicServiceTest {
 
   @InjectMocks private OrganizingComicService service;
   @Mock private OrganizingComicRepository organizingComicRepository;
-  @Mock private OldComicRepository comicRepository;
+  @Mock private ComicRepository comicRepository;
   @Mock private OrganizingComic comic;
 
   @Captor private ArgumentCaptor<PageRequest> pageRequestArgumentCaptor;

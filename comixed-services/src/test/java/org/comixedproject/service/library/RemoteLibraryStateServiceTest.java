@@ -29,12 +29,15 @@ import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.net.library.PublisherAndYearSegment;
 import org.comixedproject.model.net.library.RemoteLibrarySegmentState;
 import org.comixedproject.model.net.library.RemoteLibraryState;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -50,7 +53,7 @@ class RemoteLibraryStateServiceTest {
 
   @InjectMocks private RemoteLibraryStateService service;
   @Mock private ComicStateAdaptor comicStateAdaptor;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private DuplicateComicService duplicateComicService;
   @Mock private List<RemoteLibrarySegmentState> publisherState;
   @Mock private List<RemoteLibrarySegmentState> seriesState;

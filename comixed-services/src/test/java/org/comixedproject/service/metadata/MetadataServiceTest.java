@@ -19,7 +19,6 @@
 package org.comixedproject.service.metadata;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -42,8 +41,8 @@ import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.collections.IssueService;
 import org.comixedproject.service.collections.ScrapedStoryService;
 import org.comixedproject.service.comicbooks.ComicException;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicbooks.ImprintService;
-import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.metadata.action.ProcessComicDescriptionAction;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
@@ -105,7 +104,7 @@ class MetadataServiceTest {
   @Mock private ObjectMapper objectMapper;
   @Mock private VolumeMetadata volumeMetadata;
   @Mock private IssueMetadata issueMetadata;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private ComicStateAdaptor comicStateAdaptor;
   @Mock private Comic loadedComic;
   @Mock private Comic savedComic;
@@ -728,7 +727,7 @@ class MetadataServiceTest {
 
   @Test
   void scrapeComic_noSuchComic() throws ComicException {
-    when(comicService.getComic(anyLong())).thenThrow(ComicException.class);
+    when(comicService.getById(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(
         MetadataException.class,
@@ -737,12 +736,12 @@ class MetadataServiceTest {
 
   @Test
   void scrapeComic_skipCacheNoResult() throws MetadataException, ComicException {
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataAdaptor.getIssueDetails(anyString(), any(MetadataSource.class))).thenReturn(null);
 
     service.scrapeComic(TEST_METADATA_SOURCE_ID, TEST_COMIC_ID, TEST_ISSUE_ID, true);
 
-    verify(comicService, times(2)).getComic(TEST_COMIC_ID);
+    verify(comicService, times(2)).getById(TEST_COMIC_ID);
     verify(metadataAdaptor).getIssueDetails(TEST_ISSUE_ID, metadataSource);
     verify(metadataCacheService, never()).getFromCache(anyString(), anyString());
     verify(metadataCacheService, never()).saveToCache(anyString(), anyString(), anyList());
@@ -752,7 +751,7 @@ class MetadataServiceTest {
 
   @Test
   void scrapeComic_skipCache() throws MetadataException, ComicException, JacksonException {
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataAdaptor.getIssueDetails(anyString(), any(MetadataSource.class)))
         .thenReturn(issueDetailsMetadata);
     when(objectMapper.writeValueAsString(any(IssueDetailsMetadata.class)))
@@ -770,7 +769,7 @@ class MetadataServiceTest {
     assertFalse(cacheEntryList.getValue().isEmpty());
     assertEquals(TEST_ENCODED_VALUE, cacheEntryList.getValue().get(0));
 
-    verify(comicService, times(2)).getComic(TEST_COMIC_ID);
+    verify(comicService, times(2)).getById(TEST_COMIC_ID);
     verify(metadataAdaptor).getIssueDetails(TEST_ISSUE_ID, metadataSource);
     verify(metadataCacheService)
         .saveToCache(TEST_CACHE_SOURCE, TEST_ISSUE_DETAILS_KEY, cacheEntryList.getValue());
@@ -782,7 +781,7 @@ class MetadataServiceTest {
 
   @Test
   void asyncScrapeComic() throws MetadataException, ComicException, JacksonException {
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataAdaptor.getIssueDetails(anyString(), any(MetadataSource.class)))
         .thenReturn(issueDetailsMetadata);
     when(objectMapper.writeValueAsString(any(IssueDetailsMetadata.class)))
@@ -810,7 +809,7 @@ class MetadataServiceTest {
   void scrapeComic_withPreviousMetadataSource()
       throws MetadataException, ComicException, JacksonException {
     when(loadedComic.getMetadata()).thenReturn(comicMetadataSource);
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataAdaptor.getIssueDetails(anyString(), any(MetadataSource.class)))
         .thenReturn(issueDetailsMetadata);
     when(objectMapper.writeValueAsString(any(IssueDetailsMetadata.class)))
@@ -828,7 +827,7 @@ class MetadataServiceTest {
     assertFalse(cacheEntryList.getValue().isEmpty());
     assertEquals(TEST_ENCODED_VALUE, cacheEntryList.getValue().get(0));
 
-    verify(comicService, times(2)).getComic(TEST_COMIC_ID);
+    verify(comicService, times(2)).getById(TEST_COMIC_ID);
     verify(metadataAdaptor).getIssueDetails(TEST_ISSUE_ID, metadataSource);
     verify(metadataCacheService)
         .saveToCache(TEST_CACHE_SOURCE, TEST_ISSUE_DETAILS_KEY, cacheEntryList.getValue());
@@ -842,7 +841,7 @@ class MetadataServiceTest {
 
   @Test
   void scrapeComic_nothingCached() throws ComicException, MetadataException, JacksonException {
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataCacheService.getFromCache(anyString(), anyString())).thenReturn(cachedEntryList);
     when(metadataAdaptor.getIssueDetails(anyString(), any(MetadataSource.class)))
         .thenReturn(issueDetailsMetadata);
@@ -861,7 +860,7 @@ class MetadataServiceTest {
     assertFalse(cacheEntryList.getValue().isEmpty());
     assertEquals(TEST_ENCODED_VALUE, cacheEntryList.getValue().get(0));
 
-    verify(comicService, times(2)).getComic(TEST_COMIC_ID);
+    verify(comicService, times(2)).getById(TEST_COMIC_ID);
     verify(metadataCacheService).getFromCache(TEST_CACHE_SOURCE, TEST_ISSUE_DETAILS_KEY);
     verify(metadataAdaptor).getIssueDetails(TEST_ISSUE_ID, metadataSource);
     verify(comicStateAdaptor).fireEvent(loadedComic, ComicEvent.comicMetadataChanged);
@@ -872,7 +871,7 @@ class MetadataServiceTest {
 
   @Test
   void scrapeComic_cachingError() throws ComicException, MetadataException, JacksonException {
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataCacheService.getFromCache(anyString(), anyString())).thenReturn(cachedEntryList);
     when(metadataAdaptor.getIssueDetails(anyString(), any(MetadataSource.class)))
         .thenReturn(issueDetailsMetadata);
@@ -885,7 +884,7 @@ class MetadataServiceTest {
     assertNotNull(result);
     assertSame(savedComic, result);
 
-    verify(comicService, times(2)).getComic(TEST_COMIC_ID);
+    verify(comicService, times(2)).getById(TEST_COMIC_ID);
     verify(metadataCacheService).getFromCache(TEST_CACHE_SOURCE, TEST_ISSUE_DETAILS_KEY);
     verify(metadataAdaptor).getIssueDetails(TEST_ISSUE_ID, metadataSource);
     verify(comicStateAdaptor).fireEvent(loadedComic, ComicEvent.comicMetadataChanged);
@@ -898,7 +897,7 @@ class MetadataServiceTest {
   void scrapeComic_cachedDate() throws ComicException, JacksonException, MetadataException {
     cachedEntryList.add(TEST_ENCODED_VALUE);
 
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataCacheService.getFromCache(anyString(), anyString())).thenReturn(cachedEntryList);
     when(objectMapper.readValue(anyString(), any(Class.class))).thenReturn(issueDetailsMetadata);
 
@@ -908,7 +907,7 @@ class MetadataServiceTest {
     assertNotNull(result);
     assertSame(savedComic, result);
 
-    verify(comicService, times(2)).getComic(TEST_COMIC_ID);
+    verify(comicService, times(2)).getById(TEST_COMIC_ID);
     verify(metadataCacheService).getFromCache(TEST_CACHE_SOURCE, TEST_ISSUE_DETAILS_KEY);
     verify(metadataAdaptor, never()).getIssueDetails(anyString(), any(MetadataSource.class));
     verify(comicStateAdaptor).fireEvent(loadedComic, ComicEvent.comicMetadataChanged);
@@ -921,7 +920,7 @@ class MetadataServiceTest {
   void scrapeComic_noCoverDate() throws ComicException, JacksonException, MetadataException {
     cachedEntryList.add(TEST_ENCODED_VALUE);
 
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataCacheService.getFromCache(anyString(), anyString())).thenReturn(cachedEntryList);
     when(objectMapper.readValue(anyString(), any(Class.class))).thenReturn(issueDetailsMetadata);
     when(issueDetailsMetadata.getCoverDate()).thenReturn(null);
@@ -939,7 +938,7 @@ class MetadataServiceTest {
   void scrapeComic_noStoreDate() throws ComicException, JacksonException, MetadataException {
     cachedEntryList.add(TEST_ENCODED_VALUE);
 
-    when(comicService.getComic(anyLong())).thenReturn(loadedComic, savedComic);
+    when(comicService.getById(anyLong())).thenReturn(loadedComic, savedComic);
     when(metadataCacheService.getFromCache(anyString(), anyString())).thenReturn(cachedEntryList);
     when(objectMapper.readValue(anyString(), any(Class.class))).thenReturn(issueDetailsMetadata);
     when(issueDetailsMetadata.getStoreDate()).thenReturn(null);

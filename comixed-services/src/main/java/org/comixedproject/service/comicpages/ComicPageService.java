@@ -32,7 +32,7 @@ import org.comixedproject.model.comicpages.ComicPage;
 import org.comixedproject.model.comicpages.ComicPageType;
 import org.comixedproject.repositories.comicpages.ComicPageRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Log4j2
 public class ComicPageService {
   @Autowired private ComicPageRepository comicPageRepository;
-  @Autowired private OldComicService comicService;
+  @Autowired private ComicService comicService;
   @Autowired private ComicStateAdaptor comicStateAdaptor;
   @Autowired private GenericUtilitiesAdaptor genericUtilitiesAdaptor;
 
@@ -79,7 +79,7 @@ public class ComicPageService {
     log.debug("Getting page content for comic: comic id={} page index={}", comicId, pageIndex);
 
     log.debug("Fetching comic: id={}", comicId);
-    final Comic comic = this.comicService.getComic(comicId);
+    final Comic comic = this.comicService.getById(comicId);
 
     if (comic != null) {
       if (pageIndex < comic.getPageCount()) {

@@ -26,7 +26,10 @@ import static org.mockito.Mockito.*;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import org.comixedproject.adaptors.csv.CsvAdaptor;
 import org.comixedproject.adaptors.csv.CsvRowDecoder;
 import org.comixedproject.adaptors.csv.CsvRowEncoder;
@@ -38,13 +41,16 @@ import org.comixedproject.model.net.DownloadDocument;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.repositories.lists.ReadingListRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.user.ComiXedUserException;
 import org.comixedproject.service.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -69,7 +75,7 @@ class ReadingListServiceTest {
   @InjectMocks private ReadingListService service;
   @Mock private ReadingListRepository readingListRepository;
   @Mock private UserService userService;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private CsvAdaptor csvAdaptor;
   @Mock private ReadingList readingList;
   @Mock private ReadingList savedReadingList;
@@ -346,7 +352,7 @@ class ReadingListServiceTest {
     when(readingListRepository.getById(TEST_READING_LIST_ID)).thenReturn(readingList);
     when(csvAdaptor.encodeRecords(anyList(), rowEncoderArgumentCaptor.capture()))
         .thenReturn(TEST_ENCODED_READING_LIST);
-    when(comicService.getComic(anyLong())).thenThrow(ComicException.class);
+    when(comicService.getById(anyLong())).thenThrow(ComicException.class);
 
     final DownloadDocument result =
         service.encodeReadingList(TEST_OWNER_EMAIL, TEST_READING_LIST_ID);
@@ -377,7 +383,7 @@ class ReadingListServiceTest {
 
     verify(readingListRepository).getById(TEST_READING_LIST_ID);
     verify(csvAdaptor).encodeRecords(entryIdList, encoder);
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
   }
 
   @Test
@@ -387,7 +393,7 @@ class ReadingListServiceTest {
     when(readingListRepository.getById(TEST_READING_LIST_ID)).thenReturn(readingList);
     when(csvAdaptor.encodeRecords(anyList(), rowEncoderArgumentCaptor.capture()))
         .thenReturn(TEST_ENCODED_READING_LIST);
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(comicService.getById(anyLong())).thenReturn(comic);
 
     final DownloadDocument result =
         service.encodeReadingList(TEST_OWNER_EMAIL, TEST_READING_LIST_ID);
@@ -411,7 +417,7 @@ class ReadingListServiceTest {
 
     verify(readingListRepository).getById(TEST_READING_LIST_ID);
     verify(csvAdaptor).encodeRecords(entryIdList, encoder);
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
   }
 
   @Test

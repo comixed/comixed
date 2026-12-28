@@ -1,5 +1,6 @@
 /*
  * ComiXed - A digital comic book library management application.
+ *
  * Copyright (C) 2026, The ComiXed Project
  *
  * This program is free software: you can redistribute it and/or modify
@@ -18,13 +19,24 @@
 
 package org.comixedproject.repositories.comicbooks;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.comixedproject.model.archives.ArchiveType;
+import org.comixedproject.model.collections.CollectionEntry;
+import org.comixedproject.model.collections.SeriesDetail;
 import org.comixedproject.model.comicbooks.Comic;
+import org.comixedproject.model.comicbooks.ComicState;
 import org.comixedproject.model.comicbooks.ComicTagType;
+import org.comixedproject.model.net.library.PublisherAndYearSegment;
+import org.comixedproject.model.net.library.RemoteLibrarySegmentState;
 import org.comixedproject.repositories.comicbooks.projection.ComicSeriesVolume;
 import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -121,13 +133,243 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
   @Query("SELECT d FROM Comic d WHERE d.comicId IN :comicIdList")
   List<Comic> loadComicsById(@Param("comicIdList") Set<Long> comicIdList, Pageable pageable);
 
-  @Query("SELECT d.comicId from Comic d WHERE d.publisher = :publisher")
+  @Query("SELECT d.comicId FROM Comic d WHERE d.publisher = :publisher")
   Set<Long> getIdsByPublisher(@Param("publisher") String publisher);
 
   @Query(
-      "SELECT d.comicId From Comic d WHERE d.publisher = :publisher AND d.series = :series AND d.volume = :volume")
+      "SELECT d.comicId FROM Comic d WHERE d.publisher = :publisher AND d.series = :series AND d.volume = :volume")
   Set<Long> getIdsByPublisherSeriesAndVolume(
       @Param("publisher") String publisher,
       @Param("series") String series,
       @Param("volume") String volume);
+
+  boolean existsByFilename(@Param("filename") String filename);
+
+  boolean existsByFilenameIgnoreCase(@Param("filename") String filename);
+
+  @Query("SELECT c.comicId FROM Comic c")
+  Set<Long> getAllIds();
+
+  @Query(
+      "SELECT d FROM Comic d WHERE d.publisher = :publisher AND d.series = :series AND d.volume = :volume AND d.comicId NOT IN (SELECT rcb FROM ComiXedUser u INNER JOIN u.readComics rcb WHERE u.email = :email) ORDER BY d.coverDate")
+  List<Comic> getAllUnreadForPublisherAndSeriesAndVolume(
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("email") String email);
+
+  @Query(
+      "SELECT d FROM Comic d WHERE d.publisher = :publisher AND d.series = :series AND d.volume = :volume ORDER BY d.coverDate")
+  List<Comic> getAllForPublisherAndSeriesAndVolume(
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume);
+
+  // Collection browsing
+
+  @Query("SELECT DISTINCT c FROM CollectionEntry c WHERE c.id.tagType = :tagType")
+  List<CollectionEntry> loadCollectionEntries(
+      @Param("tagType") ComicTagType tagType, Pageable pageable);
+
+  @Query(
+      "SELECT c FROM CollectionEntry c WHERE c.id.tagType = :tagType AND c.id.tagValue ILIKE :filterText")
+  List<CollectionEntry> loadCollectionEntriesWithFiltering(
+      @Param("tagType") ComicTagType tagType,
+      @Param("filterText") String filterText,
+      Pageable pageable);
+
+  @Query("SELECT COUNT(DISTINCT t.value) FROM ComicTag t WHERE t.type = :tagType")
+  long getFilterCount(@Param("tagType") ComicTagType tagType);
+
+  @Query(
+      "SELECT COUNT(DISTINCT t.value) FROM ComicTag t WHERE t.type = :tagType AND t.value ILIKE :filterText")
+  long getFilterCountWithFiltering(
+      @Param("tagType") ComicTagType tagType, @Param("filterText") String filterText);
+
+  // Comic and tag counts
+
+  @Query(
+      "SELECT COUNT(DISTINCT t.comic.comicId) FROM ComicTag t WHERE t.type = :tagType AND t.value = :tagValue")
+  long getComicCountForTagTypeAndValue(
+      @Param("tagType") ComicTagType tagType, @Param("tagValue") String tagValue);
+
+  @Query(
+      "SELECT COUNT(DISTINCT d.series, d.volume) FROM Comic d WHERE LENGTH(d.publisher) > 0 AND d.publisher = :name")
+  long getSeriesCountForPublisher(@Param("name") String name);
+
+  // Metadata and batch processing
+
+  @Modifying
+  @Query(
+      "UPDATE Comic d SET d.updatingMetadata = TRUE WHERE d.comicId IN (:ids) AND d.updatingMetadata IS FALSE")
+  void prepareForMetadataUpdate(@Param("ids") Set<Long> ids);
+
+  @Modifying
+  @Query(
+      "UPDATE Comic c SET c.batchScraping = TRUE WHERE c.comicId IN (:ids) AND c.batchScraping IS FALSE AND c.metadata IS NOT NULL")
+  void prepareForBatchScraping(@Param("ids") Set<Long> ids);
+
+  @Query("SELECT COUNT(c) FROM Comic c WHERE c.batchScraping IS TRUE AND c.metadata IS NOT NULL")
+  long getBatchScrapingCount();
+
+  @Query("SELECT c FROM Comic c WHERE c.batchScraping IS TRUE AND c.metadata IS NOT NULL")
+  List<Comic> findBatchScrapingComics(Pageable pageable);
+
+  @Query("SELECT c FROM Comic c WHERE c.state = 'UNPROCESSED'")
+  List<Comic> findUnprocessedComicsWithCreateMetadataFlagSet(Pageable pageable);
+
+  @Query("SELECT c FROM Comic c WHERE c.loadingFileContents IS TRUE")
+  List<Comic> findComicsWithContentToLoad(Pageable pageable);
+
+  @Query(
+      "SELECT COUNT(c) FROM Comic c WHERE c.state = 'UNPROCESSED' OR c.loadingFileContents IS TRUE")
+  int findUnprocessedComicsWithoutContentCount();
+
+  @Query("SELECT c FROM Comic c WHERE c.updatingMetadata = TRUE")
+  List<Comic> findComicsWithMetadataToUpdate(Pageable pageable);
+
+  @Query("SELECT c FROM Comic c WHERE c.batchUpdatingMetadata = TRUE")
+  List<Comic> findComicsForBatchMetadataUpdate(Pageable pageable);
+
+  @Query("SELECT COUNT(c) FROM Comic c WHERE c.batchUpdatingMetadata = TRUE")
+  long findComicsForBatchMetadataUpdateCount();
+
+  @Query("SELECT c FROM Comic c WHERE c.editingMetadata = TRUE")
+  List<Comic> findComicsWithEditDetails(Pageable pageable);
+
+  // Purging and organization
+
+  @Query("SELECT c FROM Comic c WHERE c.purging IS TRUE")
+  List<Comic> findComicsMarkedForPurging(Pageable pageable);
+
+  @Query("SELECT COUNT(c) FROM Comic c WHERE c.purging IS TRUE")
+  long findComicsToPurgeCount();
+
+  @Modifying
+  @Query(
+      "UPDATE Comic c SET c.organizing = TRUE WHERE c.comicId IN (:ids) AND c.organizing IS FALSE")
+  void markForOrganizationById(@Param("ids") Set<Long> ids);
+
+  @Modifying
+  @Query("UPDATE Comic c SET c.organizing = TRUE")
+  void markAllForOrganization();
+
+  @Modifying
+  @Query("UPDATE Comic c SET c.purging = TRUE WHERE c.state = 'DELETED'")
+  void prepareComicsForDeleting();
+
+  /**
+   * Updates the filename for the given comic detail.
+   *
+   * @param comicId the comic detail id
+   * @param updatedFilename the updated filename
+   */
+  @Modifying
+  @Query("UPDATE Comic c SET c.filename = :updatedFilename WHERE c.comicId = :comicId")
+  void updateFilename(
+      @Param("comicId") Long comicId, @Param("updatedFilename") String updatedFilename);
+
+  @Modifying
+  @Query("UPDATE Comic c SET c.organizing = FALSE WHERE c.comicId = :comicId")
+  void clearOrganizingFlag(@Param("comicId") Long comicId);
+
+  // Recreation
+
+  @Modifying
+  @Query("UPDATE Comic c SET c.targetArchiveType = :archiveType WHERE c.comicId IN (:ids)")
+  void markForRecreationById(
+      @Param("ids") Set<Long> ids, @Param("archiveType") ArchiveType archiveType);
+
+  @Query("SELECT COUNT(c) FROM Comic c WHERE c.targetArchiveType IS NOT NULL")
+  long getRecreatingCount();
+
+  @Query("SELECT c FROM Comic c WHERE c.targetArchiveType IS NOT NULL")
+  List<Comic> getComicsToBeRecreated(Pageable pageable);
+
+  // Filename lookups
+
+  @Query("SELECT c FROM Comic c WHERE c.filename = :filename")
+  Comic findByFilename(@Param("filename") String filename);
+
+  @Query("SELECT c FROM Comic c WHERE c.filename ILIKE :filename")
+  Comic findByFilenameCaseInsensitive(@Param("filename") String filename);
+
+  // Library statistics and state
+
+  @Query(
+      "SELECT c FROM Comic c WHERE c.publisher = :publisher AND c.series = :series AND c.volume = :volume AND c.issueNumber = :issueNumber ORDER BY c.coverDate, c.issueNumber ASC")
+  List<Comic> getForPublisherAndSeriesAndVolumeAndIssueNumber(
+      @Param("publisher") String publisher,
+      @Param("series") String series,
+      @Param("volume") String volume,
+      @Param("issueNumber") String issueNumber);
+
+  @Query(
+      "SELECT DISTINCT d.publisher FROM Comic d WHERE d.comicId IN (SELECT t.comic.comicId FROM ComicTag t WHERE t.type = 'STORY' AND t.value = :name)")
+  Set<String> findDistinctPublishersForStory(@Param("name") String name);
+
+  @Query("SELECT COUNT(c) FROM Comic c WHERE c.state = :state")
+  long findForStateCount(@Param("state") ComicState state);
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(d.publisher, COUNT(d)) FROM Comic d WHERE d.publisher IS NOT NULL GROUP BY d.publisher")
+  List<RemoteLibrarySegmentState> getPublishersState();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(d.series, COUNT(d)) FROM Comic d WHERE d.series IS NOT NULL GROUP BY d.series")
+  List<RemoteLibrarySegmentState> getSeriesState();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(t.value, COUNT(t)) FROM ComicTag t WHERE t.type = 'CHARACTER' GROUP BY t.value")
+  List<RemoteLibrarySegmentState> getCharactersState();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(t.value, COUNT(t)) FROM ComicTag t WHERE t.type = 'TEAM' GROUP BY t.value")
+  List<RemoteLibrarySegmentState> getTeamsState();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(t.value, COUNT(t)) FROM ComicTag t WHERE t.type = 'LOCATION' GROUP BY t.value")
+  List<RemoteLibrarySegmentState> getLocationsState();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(t.value, COUNT(t)) FROM ComicTag t WHERE t.type = 'STORY' GROUP BY t.value")
+  List<RemoteLibrarySegmentState> getStoriesState();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(TRIM(CAST(d.state AS string)), COUNT(d)) FROM Comic d GROUP BY d.state")
+  List<RemoteLibrarySegmentState> getComicsState();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.RemoteLibrarySegmentState(TRIM(CAST(d.archiveType AS string)), COUNT(d)) FROM Comic d GROUP BY d.archiveType")
+  List<RemoteLibrarySegmentState> getComicArchiveTypes();
+
+  @Query(
+      "SELECT new org.comixedproject.model.net.library.PublisherAndYearSegment(d.publisher, YEAR(d.coverDate), COUNT(d)) FROM Comic d WHERE d.publisher IS NOT NULL AND d.coverDate IS NOT NULL GROUP BY d.publisher, YEAR(d.coverDate)")
+  List<PublisherAndYearSegment> getByPublisherAndYear();
+
+  @Query(
+      "SELECT s FROM SeriesDetail s WHERE s.id.publisher = :name AND LENGTH(s.id.series) > 0 and s.id.volume IS NOT NULL GROUP BY s.id.publisher, s.id.series, s.id.volume, s.inLibrary, s.totalIssues")
+  List<SeriesDetail> getAllSeriesAndVolumesForPublisher(
+      @Param("name") String name, Pageable pageable);
+
+  @Query(
+      "SELECT COUNT(c) FROM Comic c WHERE c.comicId NOT IN (SELECT s.comic.comicId FROM ComicMetadataSource s)")
+  long getUnscrapedComicCount();
+
+  @Query("SELECT COUNT(c) FROM Comic c WHERE c.loadingFileContents IS TRUE")
+  long getUnprocessedComicCount();
+
+  @Query("SELECT COUNT(c) FROM Comic c WHERE c.updatingMetadata IS TRUE")
+  long getUpdateMetadataCount();
+
+  @Query("SELECT d.filename FROM Comic d WHERE d.missing = :missing")
+  Set<String> getAllComicsByMissingFlag(@Param("missing") boolean missing);
+
+  @Query(
+      "SELECT c FROM Comic c WHERE c.comicId IN (SELECT p.comic.comicId FROM ComicPage p WHERE p.hash IS NULL OR LENGTH(p.hash) = 0)")
+  List<Comic> findComicsWithUnhashedPages(Pageable pageable);
+
+  @Query(
+      "SELECT COUNT(c) FROM Comic c WHERE c.comicId IN (SELECT p.comic.comicId FROM ComicPage p WHERE p.hash IS NULL OR LENGTH(p.hash) = 0)")
+  long findComicsWithUnhashedPagesCount();
 }
