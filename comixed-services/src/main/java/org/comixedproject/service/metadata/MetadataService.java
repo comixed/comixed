@@ -43,8 +43,8 @@ import org.comixedproject.service.admin.ConfigurationService;
 import org.comixedproject.service.collections.IssueService;
 import org.comixedproject.service.collections.ScrapedStoryService;
 import org.comixedproject.service.comicbooks.ComicException;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicbooks.ImprintService;
-import org.comixedproject.service.comicbooks.OldComicService;
 import org.comixedproject.service.metadata.action.ProcessComicDescriptionAction;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
@@ -70,7 +70,7 @@ public class MetadataService {
   @Autowired private ScrapedStoryService scrapedStoryService;
   @Autowired private ObjectMapper objectMapper;
   @Autowired private MetadataCacheService metadataCacheService;
-  @Autowired private OldComicService comicService;
+  @Autowired private ComicService comicService;
   @Autowired private ComicStateAdaptor comicStateAdaptor;
   @Autowired private ImprintService imprintService;
   @Autowired private IssueService issueService;
@@ -261,7 +261,7 @@ public class MetadataService {
       throws MetadataException {
     this.doScrapeComic(metadataSourceId, comicId, issueId, skipCache);
     try {
-      return this.comicService.getComic(comicId);
+      return this.comicService.getById(comicId);
     } catch (ComicException error) {
       throw new MetadataException("failed to load comic", error);
     }
@@ -300,7 +300,7 @@ public class MetadataService {
     final String key = metadataAdaptor.getIssueDetailsKey(issueId);
 
     try {
-      result = this.comicService.getComic(comicId);
+      result = this.comicService.getById(comicId);
     } catch (ComicException error) {
       throw new MetadataException("failed to load comic", error);
     }

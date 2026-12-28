@@ -22,20 +22,38 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.util.*;
+import org.comixedproject.adaptors.comicbooks.ComicFileAdaptor;
+import org.comixedproject.model.archives.ArchiveType;
+import org.comixedproject.model.batch.OrganizingLibraryEvent;
+import org.comixedproject.model.batch.RecreateComicFilesEvent;
+import org.comixedproject.model.batch.UpdateMetadataEvent;
+import org.comixedproject.model.collections.CollectionEntry;
+import org.comixedproject.model.collections.SeriesDetail;
 import org.comixedproject.model.comicbooks.Comic;
+import org.comixedproject.model.comicbooks.ComicState;
+import org.comixedproject.model.comicbooks.ComicTagType;
 import org.comixedproject.model.comicbooks.PublisherSummary;
 import org.comixedproject.model.comicbooks.SeriesSummary;
+import org.comixedproject.model.net.library.PublisherAndYearSegment;
+import org.comixedproject.model.net.library.RemoteLibrarySegmentState;
 import org.comixedproject.repositories.comicbooks.ComicRepository;
 import org.comixedproject.repositories.comicbooks.projection.ComicSeriesVolume;
 import org.comixedproject.repositories.comicbooks.projection.ComicSummary;
 import org.comixedproject.service.comicpages.ComicPageException;
 import org.comixedproject.service.comicpages.PageCacheService;
+import org.comixedproject.state.comicbooks.ComicEvent;
+import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 
 @ExtendWith(MockitoExtension.class)
@@ -48,16 +66,30 @@ class ComicServiceTest {
   private static final String TEST_PUBLISHER = "the.publisher";
   private static final String TEST_SERIES = "the.series";
   private static final String TEST_VOLUME = "2026";
+  private static final String TEST_COMIC_FILENAME = "the.filename";
+  private static final String TEST_STANDARDIZED_FILENAME = "the.standardized-filename";
+  private static final ComicTagType TEST_TAG_TYPE = ComicTagType.CHARACTER;
+  private static final String TEST_FILTER_TEXT = "The filtering text";
+  private static final int TEST_COLLECTION_PAGE_SIZE = 10;
+  private static final int TEST_COLLECTION_PAGE_INDEX = 3;
+  private static final String TEST_COLLECTION_SORT_DIRECTION = "asc";
+  private static final int TEST_BATCH_SIZE = 100;
+  private static final long TEST_TOTAL_COMIC_COUNT = 42L;
 
   @InjectMocks private ComicService service;
   @Mock private ComicRepository comicRepository;
   @Mock private PageCacheService pageCacheService;
   @Mock private SortFieldAdaptor sortFieldAdaptor;
+  @Mock private ComicFileAdaptor comicFileAdaptor;
+  @Mock private Set<Long> comicIdSet;
+  @Mock private CollectionEntry collectionEntry;
+  @Mock private ComicStateAdaptor comicStateAdaptor;
+  @Mock private ApplicationEventPublisher applicationEventPublisher;
 
   @Captor private ArgumentCaptor<Pageable> pageableArgumentCaptor;
 
   private List<Comic> comicList = new ArrayList<>();
-  private Set<Long> comicIdSet = new HashSet<>();
+  private final List<CollectionEntry> collectionEntryList = new ArrayList<>();
 
   private Comic comic;
 
@@ -326,7 +358,7 @@ class ComicServiceTest {
 
   @Test
   void getIdsByPublisher() {
-    when(comicRepository.getIdsByPublisher(Mockito.anyString())).thenReturn(comicIdSet);
+    when(comicRepository.getIdsByPublisher(anyString())).thenReturn(comicIdSet);
 
     final Set<Long> result = service.getIdsByPublisher(TEST_PUBLISHER);
 
@@ -338,17 +370,980 @@ class ComicServiceTest {
 
   @Test
   void GetIdsByPublisherAndSeriesAndVolume() {
-    when(comicRepository.getIdsByPublisherSeriesAndVolume(
-            Mockito.anyString(), Mockito.anyString(), Mockito.anyString()))
+    when(comicRepository.getIdsByPublisherSeriesAndVolume(anyString(), anyString(), anyString()))
         .thenReturn(comicIdSet);
 
     final Set<Long> result =
-        service.getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
+        this.service.getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
 
     assertNotNull(result);
     assertSame(comicIdSet, result);
 
     verify(comicRepository)
         .getIdsByPublisherSeriesAndVolume(TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME);
+  }
+
+  @Test
+  void filenameFound_caseInsensitive() {
+    when(comicFileAdaptor.standardizeFilename(anyString())).thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(false);
+
+    when(comicRepository.existsByFilenameIgnoreCase(anyString())).thenReturn(true);
+
+    assertTrue(service.filenameFound(TEST_COMIC_FILENAME));
+
+    verify(comicFileAdaptor).standardizeFilename(TEST_COMIC_FILENAME);
+    verify(comicRepository).existsByFilenameIgnoreCase(TEST_STANDARDIZED_FILENAME);
+  }
+
+  @Test
+  void filenameFound_caseSensitive() {
+    when(comicFileAdaptor.standardizeFilename(anyString())).thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(true);
+
+    when(comicRepository.existsByFilename(anyString())).thenReturn(true);
+
+    assertTrue(service.filenameFound(TEST_COMIC_FILENAME));
+
+    verify(comicFileAdaptor).standardizeFilename(TEST_COMIC_FILENAME);
+    verify(comicRepository).existsByFilename(TEST_STANDARDIZED_FILENAME);
+  }
+
+  @Test
+  void getAllIds() {
+    comicList.add(comic);
+    when(comicRepository.getAllIds()).thenReturn(comicIdSet);
+
+    final Set<Long> result = service.getAllIds();
+
+    assertNotNull(result);
+    assertSame(comicIdSet, result);
+
+    verify(comicRepository).getAllIds();
+  }
+
+  // Collection browsing
+
+  @Test
+  void loadCollectionEntries_unsorted() {
+    this.collectionEntryList.add(this.collectionEntry);
+    when(this.comicRepository.loadCollectionEntries(
+            eq(TEST_TAG_TYPE), this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.collectionEntryList);
+
+    final List<CollectionEntry> result =
+        this.service.loadCollectionEntries(
+            TEST_TAG_TYPE,
+            "",
+            TEST_COLLECTION_PAGE_SIZE,
+            TEST_COLLECTION_PAGE_INDEX,
+            "",
+            TEST_COLLECTION_SORT_DIRECTION);
+
+    assertSame(this.collectionEntryList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(TEST_COLLECTION_PAGE_SIZE, pageable.getPageSize());
+    assertEquals(TEST_COLLECTION_PAGE_INDEX, pageable.getPageNumber());
+    assertTrue(pageable.getSort().isUnsorted());
+    verify(this.comicRepository).loadCollectionEntries(TEST_TAG_TYPE, pageable);
+  }
+
+  @Test
+  void loadCollectionEntries_tagValueSort() {
+    this.collectionEntryList.add(this.collectionEntry);
+    when(this.comicRepository.loadCollectionEntries(
+            eq(TEST_TAG_TYPE), this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.collectionEntryList);
+
+    final List<CollectionEntry> result =
+        this.service.loadCollectionEntries(
+            TEST_TAG_TYPE,
+            "",
+            TEST_COLLECTION_PAGE_SIZE,
+            TEST_COLLECTION_PAGE_INDEX,
+            "tag-value",
+            TEST_COLLECTION_SORT_DIRECTION);
+
+    assertSame(this.collectionEntryList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(TEST_COLLECTION_PAGE_SIZE, pageable.getPageSize());
+    assertEquals(TEST_COLLECTION_PAGE_INDEX, pageable.getPageNumber());
+    assertTrue(pageable.getSort().getOrderFor("id.tagValue").isAscending());
+    verify(this.comicRepository).loadCollectionEntries(TEST_TAG_TYPE, pageable);
+  }
+
+  @Test
+  void loadCollectionEntries_comicCountSort() {
+    this.collectionEntryList.add(this.collectionEntry);
+    when(this.comicRepository.loadCollectionEntries(
+            eq(TEST_TAG_TYPE), this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.collectionEntryList);
+
+    final List<CollectionEntry> result =
+        this.service.loadCollectionEntries(
+            TEST_TAG_TYPE,
+            "",
+            TEST_COLLECTION_PAGE_SIZE,
+            TEST_COLLECTION_PAGE_INDEX,
+            "comic-count",
+            TEST_COLLECTION_SORT_DIRECTION);
+
+    assertSame(this.collectionEntryList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertTrue(pageable.getSort().getOrderFor("comicCount").isAscending());
+    verify(this.comicRepository).loadCollectionEntries(TEST_TAG_TYPE, pageable);
+  }
+
+  @Test
+  void loadCollectionEntries_withFiltering() {
+    this.collectionEntryList.add(this.collectionEntry);
+    when(this.comicRepository.loadCollectionEntriesWithFiltering(
+            eq(TEST_TAG_TYPE),
+            eq("%" + TEST_FILTER_TEXT + "%"),
+            this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.collectionEntryList);
+
+    final List<CollectionEntry> result =
+        this.service.loadCollectionEntries(
+            TEST_TAG_TYPE,
+            TEST_FILTER_TEXT,
+            TEST_COLLECTION_PAGE_SIZE,
+            TEST_COLLECTION_PAGE_INDEX,
+            "tag-value",
+            TEST_COLLECTION_SORT_DIRECTION);
+
+    assertSame(this.collectionEntryList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(TEST_COLLECTION_PAGE_SIZE, pageable.getPageSize());
+    assertEquals(TEST_COLLECTION_PAGE_INDEX, pageable.getPageNumber());
+    assertTrue(pageable.getSort().getOrderFor("id.tagValue").isAscending());
+    verify(this.comicRepository)
+        .loadCollectionEntriesWithFiltering(TEST_TAG_TYPE, "%" + TEST_FILTER_TEXT + "%", pageable);
+  }
+
+  @Test
+  void loadCollectionEntries_withFilteringAndComicCountSort() {
+    this.collectionEntryList.add(this.collectionEntry);
+    when(this.comicRepository.loadCollectionEntriesWithFiltering(
+            eq(TEST_TAG_TYPE),
+            eq("%" + TEST_FILTER_TEXT + "%"),
+            this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.collectionEntryList);
+
+    this.service.loadCollectionEntries(
+        TEST_TAG_TYPE,
+        TEST_FILTER_TEXT,
+        TEST_COLLECTION_PAGE_SIZE,
+        TEST_COLLECTION_PAGE_INDEX,
+        "comic-count",
+        TEST_COLLECTION_SORT_DIRECTION);
+
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertTrue(pageable.getSort().getOrderFor("comicCount").isAscending());
+    verify(this.comicRepository)
+        .loadCollectionEntriesWithFiltering(TEST_TAG_TYPE, "%" + TEST_FILTER_TEXT + "%", pageable);
+  }
+
+  @Test
+  void loadCollectionTotalEntries_withoutFiltering() {
+    when(this.comicRepository.getFilterCount(TEST_TAG_TYPE)).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.loadCollectionTotalEntries(TEST_TAG_TYPE, "");
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).getFilterCount(TEST_TAG_TYPE);
+    verify(this.comicRepository, never())
+        .getFilterCountWithFiltering(any(ComicTagType.class), anyString());
+  }
+
+  @Test
+  void loadCollectionTotalEntries_withFiltering() {
+    when(this.comicRepository.getFilterCountWithFiltering(
+            TEST_TAG_TYPE, "%" + TEST_FILTER_TEXT + "%"))
+        .thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.loadCollectionTotalEntries(TEST_TAG_TYPE, TEST_FILTER_TEXT);
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository)
+        .getFilterCountWithFiltering(TEST_TAG_TYPE, "%" + TEST_FILTER_TEXT + "%");
+    verify(this.comicRepository, never()).getFilterCount(any(ComicTagType.class));
+  }
+
+  // Metadata and batch processing
+
+  @Test
+  void prepareForMetadataUpdate() {
+    this.service.prepareForMetadataUpdate(this.comicIdSet);
+
+    verify(this.comicRepository).prepareForMetadataUpdate(this.comicIdSet);
+  }
+
+  @Test
+  void getBatchScrapingCount() {
+    when(this.comicRepository.getBatchScrapingCount()).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getBatchScrapingCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).getBatchScrapingCount();
+  }
+
+  @Test
+  void findBatchScrapingComics() {
+    when(this.comicRepository.findBatchScrapingComics(this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findBatchScrapingComics(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findBatchScrapingComics(pageable);
+  }
+
+  @Test
+  void findComicsWithCreateMetadataFlagSet() {
+    when(this.comicRepository.findUnprocessedComicsWithCreateMetadataFlagSet(
+            this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findComicsWithCreateMetadataFlagSet(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findUnprocessedComicsWithCreateMetadataFlagSet(pageable);
+  }
+
+  @Test
+  void findComicsWithMetadataToUpdate() {
+    when(this.comicRepository.findComicsWithMetadataToUpdate(this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findComicsWithMetadataToUpdate(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findComicsWithMetadataToUpdate(pageable);
+  }
+
+  @Test
+  void findComicsWithUnhashedPages() {
+    when(this.comicRepository.findComicsWithUnhashedPages(this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findComicsWithUnhashedPages(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findComicsWithUnhashedPages(pageable);
+  }
+
+  @Test
+  void getSeriesCountForPublisher() {
+    when(this.comicRepository.getSeriesCountForPublisher(TEST_PUBLISHER))
+        .thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getSeriesCountForPublisher(TEST_PUBLISHER);
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).getSeriesCountForPublisher(TEST_PUBLISHER);
+  }
+
+  @Test
+  void getComicsToBeRecreated() {
+    when(this.comicRepository.getComicsToBeRecreated(this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.getComicsToBeRecreated(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).getComicsToBeRecreated(pageable);
+  }
+
+  @Test
+  void findComicsForBatchMetadataUpdate() {
+    when(this.comicRepository.findComicsForBatchMetadataUpdate(
+            this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findComicsForBatchMetadataUpdate(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findComicsForBatchMetadataUpdate(pageable);
+  }
+
+  @Test
+  void findComicsWithContentToLoad() {
+    when(this.comicRepository.findComicsWithContentToLoad(this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findComicsWithContentToLoad(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findComicsWithContentToLoad(pageable);
+  }
+
+  @Test
+  void findComicsWithEditDetails() {
+    when(this.comicRepository.findComicsWithEditDetails(this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findComicsWithEditDetails(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findComicsWithEditDetails(pageable);
+  }
+
+  @Test
+  void findComicsToBePurged() {
+    when(this.comicRepository.findComicsMarkedForPurging(this.pageableArgumentCaptor.capture()))
+        .thenReturn(this.comicList);
+
+    final List<Comic> result = this.service.findComicsToBePurged(TEST_BATCH_SIZE);
+
+    assertSame(this.comicList, result);
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(0, pageable.getPageNumber());
+    assertEquals(TEST_BATCH_SIZE, pageable.getPageSize());
+    verify(this.comicRepository).findComicsMarkedForPurging(pageable);
+  }
+
+  @Test
+  void getAllPublishersForStory() {
+    final String storyName = "The story";
+    final Set<String> expected = Set.of("Publisher A", "Publisher B");
+    when(this.comicRepository.findDistinctPublishersForStory(storyName)).thenReturn(expected);
+
+    final Set<String> result = this.service.getAllPublishersForStory(storyName);
+
+    assertSame(expected, result);
+    verify(this.comicRepository).findDistinctPublishersForStory(storyName);
+  }
+
+  // Remote library state
+
+  @Test
+  void getPublishersState() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getPublishersState()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getPublishersState();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getPublishersState();
+  }
+
+  @Test
+  void getSeriesState() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getSeriesState()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getSeriesState();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getSeriesState();
+  }
+
+  @Test
+  void getCharactersState() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getCharactersState()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getCharactersState();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getCharactersState();
+  }
+
+  @Test
+  void getTeamsState() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getTeamsState()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getTeamsState();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getTeamsState();
+  }
+
+  @Test
+  void getLocationsState() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getLocationsState()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getLocationsState();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getLocationsState();
+  }
+
+  @Test
+  void getStoriesState() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getStoriesState()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getStoriesState();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getStoriesState();
+  }
+
+  @Test
+  void getComicsState() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getComicsState()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getComicsState();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getComicsState();
+  }
+
+  @Test
+  void getComicArchiveTypes() {
+    final List<RemoteLibrarySegmentState> expected = List.of(mock(RemoteLibrarySegmentState.class));
+    when(this.comicRepository.getComicArchiveTypes()).thenReturn(expected);
+
+    final List<RemoteLibrarySegmentState> result = this.service.getComicArchiveTypes();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getComicArchiveTypes();
+  }
+
+  @Test
+  void getByPublisherAndYear() {
+    final List<PublisherAndYearSegment> expected = List.of(mock(PublisherAndYearSegment.class));
+    when(this.comicRepository.getByPublisherAndYear()).thenReturn(expected);
+
+    final List<PublisherAndYearSegment> result = this.service.getByPublisherAndYear();
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getByPublisherAndYear();
+  }
+
+  @Test
+  void getDeletedComicCount() {
+    when(this.comicRepository.findForStateCount(ComicState.DELETED))
+        .thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getDeletedComicCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).findForStateCount(ComicState.DELETED);
+  }
+
+  // Library counts and lookups
+
+  @Test
+  void getComicsWithoutContentCount() {
+    final int expectedCount = 42;
+    when(this.comicRepository.findUnprocessedComicsWithoutContentCount()).thenReturn(expectedCount);
+
+    final long result = this.service.getComicsWithoutContentCount();
+
+    assertEquals(expectedCount, result);
+    verify(this.comicRepository).findUnprocessedComicsWithoutContentCount();
+  }
+
+  @Test
+  void getComicCount() {
+    when(this.comicRepository.count()).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getComicCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).count();
+  }
+
+  @Test
+  void findComicsForBatchMetadataUpdateCount() {
+    when(this.comicRepository.findComicsForBatchMetadataUpdateCount())
+        .thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.findComicsForBatchMetadataUpdateCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).findComicsForBatchMetadataUpdateCount();
+  }
+
+  @Test
+  void getRecreatingCount() {
+    when(this.comicRepository.getRecreatingCount()).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getRecreatingCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).getRecreatingCount();
+  }
+
+  @Test
+  void findComicsToPurgeCount() {
+    when(this.comicRepository.findComicsToPurgeCount()).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.findComicsToPurgeCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).findComicsToPurgeCount();
+  }
+
+  @Test
+  void getForPublisherAndSeriesAndVolumeAndIssueNumber() {
+    final String issueNumber = "1";
+    final List<Comic> expected = List.of(this.comic);
+
+    when(this.comicRepository.getForPublisherAndSeriesAndVolumeAndIssueNumber(
+            TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber))
+        .thenReturn(expected);
+
+    final List<Comic> result =
+        this.service.getForPublisherAndSeriesAndVolumeAndIssueNumber(
+            TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber);
+
+    assertSame(expected, result);
+    verify(this.comicRepository)
+        .getForPublisherAndSeriesAndVolumeAndIssueNumber(
+            TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber);
+  }
+
+  // State changes and event publication
+
+  @Test
+  void markComicsForBatchScraping() {
+    this.service.markComicsForBatchScraping(this.comicIdSet);
+
+    verify(this.comicRepository).prepareForBatchScraping(this.comicIdSet);
+  }
+
+  @Test
+  void prepareForRecreation() {
+    this.service.prepareForRecreation(this.comicIdSet, ArchiveType.CBZ);
+
+    verify(this.comicRepository).markForRecreationById(this.comicIdSet, ArchiveType.CBZ);
+    verify(this.applicationEventPublisher).publishEvent(RecreateComicFilesEvent.instance);
+  }
+
+  @Test
+  void prepareForOrganization() {
+    this.service.prepareForOrganization(this.comicIdSet);
+
+    verify(this.comicRepository).markForOrganizationById(this.comicIdSet);
+    verify(this.applicationEventPublisher).publishEvent(OrganizingLibraryEvent.instance);
+  }
+
+  @Test
+  void prepareAllForOrganization() {
+    this.service.prepareAllForOrganization();
+
+    verify(this.comicRepository).markAllForOrganization();
+    verify(this.applicationEventPublisher).publishEvent(OrganizingLibraryEvent.instance);
+  }
+
+  @Test
+  void prepareComicsForDeleting() {
+    this.service.prepareComicsForDeleting();
+
+    verify(this.comicRepository).prepareComicsForDeleting();
+  }
+
+  // Comic state transitions
+
+  @Test
+  void updateMultipleComics() throws ComicException {
+    final Set<Long> ids = Set.of(TEST_COMIC_ID);
+    when(this.comicRepository.findByComicId(TEST_COMIC_ID)).thenReturn(Optional.of(this.comic));
+
+    this.service.updateMultipleComics(ids);
+
+    verify(this.comicRepository).findByComicId(TEST_COMIC_ID);
+    verify(this.comicStateAdaptor).fireEvent(this.comic, ComicEvent.prepareComicsForBatchEditing);
+  }
+
+  @Test
+  void updateMultipleComics_invalidId() {
+    when(this.comicRepository.findByComicId(TEST_COMIC_ID)).thenReturn(Optional.empty());
+
+    final ComicException exception =
+        assertThrows(
+            ComicException.class, () -> this.service.updateMultipleComics(Set.of(TEST_COMIC_ID)));
+
+    assertEquals("No such comic: id=10000", exception.getMessage());
+    verifyNoInteractions(this.comicStateAdaptor);
+  }
+
+  @Test
+  void prepareForRescan() throws ComicException {
+    final Set<Long> ids = Set.of(TEST_COMIC_ID);
+    when(this.comicRepository.findByComicId(TEST_COMIC_ID)).thenReturn(Optional.of(this.comic));
+
+    this.service.prepareForRescan(ids);
+
+    verify(this.comicRepository).findByComicId(TEST_COMIC_ID);
+    verify(this.comicStateAdaptor).fireEvent(this.comic, ComicEvent.rescanComicFile);
+  }
+
+  @Test
+  void prepareForRescan_invalidId() {
+    when(this.comicRepository.findByComicId(TEST_COMIC_ID)).thenReturn(Optional.empty());
+
+    final ComicException exception =
+        assertThrows(
+            ComicException.class, () -> this.service.prepareForRescan(Set.of(TEST_COMIC_ID)));
+
+    assertEquals("No such comic: id=10000", exception.getMessage());
+    verifyNoInteractions(this.comicStateAdaptor);
+  }
+
+  @Test
+  void markComicAsFound_caseSensitive() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(true);
+    when(this.comicRepository.findByFilename(TEST_STANDARDIZED_FILENAME)).thenReturn(this.comic);
+
+    this.service.markComicAsFound(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilename(TEST_STANDARDIZED_FILENAME);
+    verify(this.comicStateAdaptor).fireEvent(this.comic, ComicEvent.comicFileFound);
+  }
+
+  @Test
+  void markComicAsFound_caseInsensitive() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(false);
+    when(this.comicRepository.findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME))
+        .thenReturn(this.comic);
+
+    this.service.markComicAsFound(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME);
+    verify(this.comicStateAdaptor).fireEvent(this.comic, ComicEvent.comicFileFound);
+  }
+
+  @Test
+  void markComicAsFound_caseSensitive_noRecordFound() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(true);
+    when(this.comicRepository.findByFilename(TEST_STANDARDIZED_FILENAME)).thenReturn(null);
+
+    this.service.markComicAsFound(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilename(TEST_STANDARDIZED_FILENAME);
+    verifyNoInteractions(this.comicStateAdaptor);
+  }
+
+  @Test
+  void markComicAsFound_caseInsensitive_noRecordFound() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(false);
+    when(this.comicRepository.findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME))
+        .thenReturn(null);
+
+    this.service.markComicAsFound(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME);
+    verifyNoInteractions(this.comicStateAdaptor);
+  }
+
+  @Test
+  void markComicAsMissing_caseSensitive() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(true);
+    when(this.comicRepository.findByFilename(TEST_STANDARDIZED_FILENAME)).thenReturn(this.comic);
+
+    this.service.markComicAsMissing(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilename(TEST_STANDARDIZED_FILENAME);
+    verify(this.comicStateAdaptor).fireEvent(this.comic, ComicEvent.comicFileMissing);
+  }
+
+  @Test
+  void markComicAsMissing_caseInsensitive() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(false);
+    when(this.comicRepository.findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME))
+        .thenReturn(this.comic);
+
+    this.service.markComicAsMissing(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME);
+    verify(this.comicStateAdaptor).fireEvent(this.comic, ComicEvent.comicFileMissing);
+  }
+
+  @Test
+  void markComicAsMissing_caseSensitive_noRecordFound() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(true);
+    when(this.comicRepository.findByFilename(TEST_STANDARDIZED_FILENAME)).thenReturn(null);
+
+    this.service.markComicAsMissing(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilename(TEST_STANDARDIZED_FILENAME);
+    verifyNoInteractions(this.comicStateAdaptor);
+  }
+
+  @Test
+  void markComicAsMissing_caseInsensitive_noRecordFound() {
+    when(this.comicFileAdaptor.standardizeFilename(TEST_COMIC_FILENAME))
+        .thenReturn(TEST_STANDARDIZED_FILENAME);
+    when(this.comicFileAdaptor.isCaseSensitiveFilenames()).thenReturn(false);
+    when(this.comicRepository.findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME))
+        .thenReturn(null);
+
+    this.service.markComicAsMissing(TEST_COMIC_FILENAME);
+
+    verify(this.comicRepository).findByFilenameCaseInsensitive(TEST_STANDARDIZED_FILENAME);
+    verifyNoInteractions(this.comicStateAdaptor);
+  }
+
+  @Test
+  void markComicsForBatchMetadataUpdate() throws ComicException {
+    final Set<Long> ids = Set.of(TEST_COMIC_ID);
+    when(this.comicRepository.findByComicId(TEST_COMIC_ID)).thenReturn(Optional.of(this.comic));
+
+    this.service.markComicsForBatchMetadataUpdate(ids);
+
+    verify(this.comicRepository).findByComicId(TEST_COMIC_ID);
+    verify(this.comicRepository).save(this.comic);
+    verify(this.applicationEventPublisher).publishEvent(UpdateMetadataEvent.instance);
+    assertTrue(this.comic.isBatchUpdatingMetadata());
+  }
+
+  @Test
+  void markComicsForBatchMetadataUpdate_invalidId() {
+    when(this.comicRepository.findByComicId(TEST_COMIC_ID)).thenReturn(Optional.empty());
+
+    final ComicException exception =
+        assertThrows(
+            ComicException.class,
+            () -> this.service.markComicsForBatchMetadataUpdate(Set.of(TEST_COMIC_ID)));
+
+    assertEquals("No such comic: id=10000", exception.getMessage());
+    verify(this.comicRepository, never()).save(any());
+    verifyNoInteractions(this.applicationEventPublisher);
+  }
+
+  // Publisher detail
+
+  @Test
+  void getPublisherDetail_unsorted() {
+    final List<SeriesDetail> expected = List.of();
+
+    when(this.comicRepository.getAllSeriesAndVolumesForPublisher(
+            eq(TEST_PUBLISHER), this.pageableArgumentCaptor.capture()))
+        .thenReturn(expected);
+
+    final List<SeriesDetail> result =
+        this.service.getPublisherDetail(TEST_PUBLISHER, 3, 10, null, null);
+
+    assertSame(expected, result);
+
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    assertEquals(3, pageable.getPageNumber());
+    assertEquals(10, pageable.getPageSize());
+    assertFalse(pageable.getSort().isSorted());
+  }
+
+  @Test
+  void getPublisherDetail_ascendingNameSort() {
+    final List<SeriesDetail> expected = List.of();
+
+    when(this.comicRepository.getAllSeriesAndVolumesForPublisher(
+            eq(TEST_PUBLISHER), this.pageableArgumentCaptor.capture()))
+        .thenReturn(expected);
+
+    final List<SeriesDetail> result =
+        this.service.getPublisherDetail(TEST_PUBLISHER, 3, 10, "series-name", "asc");
+
+    assertSame(expected, result);
+
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    final Sort.Order order = pageable.getSort().getOrderFor("id.series");
+    assertNotNull(order);
+    assertEquals(Sort.Direction.ASC, order.getDirection());
+  }
+
+  @Test
+  void getPublisherDetail_descendingNameSort() {
+    final List<SeriesDetail> expected = List.of();
+
+    when(this.comicRepository.getAllSeriesAndVolumesForPublisher(
+            eq(TEST_PUBLISHER), this.pageableArgumentCaptor.capture()))
+        .thenReturn(expected);
+
+    final List<SeriesDetail> result =
+        this.service.getPublisherDetail(TEST_PUBLISHER, 3, 10, "series-name", "desc");
+
+    assertSame(expected, result);
+
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    final Sort.Order order = pageable.getSort().getOrderFor("id.series");
+    assertNotNull(order);
+    assertEquals(Sort.Direction.DESC, order.getDirection());
+  }
+
+  @Test
+  void getPublisherDetail_ascendingVolumeSort() {
+    final List<SeriesDetail> expected = List.of();
+
+    when(this.comicRepository.getAllSeriesAndVolumesForPublisher(
+            eq(TEST_PUBLISHER), this.pageableArgumentCaptor.capture()))
+        .thenReturn(expected);
+
+    final List<SeriesDetail> result =
+        this.service.getPublisherDetail(TEST_PUBLISHER, 3, 10, "series-volume", "asc");
+
+    assertSame(expected, result);
+
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    final Sort.Order order = pageable.getSort().getOrderFor("id.volume");
+    assertNotNull(order);
+    assertEquals(Sort.Direction.ASC, order.getDirection());
+  }
+
+  @Test
+  void getPublisherDetail_descendingVolumeSort() {
+    final List<SeriesDetail> expected = List.of();
+
+    when(this.comicRepository.getAllSeriesAndVolumesForPublisher(
+            eq(TEST_PUBLISHER), this.pageableArgumentCaptor.capture()))
+        .thenReturn(expected);
+
+    final List<SeriesDetail> result =
+        this.service.getPublisherDetail(TEST_PUBLISHER, 3, 10, "series-volume", "desc");
+
+    assertSame(expected, result);
+
+    final Pageable pageable = this.pageableArgumentCaptor.getValue();
+    final Sort.Order order = pageable.getSort().getOrderFor("id.volume");
+    assertNotNull(order);
+    assertEquals(Sort.Direction.DESC, order.getDirection());
+  }
+
+  // Counts and missing-file information
+
+  @Test
+  void getUnscrapedComicCount() {
+    when(this.comicRepository.getUnscrapedComicCount()).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getUnscrapedComicCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).getUnscrapedComicCount();
+  }
+
+  @Test
+  void getUnprocessedComicCount() {
+    when(this.comicRepository.getUnprocessedComicCount()).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getUnprocessedComicCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).getUnprocessedComicCount();
+  }
+
+  @Test
+  void getUpdateMetadataCount() {
+    when(this.comicRepository.getUpdateMetadataCount()).thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.getUpdateMetadataCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).getUpdateMetadataCount();
+  }
+
+  @Test
+  void getAllComicsByMissingFlag_missing() {
+    final Set<String> expected = Set.of(TEST_COMIC_FILENAME);
+    when(this.comicRepository.getAllComicsByMissingFlag(true)).thenReturn(expected);
+
+    final Set<String> result = this.service.getAllComicsByMissingFlag(true);
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getAllComicsByMissingFlag(true);
+  }
+
+  @Test
+  void hasComicsWithUnhashedPages() {
+    when(this.comicRepository.findComicsWithUnhashedPagesCount()).thenReturn(1L);
+
+    assertTrue(this.service.hasComicsWithUnhashedPages());
+
+    verify(this.comicRepository).findComicsWithUnhashedPagesCount();
+  }
+
+  @Test
+  void hasComicsWithUnhashedPages_noneFound() {
+    when(this.comicRepository.findComicsWithUnhashedPagesCount()).thenReturn(0L);
+
+    assertFalse(this.service.hasComicsWithUnhashedPages());
+
+    verify(this.comicRepository).findComicsWithUnhashedPagesCount();
+  }
+
+  @Test
+  void findComicsWithUnhashedPagesCount() {
+    when(this.comicRepository.findComicsWithUnhashedPagesCount())
+        .thenReturn(TEST_TOTAL_COMIC_COUNT);
+
+    final long result = this.service.findComicsWithUnhashedPagesCount();
+
+    assertEquals(TEST_TOTAL_COMIC_COUNT, result);
+    verify(this.comicRepository).findComicsWithUnhashedPagesCount();
+  }
+
+  @Test
+  void getForPublisherAndSeriesAndVolumeAndIssueNumber_notFound() {
+    final String issueNumber = "1";
+
+    when(this.comicRepository.getForPublisherAndSeriesAndVolumeAndIssueNumber(
+            TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber))
+        .thenReturn(Collections.emptyList());
+
+    final List<Comic> result =
+        this.service.getForPublisherAndSeriesAndVolumeAndIssueNumber(
+            TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber);
+
+    assertNotNull(result);
+    assertTrue(result.isEmpty());
+    verify(this.comicRepository)
+        .getForPublisherAndSeriesAndVolumeAndIssueNumber(
+            TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber);
+  }
+
+  @Test
+  void getAllComicsByMissingFlag_notMissing() {
+    final Set<String> expected = Set.of(TEST_COMIC_FILENAME);
+    when(this.comicRepository.getAllComicsByMissingFlag(false)).thenReturn(expected);
+
+    final Set<String> result = this.service.getAllComicsByMissingFlag(false);
+
+    assertSame(expected, result);
+    verify(this.comicRepository).getAllComicsByMissingFlag(false);
   }
 }

@@ -33,13 +33,16 @@ import org.comixedproject.model.comicpages.ComicPage;
 import org.comixedproject.model.comicpages.ComicPageType;
 import org.comixedproject.repositories.comicpages.ComicPageRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -60,7 +63,7 @@ class ComicPageServiceTest {
 
   @InjectMocks private ComicPageService service;
   @Mock private ComicPageRepository comicPageRepository;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private ComicStateAdaptor comicStateAdaptor;
   @Mock private GenericUtilitiesAdaptor genericUtilitiesAdaptor;
   @Mock private ComicPage page;
@@ -110,7 +113,7 @@ class ComicPageServiceTest {
 
   @Test
   void getPageInComicByIndex_noSuchComic() throws ComicException {
-    when(comicService.getComic(anyLong())).thenThrow(ComicException.class);
+    when(comicService.getById(anyLong())).thenThrow(ComicException.class);
 
     assertThrows(
         ComicException.class, () -> service.getPageInComicByIndex(TEST_COMIC_ID, TEST_PAGE_INDEX));
@@ -118,14 +121,14 @@ class ComicPageServiceTest {
 
   @Test
   void getPageInComicByIndex_indexOutOfBounds() throws ComicException {
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(comicService.getById(anyLong())).thenReturn(comic);
     when(comic.getPageCount()).thenReturn(TEST_PAGE_INDEX - 1);
 
     final ComicPage result = service.getPageInComicByIndex(TEST_COMIC_ID, TEST_PAGE_INDEX);
 
     assertNull(result);
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
     verify(comic, atLeast(1)).getPageCount();
   }
 
@@ -136,7 +139,7 @@ class ComicPageServiceTest {
       pages.add(page);
     }
 
-    when(comicService.getComic(anyLong())).thenReturn(comic);
+    when(comicService.getById(anyLong())).thenReturn(comic);
     when(comic.getPageCount()).thenReturn(TEST_PAGE_INDEX + 1);
     when(comic.getPages()).thenReturn(pages);
 
@@ -145,7 +148,7 @@ class ComicPageServiceTest {
     assertNotNull(result);
     assertSame(page, result);
 
-    verify(comicService).getComic(TEST_COMIC_ID);
+    verify(comicService).getById(TEST_COMIC_ID);
     verify(comic, atLeast(1)).getPageCount();
     verify(comic).getPages();
   }

@@ -90,7 +90,6 @@ class ComicScrapingControllerTest {
   @Mock private ComicSelectionService comicSelectionService;
   @Mock private ComicService comicService;
   @Mock private SortFieldAdaptor sortFieldAdaptor;
-  @Mock private OldComicService oldComicService;
   @Mock private DisplayableComicService displayableComicService;
   @Mock private List<VolumeMetadata> comicVolumeList;
   @Mock private IssueMetadata comicIssue;
@@ -280,7 +279,7 @@ class ComicScrapingControllerTest {
 
   @Test
   void startBatchMetadataUpdate_comicServiceException() throws Exception {
-    doThrow(ComicException.class).when(oldComicService).markComicsForBatchMetadataUpdate(anySet());
+    doThrow(ComicException.class).when(comicService).markComicsForBatchMetadataUpdate(anySet());
 
     assertThrows(
         ComicException.class,
@@ -302,7 +301,7 @@ class ComicScrapingControllerTest {
     assertNotNull(jobParameters);
 
     verify(comicSelectionService).decodeSelections(TEST_ENCODED_SELECTIONS);
-    verify(oldComicService).markComicsForBatchMetadataUpdate(selectedIdList);
+    verify(comicService).markComicsForBatchMetadataUpdate(selectedIdList);
     verify(jobOperator).start(updateComicMetadata, jobParameters);
     verify(comicSelectionService).encodeSelections(selectedIdList);
     verify(session).setAttribute(LIBRARY_SELECTIONS, TEST_REENCODED_SELECTIONS);

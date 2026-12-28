@@ -34,7 +34,6 @@ import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.DownloadDocument;
 import org.comixedproject.model.net.comicbooks.PageOrderEntry;
 import org.comixedproject.service.comicpages.ComicPageService;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.state.comicbooks.ComicEvent;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,8 +51,6 @@ import org.springframework.util.StringUtils;
 @Log4j2
 public class ComicDataService {
   @Autowired private ComicService comicService;
-  @Autowired private DisplayableComicService displayableComicService;
-  @Autowired private OldComicService oldComicService;
   @Autowired private ComicPageService comicPageService;
   @Autowired private ComicMetadataSourceService comicMetadataSourceService;
   @Autowired private ComicTagService comicTagService;
@@ -82,7 +79,7 @@ public class ComicDataService {
    */
   public DownloadDocument getComicContent(final long comicId) throws ComicException {
     log.debug("Loading contents for file: {}", comicId);
-    final Comic comic = this.oldComicService.getComic(comicId);
+    final Comic comic = this.comicService.getById(comicId);
     final String filename = comic.getFilename();
     final String baseFilename = FilenameUtils.getName(filename);
 
@@ -108,7 +105,7 @@ public class ComicDataService {
   public void savePageOrder(final long comicId, final List<PageOrderEntry> pageOrderEntryList)
       throws ComicException {
     log.trace("Loading comic: id={}", comicId);
-    final Comic comic = this.oldComicService.getComic(comicId);
+    final Comic comic = this.comicService.getById(comicId);
     log.trace("Sorting new page list");
     pageOrderEntryList.sort(Comparator.comparingInt(PageOrderEntry::getPosition));
     log.trace("Checking for holes in order");
@@ -242,7 +239,7 @@ public class ComicDataService {
   private void doFireEvent(final long comicId, final ComicEvent event) throws ComicException {
     log.debug("Firing comic event: id={} event={}", comicId, event);
     try {
-      final Comic comic = this.oldComicService.getByComicId(comicId);
+      final Comic comic = this.comicService.getById(comicId);
       this.comicStateAdaptor.fireEvent(comic, event);
     } catch (ComicException error) {
       throw new ComicException(

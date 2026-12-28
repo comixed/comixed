@@ -36,7 +36,7 @@ import org.comixedproject.model.net.library.*;
 import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.library.LibraryException;
 import org.comixedproject.service.lists.ReadingListException;
@@ -65,7 +65,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Log4j2
 public class DisplayableComicController implements InitializingBean, ComicStateListener {
   @Autowired private DisplayableComicService displayableComicService;
-  @Autowired private OldComicService comicService;
+  @Autowired private ComicService comicService;
   @Autowired private ComicSelectionService comicSelectionService;
   @Autowired private UserService userService;
   @Autowired private ReadingListService readingListService;

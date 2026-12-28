@@ -18,16 +18,14 @@
 
 package org.comixedproject.batch.comicbooks.processors;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.io.File;
 import org.comixedproject.adaptors.file.FileAdaptor;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.service.admin.ConfigurationService;
-import org.comixedproject.service.comicbooks.OldComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.lists.ReadingListService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,7 +40,7 @@ import org.mockito.quality.Strictness;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class PurgeMarkedComicsProcessorTest {
   @InjectMocks private PurgeMarkedComicsProcessor processor;
-  @Mock private OldComicService comicService;
+  @Mock private ComicService comicService;
   @Mock private ReadingListService readingListService;
   @Mock private ConfigurationService configurationService;
   @Mock private FileAdaptor fileAdaptor;
