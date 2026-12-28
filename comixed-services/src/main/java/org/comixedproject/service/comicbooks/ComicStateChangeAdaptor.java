@@ -27,7 +27,6 @@ import org.comixedproject.messaging.comicbooks.PublishComicRemovalAction;
 import org.comixedproject.messaging.comicbooks.PublishComicUpdateAction;
 import org.comixedproject.model.comicbooks.*;
 import org.comixedproject.model.comicpages.ComicPage;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.comixedproject.state.comicbooks.ComicStateListener;
 import org.springframework.beans.factory.InitializingBean;
@@ -47,7 +46,6 @@ public class ComicStateChangeAdaptor implements InitializingBean, ComicStateList
   @Autowired private ComicStateAdaptor comicStateAdaptor;
   @Autowired private PublishComicUpdateAction publishComicUpdateAction;
   @Autowired private PublishComicRemovalAction publishComicRemovalAction;
-  @Autowired private DisplayableComicService displayableComicService;
 
   @Override
   public void afterPropertiesSet() throws Exception {
@@ -60,8 +58,7 @@ public class ComicStateChangeAdaptor implements InitializingBean, ComicStateList
     try {
       if (comic.getState().equals(ComicState.REMOVED)) {
         log.debug("Comic book deleted");
-        this.publishComicRemovalAction.publish(
-            this.displayableComicService.getForComicId(comic.getComicId()));
+        this.publishComicRemovalAction.publish(this.comicService.getById(comic.getComicId()));
       } else {
         log.debug("Saving updated comic book");
         comic.setLastModifiedDate(new Date());

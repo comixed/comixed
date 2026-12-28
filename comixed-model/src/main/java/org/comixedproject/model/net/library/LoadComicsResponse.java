@@ -23,7 +23,7 @@ import com.fasterxml.jackson.annotation.JsonView;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import org.comixedproject.model.library.DisplayableComic;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.views.View;
 
 /**
@@ -37,7 +37,7 @@ public class LoadComicsResponse {
   @JsonProperty("comics")
   @JsonView(View.ComicView.class)
   @Getter
-  private List<DisplayableComic> comics;
+  private List<Comic> comics;
 
   @JsonProperty("coverYears")
   @JsonView(View.ComicView.class)

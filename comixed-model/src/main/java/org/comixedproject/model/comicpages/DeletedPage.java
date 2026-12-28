@@ -26,7 +26,7 @@ import java.util.Objects;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import org.comixedproject.model.library.DisplayableComic;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.views.View;
 
 /**
@@ -45,7 +45,7 @@ public class DeletedPage {
   @JsonProperty("comics")
   @JsonView(View.DeletedPageListView.class)
   @Getter
-  private List<DisplayableComic> comics = new ArrayList<>();
+  private List<Comic> comics = new ArrayList<>();
 
   @Override
   public boolean equals(final Object o) {

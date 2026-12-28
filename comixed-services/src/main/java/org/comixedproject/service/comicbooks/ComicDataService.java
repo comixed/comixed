@@ -30,7 +30,6 @@ import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicDataSet;
 import org.comixedproject.model.comicbooks.ComicType;
 import org.comixedproject.model.comicpages.ComicPage;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.DownloadDocument;
 import org.comixedproject.model.net.comicbooks.PageOrderEntry;
 import org.comixedproject.service.comicpages.ComicPageService;
@@ -42,8 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 /**
- * <code>ComicDataService</code> provides methods for working with instances of {@link
- * DisplayableComic}.
+ * <code>ComicDataService</code> provides methods for working with instances of {@link Comic}.
  *
  * @author Darryl L. Pierce
  */

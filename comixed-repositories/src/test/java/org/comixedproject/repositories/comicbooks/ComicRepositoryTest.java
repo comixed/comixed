@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ContextConfiguration;
 
 @DataJpaTest
@@ -279,5 +280,80 @@ class ComicRepositoryTest extends AbstractRepositoryTest {
 
     assertEquals(1, result.size());
     assertEquals("Batman", result.getFirst().title());
+  }
+
+  @Test
+  void loadComicsByFilter_searchTextTakesPrecedenceOverOtherFilters() {
+    final List<Comic> result =
+        repository.loadComicsByFilter(
+            null,
+            null,
+            null,
+            null,
+            null,
+            false,
+            false,
+            "spider",
+            "A publisher that does not exist",
+            null,
+            null,
+            null,
+            PageRequest.of(0, 25));
+
+    assertEquals(1, result.size());
+    assertEquals("Amazing Spider-Man", result.getFirst().getTitle());
+  }
+
+  @Test
+  void loadComicsByFilter_filtersByPublisher() {
+    final List<Comic> result =
+        repository.loadComicsByFilter(
+            null,
+            null,
+            null,
+            null,
+            null,
+            false,
+            false,
+            null,
+            "The Publisher",
+            null,
+            null,
+            null,
+            PageRequest.of(0, 25));
+
+    assertEquals(3, result.size());
+    assertTrue(result.stream().allMatch(comic -> "The Publisher".equals(comic.getPublisher())));
+  }
+
+  @Test
+  void loadComicsByFilter_filtersByTitleCaseInsensitively() {
+    final List<Comic> result =
+        repository.loadComicsByFilter(
+            null,
+            null,
+            null,
+            null,
+            null,
+            false,
+            false,
+            "AMAZING SPIDER-MAN",
+            null,
+            null,
+            null,
+            null,
+            PageRequest.of(0, 25));
+
+    assertEquals(1, result.size());
+    assertEquals("Amazing Spider-Man", result.getFirst().getTitle());
+  }
+
+  @Test
+  void countComicsByFilter_filtersByPublisher() {
+    final long result =
+        repository.countComicsByFilter(
+            null, null, null, null, null, false, false, null, "The Publisher", null, null, null);
+
+    assertEquals(3L, result);
   }
 }

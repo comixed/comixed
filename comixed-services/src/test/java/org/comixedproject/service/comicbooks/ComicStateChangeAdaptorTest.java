@@ -1,3 +1,21 @@
+/*
+ * ComiXed - A digital comic book library management application.
+ * Copyright (C) 2024, The ComiXed Project.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses>
+ */
+
 package org.comixedproject.service.comicbooks;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,8 +30,6 @@ import org.comixedproject.messaging.comicbooks.PublishComicRemovalAction;
 import org.comixedproject.messaging.comicbooks.PublishComicUpdateAction;
 import org.comixedproject.model.comicbooks.*;
 import org.comixedproject.model.comicpages.ComicPage;
-import org.comixedproject.model.library.DisplayableComic;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -30,12 +46,10 @@ class ComicStateChangeAdaptorTest {
   @InjectMocks private ComicStateChangeAdaptor adaptor;
   @Mock private org.comixedproject.state.comicbooks.ComicStateAdaptor comicStateAdaptor;
   @Mock private ComicService comicService;
-  @Mock private DisplayableComicService displayableComicService;
   @Mock private PublishComicUpdateAction comicUpdatePublishAction;
   @Mock private PublishComicRemovalAction comicRemovalPublishAction;
   @Mock private Comic comic;
   @Mock private Comic savedComic;
-  @Mock private DisplayableComic displayableComic;
   @Mock private ComicMetadataSource comicMetadataSource;
   @Mock private List<ComicPage> pageList;
 
@@ -54,12 +68,12 @@ class ComicStateChangeAdaptorTest {
   void onComicStateChange_comicDeleted() throws PublishingException, ComicException {
     when(comic.getState()).thenReturn(ComicState.REMOVED);
     when(comic.getComicId()).thenReturn(TEST_COMIC_ID);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
+    when(comicService.getById(TEST_COMIC_ID)).thenReturn(comic);
 
     adaptor.onComicStateChanged(comic);
 
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
-    verify(comicRemovalPublishAction).publish(displayableComic);
+    verify(comicService).getById(TEST_COMIC_ID);
+    verify(comicRemovalPublishAction).publish(comic);
   }
 
   @Test
@@ -67,15 +81,13 @@ class ComicStateChangeAdaptorTest {
       throws PublishingException, ComicException {
     when(comic.getState()).thenReturn(ComicState.REMOVED);
     when(comic.getComicId()).thenReturn(TEST_COMIC_ID);
-    when(displayableComicService.getForComicId(anyLong())).thenReturn(displayableComic);
-    doThrow(PublishingException.class)
-        .when(comicRemovalPublishAction)
-        .publish(any(DisplayableComic.class));
+    when(comicService.getById(TEST_COMIC_ID)).thenReturn(comic);
+    doThrow(PublishingException.class).when(comicRemovalPublishAction).publish(any(Comic.class));
 
     adaptor.onComicStateChanged(comic);
 
-    verify(displayableComicService).getForComicId(TEST_COMIC_ID);
-    verify(comicRemovalPublishAction).publish(displayableComic);
+    verify(comicService).getById(TEST_COMIC_ID);
+    verify(comicRemovalPublishAction).publish(comic);
   }
 
   @Test

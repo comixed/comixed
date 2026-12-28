@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
 import org.comixedproject.auth.*;
-import org.comixedproject.service.comicbooks.ComicService;
+import org.comixedproject.service.comicpages.PageCacheService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -62,7 +62,7 @@ class PublicationCoverHttpTest {
       UUID.fromString("12345678-1234-5678-1234-567812345678");
 
   @Autowired private MockMvc mockMvc;
-  @MockitoBean private ComicService comicService;
+  @MockitoBean private PageCacheService pageCacheService;
 
   @MockitoBean private ComiXedAuthenticationProvider authenticationProvider;
   @MockitoBean private ComiXedUnauthorizedEntryPoint unauthorizedHandler;
@@ -75,7 +75,7 @@ class PublicationCoverHttpTest {
   void getPublicationCover() throws Exception {
     final byte[] content = new byte[] {1, 2, 3, 4};
 
-    when(this.comicService.getCoverPageContent(PUBLICATION_ID))
+    when(this.pageCacheService.getCoverPageContent(PUBLICATION_ID))
         .thenReturn(
             Optional.of(
                 ResponseEntity.ok()
@@ -97,7 +97,7 @@ class PublicationCoverHttpTest {
 
     assertArrayEquals(content, result.getResponse().getContentAsByteArray());
 
-    verify(this.comicService).getCoverPageContent(PUBLICATION_ID);
+    verify(this.pageCacheService).getCoverPageContent(PUBLICATION_ID);
   }
 
   @Test
@@ -107,13 +107,13 @@ class PublicationCoverHttpTest {
         .perform(get("/opds/publications/{publicationId}/cover", PUBLICATION_ID))
         .andExpect(status().isUnauthorized());
 
-    verifyNoInteractions(this.comicService);
+    verifyNoInteractions(this.pageCacheService);
   }
 
   @Test
   @WithMockUser(roles = "READER")
   void getPublicationCoverWhenPublicationNotFound() throws Exception {
-    when(this.comicService.getCoverPageContent(PUBLICATION_ID)).thenReturn(Optional.empty());
+    when(this.pageCacheService.getCoverPageContent(PUBLICATION_ID)).thenReturn(Optional.empty());
 
     this.mockMvc
         .perform(
@@ -121,6 +121,6 @@ class PublicationCoverHttpTest {
                 .with(user("reader").roles("READER")))
         .andExpect(status().isNotFound());
 
-    verify(this.comicService).getCoverPageContent(PUBLICATION_ID);
+    verify(this.pageCacheService).getCoverPageContent(PUBLICATION_ID);
   }
 }

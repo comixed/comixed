@@ -24,6 +24,7 @@ import org.comixedproject.model.comicpages.ComicPage;
 import org.comixedproject.model.library.DuplicatePage;
 import org.comixedproject.repositories.comicpages.ComicPageRepository;
 import org.comixedproject.service.comicbooks.ComicException;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -42,7 +43,7 @@ import org.springframework.util.StringUtils;
 @Log4j2
 public class DuplicatePageService {
   @Autowired private ComicPageRepository comicPageRepository;
-  @Autowired private DisplayableComicService displayableComicService;
+  @Autowired private ComicService comicService;
 
   /**
    * Retrieves the list of all duplicate pages in the library.
@@ -106,9 +107,7 @@ public class DuplicatePageService {
     for (int index = 0; index < pages.size(); index++) {
       final ComicPage page = pages.get(index);
       try {
-        result
-            .getComics()
-            .add(this.displayableComicService.getForComicId(page.getComic().getComicId()));
+        result.getComics().add(this.comicService.getById(page.getComic().getComicId()));
       } catch (ComicException error) {
         throw new DuplicatePageException("Failed to load comic for page", error);
       }

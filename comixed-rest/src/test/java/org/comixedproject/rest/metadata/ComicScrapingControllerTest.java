@@ -21,13 +21,11 @@ package org.comixedproject.rest.metadata;
 import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRARY_SELECTIONS;
 import static org.comixedproject.rest.metadata.ComicScrapingController.MULTI_BOOK_SCRAPING_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -37,11 +35,8 @@ import org.comixedproject.metadata.model.IssueMetadata;
 import org.comixedproject.metadata.model.StoryMetadata;
 import org.comixedproject.metadata.model.VolumeMetadata;
 import org.comixedproject.model.comicbooks.Comic;
-import org.comixedproject.model.library.DisplayableComic;
 import org.comixedproject.model.net.metadata.*;
 import org.comixedproject.service.comicbooks.*;
-import org.comixedproject.service.comicbooks.SortFieldAdaptor;
-import org.comixedproject.service.library.DisplayableComicService;
 import org.comixedproject.service.metadata.MetadataCacheService;
 import org.comixedproject.service.metadata.MetadataService;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,10 +85,8 @@ class ComicScrapingControllerTest {
   @Mock private ComicSelectionService comicSelectionService;
   @Mock private ComicService comicService;
   @Mock private SortFieldAdaptor sortFieldAdaptor;
-  @Mock private DisplayableComicService displayableComicService;
   @Mock private List<VolumeMetadata> comicVolumeList;
   @Mock private IssueMetadata comicIssue;
-  @Mock private DisplayableComic displayableComic;
   @Mock private Set<Long> selectedIdList;
   @Mock private Set<Long> multiBookIdList;
   @Mock private JobOperator jobOperator;
@@ -101,7 +94,6 @@ class ComicScrapingControllerTest {
   @Mock private JobExecution jobExecution;
   @Mock private HttpSession session;
   @Mock private Principal principal;
-  @Mock private List<DisplayableComic> displayableComicList;
   @Mock private List<Comic> comicList;
   @Mock private ScrapeSeriesResponse scrapeSeriesResponse;
   @Mock private List<StoryMetadata> storyList;
@@ -443,11 +435,8 @@ class ComicScrapingControllerTest {
 
   @Test
   void removeMultiBookComic() throws MetadataException, ComicSelectionException {
-    final List<DisplayableComic> localComicList = new ArrayList<>();
-    localComicList.add(displayableComic);
-    when(displayableComicService.loadComicsById(
-            anyInt(), anyInt(), anyString(), anyString(), anySet()))
-        .thenReturn(localComicList);
+    when(comicService.loadComicsById(anyInt(), anyInt(), anyString(), anyString(), anySet()))
+        .thenReturn(comicList);
 
     final Set<Long> localMultiBookIdList = new HashSet<>();
     when(comicSelectionService.decodeSelections(TEST_ENCODED_MULTI_BOOKS))
@@ -498,11 +487,8 @@ class ComicScrapingControllerTest {
 
   @Test
   void scrapeMultiBookComic() throws MetadataException, ComicSelectionException {
-    final List<DisplayableComic> localComicList = new ArrayList<>();
-    localComicList.add(displayableComic);
-    when(displayableComicService.loadComicsById(
-            anyInt(), anyInt(), anyString(), anyString(), anySet()))
-        .thenReturn(localComicList);
+    when(comicService.loadComicsById(anyInt(), anyInt(), anyString(), anyString(), anySet()))
+        .thenReturn(comicList);
 
     final Set<Long> localMultiBookIdList = new HashSet<>();
     when(comicSelectionService.decodeSelections(TEST_ENCODED_MULTI_BOOKS))

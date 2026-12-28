@@ -20,8 +20,8 @@ package org.comixedproject.opds.rest;
 
 import java.util.UUID;
 import lombok.extern.log4j.Log4j2;
-import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicpages.ComicPageException;
+import org.comixedproject.service.comicpages.PageCacheService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,14 +40,14 @@ import org.springframework.web.server.ResponseStatusException;
 @Log4j2
 @RequestMapping("/opds/publications")
 public class PublicationCoverController {
-  @Autowired private ComicService comicService;
+  @Autowired private PageCacheService pageCacheService;
 
   @GetMapping("/{publicationId}/cover")
   public ResponseEntity<byte[]> getPublicationCover(@PathVariable UUID publicationId)
       throws ComicPageException {
     log.debug("Getting publication cover: {}", publicationId);
 
-    return this.comicService
+    return this.pageCacheService
         .getCoverPageContent(publicationId)
         .orElseThrow(
             () ->

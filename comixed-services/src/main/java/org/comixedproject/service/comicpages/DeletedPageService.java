@@ -26,7 +26,7 @@ import org.comixedproject.model.comicpages.DeletedPage;
 import org.comixedproject.model.comicpages.DeletedPageAndComic;
 import org.comixedproject.repositories.comicpages.ComicPageRepository;
 import org.comixedproject.service.comicbooks.ComicException;
-import org.comixedproject.service.library.DisplayableComicService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Log4j2
 public class DeletedPageService {
   @Autowired private ComicPageRepository comicPageRepository;
-  @Autowired private DisplayableComicService displayableComicService;
+  @Autowired private ComicService comicService;
 
   /**
    * Returns the list of all pages marked for deletion.
@@ -69,7 +69,7 @@ public class DeletedPageService {
         result
             .get(deletedPageAndComic.getHash())
             .getComics()
-            .add(this.displayableComicService.getForComicId(deletedPageAndComic.getComicId()));
+            .add(this.comicService.getById(deletedPageAndComic.getComicId()));
       } catch (ComicException error) {
         throw new ComicPageException("Failed to load parent comic", error);
       }

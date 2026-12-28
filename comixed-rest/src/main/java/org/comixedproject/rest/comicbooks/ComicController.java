@@ -23,20 +23,47 @@ import static org.comixedproject.rest.comicbooks.ComicSelectionController.LIBRAR
 import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.servlet.http.HttpSession;
 import java.security.Principal;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NonNull;
 import lombok.extern.log4j.Log4j2;
+import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicbooks.ComicDataSet;
+import org.comixedproject.model.comicbooks.ComicTagType;
+import org.comixedproject.model.lists.ReadingList;
 import org.comixedproject.model.net.DownloadDocument;
 import org.comixedproject.model.net.comicbooks.SavePageOrderRequest;
 import org.comixedproject.model.net.comicbooks.UpdateComicRequest;
+import org.comixedproject.model.net.library.LoadComicForListRequest;
+import org.comixedproject.model.net.library.LoadComicsByFilterRequest;
+import org.comixedproject.model.net.library.LoadComicsByReadStateRequest;
+import org.comixedproject.model.net.library.LoadComicsByTagTypeAndValueRequest;
+import org.comixedproject.model.net.library.LoadComicsResponse;
+import org.comixedproject.model.net.library.LoadSelectedComicsRequest;
+import org.comixedproject.model.user.ComiXedUser;
 import org.comixedproject.service.comicbooks.ComicDataService;
 import org.comixedproject.service.comicbooks.ComicException;
 import org.comixedproject.service.comicbooks.ComicSelectionException;
 import org.comixedproject.service.comicbooks.ComicSelectionService;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.comixedproject.service.comicpages.ComicPageException;
 import org.comixedproject.service.comicpages.PageCacheService;
+import org.comixedproject.service.lists.ReadingListException;
+import org.comixedproject.service.lists.ReadingListService;
+import org.comixedproject.service.user.ComiXedUserException;
+import org.comixedproject.service.user.UserService;
+import org.comixedproject.state.comicbooks.ComicStateAdaptor;
+import org.comixedproject.state.comicbooks.ComicStateListener;
+import org.comixedproject.views.View;
 import org.comixedproject.views.View.ComicView;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -44,19 +71,39 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * <code>ComicController</code> provides REST endpoints for working with individual comics.
+ * <code>ComicController</code> provides REST endpoints for working with comics.
  *
  * @author Darryl L. Pierce
  */
 @RestController
 @Log4j2
-public class ComicController {
+public class ComicController implements InitializingBean, ComicStateListener {
   /** Image used when no page is found. */
   public static final String MISSING_COMIC_COVER_FILENAME = "/images/missing-comic.png";
 
   @Autowired private ComicDataService comicDataService;
   @Autowired private ComicSelectionService comicSelectionService;
   @Autowired private PageCacheService pageCacheService;
+  @Autowired private ComicService comicService;
+  @Autowired private UserService userService;
+  @Autowired private ReadingListService readingListService;
+  @Autowired private ComicStateAdaptor comicStateAdaptor;
+
+  Map<LoadComicsByFilterRequest, LoadComicsResponse> filterCache = new ConcurrentHashMap<>();
+  Map<TagTypeAndValue, LoadComicsResponse> tagAndValueCache = new ConcurrentHashMap<>();
+
+  @Override
+  public void afterPropertiesSet() {
+    log.trace("Registering for comic state change updates");
+    this.comicStateAdaptor.addListener(this);
+  }
+
+  @Override
+  public void onComicStateChanged(final @NonNull Comic comic) {
+    log.debug("Clearing comic caches");
+    this.filterCache.clear();
+    this.tagAndValueCache.clear();
+  }
 
   /**
    * Retrieves a single comic for a user. The comic is populated with user-specific meta-data.
@@ -200,7 +247,7 @@ public class ComicController {
   }
 
   /**
-   * Undeletes the selected comic books
+   * Undeletes the selected comic books.
    *
    * @param session the http session
    * @param principal the user principal
@@ -222,6 +269,326 @@ public class ComicController {
       session.setAttribute(LIBRARY_SELECTIONS, this.comicSelectionService.encodeSelections(ids));
     } catch (ComicSelectionException error) {
       throw new ComicException("Failed to delete selected comic books", error);
+    }
+  }
+
+  /**
+   * Loads one page's worth of comics.
+   *
+   * @param request the request body
+   * @return the response body
+   */
+  @PostMapping(
+      value = "/api/comics/filtered",
+      produces = MediaType.APPLICATION_JSON_VALUE,
+      consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PreAuthorize("hasRole('READER')")
+  @JsonView(View.ComicView.class)
+  public LoadComicsResponse loadComicsByFilter(
+      @RequestBody final LoadComicsByFilterRequest request) {
+    log.info("Loading comics: {}", request);
+    if (this.filterCache.containsKey(request)) {
+      log.info("Cache hit for request");
+      return this.filterCache.get(request);
+    }
+
+    final List<Comic> comics =
+        this.comicService.loadComicsByFilter(
+            request.getCoverYear(),
+            request.getCoverMonth(),
+            request.getArchiveType(),
+            request.getComicType(),
+            request.getComicState(),
+            request.getUnscrapedState(),
+            request.getMissing(),
+            request.getSearchText(),
+            request.getPublisher(),
+            request.getSeries(),
+            request.getVolume(),
+            request.getPageCount(),
+            request.getIndex(),
+            request.getSize(),
+            request.getSortBy(),
+            request.getSortDirection());
+
+    final List<Integer> coverYears =
+        this.comicService.getCoverYearsForFilter(
+            request.getArchiveType(),
+            request.getComicType(),
+            request.getComicState(),
+            request.getUnscrapedState(),
+            request.getMissing(),
+            request.getSearchText(),
+            request.getPublisher(),
+            request.getSeries(),
+            request.getVolume(),
+            request.getPageCount());
+
+    final List<Integer> coverMonths =
+        this.comicService.getCoverMonthsForFilter(
+            request.getArchiveType(),
+            request.getComicType(),
+            request.getComicState(),
+            request.getUnscrapedState(),
+            request.getMissing(),
+            request.getSearchText(),
+            request.getPublisher(),
+            request.getSeries(),
+            request.getVolume(),
+            request.getPageCount());
+
+    final long filterCount =
+        this.comicService.getComicCountForFilter(
+            request.getCoverYear(),
+            request.getCoverMonth(),
+            request.getArchiveType(),
+            request.getComicType(),
+            request.getComicState(),
+            request.getUnscrapedState(),
+            request.getMissing(),
+            request.getSearchText(),
+            request.getPublisher(),
+            request.getSeries(),
+            request.getVolume(),
+            request.getPageCount());
+
+    final long totalCount = this.comicService.getComicCount();
+    final LoadComicsResponse response =
+        new LoadComicsResponse(comics, coverYears, coverMonths, totalCount, filterCount);
+    this.filterCache.put(request, response);
+    return response;
+  }
+
+  /**
+   * Loads one page's worth of comics that have been selected.
+   *
+   * @param session the http session
+   * @param request the request body
+   * @return the response body
+   * @throws ComicSelectionException if an error occurs
+   */
+  @PostMapping(
+      value = "/api/comics/selected",
+      produces = MediaType.APPLICATION_JSON_VALUE,
+      consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PreAuthorize("hasRole('READER')")
+  @JsonView(View.ComicView.class)
+  public LoadComicsResponse loadComicsBySelectedState(
+      final HttpSession session, @RequestBody final LoadSelectedComicsRequest request)
+      throws ComicSelectionException {
+    log.info("Loading selected comics: {}", request);
+    final Set<Long> selectedIds =
+        this.comicSelectionService.decodeSelections(session.getAttribute(LIBRARY_SELECTIONS));
+
+    final List<Comic> comics =
+        this.comicService.loadComicsById(
+            request.getSize(),
+            request.getIndex(),
+            request.getSortBy(),
+            request.getSortDirection(),
+            selectedIds);
+
+    return new LoadComicsResponse(
+        comics,
+        Collections.emptyList(),
+        Collections.emptyList(),
+        selectedIds.size(),
+        selectedIds.size());
+  }
+
+  /**
+   * Loads comics for a tag type and value.
+   *
+   * @param request the request body
+   * @param tagType the tag type
+   * @param tagValue the tag value
+   * @return the response body
+   */
+  @PostMapping(
+      value = "/api/comics/collections/{tagType}/{tagValue}",
+      produces = MediaType.APPLICATION_JSON_VALUE,
+      consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PreAuthorize("hasRole('READER')")
+  @JsonView(View.ComicView.class)
+  public LoadComicsResponse loadComicsByTagTypeAndValue(
+      @RequestBody final LoadComicsByTagTypeAndValueRequest request,
+      @PathVariable("tagType") final ComicTagType tagType,
+      @PathVariable("tagValue") final String tagValue) {
+    log.info("Loading comics for collection: {}", request);
+    final TagTypeAndValue key =
+        new TagTypeAndValue(
+            tagType,
+            tagValue,
+            request.getSize(),
+            request.getIndex(),
+            request.getSortBy(),
+            request.getSortDirection());
+
+    if (this.tagAndValueCache.containsKey(key)) {
+      log.info("Cache hit for tag: {}={}", tagType, tagValue);
+      return this.tagAndValueCache.get(key);
+    }
+
+    final List<Comic> comics =
+        this.comicService.loadComicsByTagTypeAndValue(
+            request.getSize(),
+            request.getIndex(),
+            tagType,
+            tagValue,
+            request.getSortBy(),
+            request.getSortDirection());
+    final long filteredComics =
+        this.comicService.getComicCountForTagTypeAndValue(tagType, tagValue);
+
+    final LoadComicsResponse result =
+        new LoadComicsResponse(
+            comics,
+            Collections.emptyList(),
+            Collections.emptyList(),
+            filteredComics,
+            filteredComics);
+
+    this.tagAndValueCache.put(key, result);
+    return result;
+  }
+
+  /**
+   * Loads unread comics for the requesting user.
+   *
+   * @param principal the user principal
+   * @param request the request body
+   * @return the comic list
+   * @throws ComiXedUserException if the user cannot be found
+   */
+  @PostMapping(
+      value = "/api/comics/unread",
+      produces = MediaType.APPLICATION_JSON_VALUE,
+      consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PreAuthorize("hasRole('READER')")
+  @JsonView(View.ComicView.class)
+  public LoadComicsResponse loadUnreadComics(
+      final Principal principal, @RequestBody final LoadComicsByReadStateRequest request)
+      throws ComiXedUserException {
+    final String email = principal.getName();
+    log.info("Load unread comics: {}", request);
+
+    final ComiXedUser user = this.userService.findByEmail(email);
+    final List<Comic> comics =
+        this.comicService.loadUnreadComics(
+            email,
+            request.getSize(),
+            request.getIndex(),
+            request.getSortBy(),
+            request.getSortDirection());
+
+    final long comicCount = this.comicService.getComicCount();
+    final long filteredCount = comicCount - user.getReadComics().size();
+
+    return new LoadComicsResponse(
+        comics, Collections.emptyList(), Collections.emptyList(), filteredCount, filteredCount);
+  }
+
+  /**
+   * Loads read comics for the requesting user.
+   *
+   * @param principal the user principal
+   * @param request the request body
+   * @return the comic list
+   * @throws ComiXedUserException if the user cannot be found
+   */
+  @PostMapping(
+      value = "/api/comics/read",
+      produces = MediaType.APPLICATION_JSON_VALUE,
+      consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PreAuthorize("hasRole('READER')")
+  @JsonView(View.ComicView.class)
+  public LoadComicsResponse loadReadComics(
+      final Principal principal, @RequestBody final LoadComicsByReadStateRequest request)
+      throws ComiXedUserException {
+    final String email = principal.getName();
+    log.info("Loading read comics: {}", request);
+
+    final ComiXedUser user = this.userService.findByEmail(email);
+    final Set<Long> readComicIds = user.getReadComics();
+    final List<Comic> comics =
+        this.comicService.loadComicsById(
+            request.getSize(),
+            request.getIndex(),
+            request.getSortBy(),
+            request.getSortDirection(),
+            readComicIds);
+
+    final long filteredCount = readComicIds.size();
+
+    return new LoadComicsResponse(
+        comics, Collections.emptyList(), Collections.emptyList(), filteredCount, filteredCount);
+  }
+
+  /**
+   * Loads comics for a reading list.
+   *
+   * @param principal the user principal
+   * @param request the request body
+   * @param readingListId the reading list id
+   * @return the entries
+   * @throws ReadingListException if an error occurs
+   */
+  @PostMapping(
+      value = "/api/comics/lists/{readingListId}",
+      produces = MediaType.APPLICATION_JSON_VALUE,
+      consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PreAuthorize("hasRole('READER')")
+  @JsonView(View.ComicView.class)
+  public LoadComicsResponse loadComicsForList(
+      final Principal principal,
+      @RequestBody final LoadComicForListRequest request,
+      @PathVariable("readingListId") final long readingListId)
+      throws ReadingListException {
+    final String email = principal.getName();
+    log.info("Loading comics for a list: id={} {}", readingListId, request);
+
+    final ReadingList readingList =
+        this.readingListService.loadReadingListForUser(email, readingListId);
+    final Set<Long> comicIds = new HashSet<>(readingList.getEntryIds());
+    final List<Comic> comics =
+        this.comicService.loadComicsById(
+            request.getSize(),
+            request.getIndex(),
+            request.getSortBy(),
+            request.getSortDirection(),
+            comicIds);
+
+    final long filterCount = readingList.getEntryIds().size();
+
+    return new LoadComicsResponse(
+        comics, Collections.emptyList(), Collections.emptyList(), filterCount, filterCount);
+  }
+
+  @AllArgsConstructor
+  static class TagTypeAndValue {
+    @Getter private ComicTagType tagType;
+    @Getter private String value;
+    @Getter private int size;
+    @Getter private int index;
+    @Getter private String sortBy;
+    @Getter private String sortDirection;
+
+    @Override
+    public boolean equals(final Object o) {
+      if (o == null || getClass() != o.getClass()) return false;
+      final TagTypeAndValue that = (TagTypeAndValue) o;
+      return getSize() == that.getSize()
+          && getIndex() == that.getIndex()
+          && getTagType() == that.getTagType()
+          && Objects.equals(getValue(), that.getValue())
+          && Objects.equals(getSortBy(), that.getSortBy())
+          && Objects.equals(getSortDirection(), that.getSortDirection());
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(
+          getTagType(), getValue(), getSize(), getIndex(), getSortBy(), getSortDirection());
     }
   }
 }

@@ -39,6 +39,7 @@ dependencies {
     runtimeOnly(libs.mysql.connector.j)
     runtimeOnly(libs.mariadb.java.client)
     runtimeOnly(libs.postgresql)
+    runtimeOnly(libs.spring.boot.starter.liquibase)
 
     testImplementation(libs.spring.boot.starter.actuator.test)
 }

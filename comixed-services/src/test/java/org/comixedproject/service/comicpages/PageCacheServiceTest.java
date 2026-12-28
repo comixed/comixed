@@ -27,7 +27,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import org.apache.commons.io.FileUtils;
 import org.comixedproject.adaptors.AdaptorException;
 import org.comixedproject.adaptors.GenericUtilitiesAdaptor;
@@ -35,6 +37,7 @@ import org.comixedproject.adaptors.comicbooks.ComicAdaptor;
 import org.comixedproject.adaptors.file.FileTypeAdaptor;
 import org.comixedproject.model.comicbooks.Comic;
 import org.comixedproject.model.comicpages.ComicPage;
+import org.comixedproject.service.comicbooks.ComicService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,10 +61,13 @@ class PageCacheServiceTest {
   private static final String TEST_COMIC_FILENAME = "example-comic.cbz";
   private static final String TEST_CONTENT_TYPE = "application";
   private static final String TEST_CONTENT_SUBTYPE = "binary";
+  private static final UUID TEST_COMIC_UUID =
+      UUID.fromString("ced8fc94-8060-4cc7-a930-87e54340d9c6");
 
-  @InjectMocks private PageCacheService service;
+  @Spy @InjectMocks private PageCacheService service;
   @TempDir Path tempDir;
   @Mock private ComicPageService comicPageService;
+  @Mock private ComicService comicService;
   @Mock private ComicAdaptor comicAdaptor;
   @Mock private FileTypeAdaptor fileTypeAdaptor;
   @Mock private GenericUtilitiesAdaptor genericUtilitiesAdaptor;
@@ -283,5 +289,35 @@ class PageCacheServiceTest {
     assertEquals(content.length, result.getBody().length);
     assertNotEquals(
         -1, result.getHeaders().get("Content-Disposition").get(0).indexOf(TEST_PAGE_BASE_FILENAME));
+  }
+
+  @Test
+  void getCoverPageContent_comicNotFound() throws ComicPageException {
+    when(comicService.findByUuid(TEST_COMIC_UUID)).thenReturn(Optional.empty());
+
+    final Optional<ResponseEntity<byte[]>> result = service.getCoverPageContent(TEST_COMIC_UUID);
+
+    assertTrue(result.isEmpty());
+    verify(comicService).findByUuid(TEST_COMIC_UUID);
+  }
+
+  @Test
+  void getCoverPageContent_comicFound() throws ComicPageException {
+    final ResponseEntity<byte[]> expected = ResponseEntity.ok(new byte[] {1, 2, 3});
+
+    when(comic.getComicId()).thenReturn(TEST_PAGE_ID);
+    when(comicService.findByUuid(TEST_COMIC_UUID)).thenReturn(Optional.of(comic));
+    doReturn(expected)
+        .when(service)
+        .getCoverPageContent(TEST_PAGE_ID, PageCacheService.MISSING_COMIC_COVER_FILENAME);
+
+    final Optional<ResponseEntity<byte[]>> result = service.getCoverPageContent(TEST_COMIC_UUID);
+
+    assertTrue(result.isPresent());
+    assertSame(expected, result.get());
+
+    verify(comicService).findByUuid(TEST_COMIC_UUID);
+    verify(service)
+        .getCoverPageContent(TEST_PAGE_ID, PageCacheService.MISSING_COMIC_COVER_FILENAME);
   }
 }
