@@ -40,6 +40,7 @@ import org.comixedproject.state.comicbooks.ComicStateAdaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -585,6 +586,7 @@ public class ComicService {
         publisher, series, volume, issueNumber);
   }
 
+  @Transactional(readOnly = true)
   public List<Comic> loadComicsForDuplicateGroup(
       final String publisher,
       final String series,
@@ -595,6 +597,7 @@ public class ComicService {
       final int pageSize,
       final String sortBy,
       final String sortDirection) {
+
     log.trace(
         "Loading duplicate group: publisher={} series={} volume={} issue #={} cover date={}",
         publisher,
@@ -603,13 +606,15 @@ public class ComicService {
         issueNumber,
         coverDate);
 
-    return this.comicRepository.loadComicsForDuplicateGroup(
-        publisher,
-        series,
-        volume,
-        issueNumber,
-        coverDate,
-        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection)));
+    if (coverDate == null) {
+      throw new IllegalArgumentException("Cover date cannot be null");
+    }
+
+    final Pageable pageable =
+        PageRequest.of(pageIndex, pageSize, this.doCreateSort(sortBy, sortDirection));
+
+    return this.comicRepository.loadComicsForDuplicateGroupWithCoverDate(
+        publisher, series, volume, issueNumber, coverDate, pageable);
   }
 
   public long getDuplicateGroupComicCount(
@@ -625,6 +630,10 @@ public class ComicService {
         volume,
         issueNumber,
         coverDate);
+
+    if (coverDate == null) {
+      throw new IllegalArgumentException("Cover date cannot be null");
+    }
 
     return this.comicRepository.getDuplicateGroupComicCount(
         publisher, series, volume, issueNumber, coverDate);
