@@ -317,8 +317,16 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
       @Param("issueNumber") String issueNumber);
 
   @Query(
-      "SELECT c FROM Comic c WHERE c.publisher = :publisher AND c.series = :series AND c.volume = :volume AND c.issueNumber = :issueNumber AND ((:coverDate IS NULL AND c.coverDate IS NULL) OR c.coverDate = :coverDate)")
-  List<Comic> loadComicsForDuplicateGroup(
+      """
+    SELECT c
+    FROM Comic c
+    WHERE c.publisher = :publisher
+      AND c.series = :series
+      AND c.volume = :volume
+      AND c.issueNumber = :issueNumber
+      AND c.coverDate = :coverDate
+    """)
+  List<Comic> loadComicsForDuplicateGroupWithCoverDate(
       @Param("publisher") String publisher,
       @Param("series") String series,
       @Param("volume") String volume,
@@ -327,7 +335,15 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
       Pageable pageable);
 
   @Query(
-      "SELECT COUNT(c) FROM Comic c WHERE c.publisher = :publisher AND c.series = :series AND c.volume = :volume AND c.issueNumber = :issueNumber AND ((:coverDate IS NULL AND c.coverDate IS NULL) OR c.coverDate = :coverDate)")
+      """
+          SELECT COUNT(c)
+          FROM Comic c
+          WHERE c.publisher = :publisher
+            AND c.series = :series
+            AND c.volume = :volume
+            AND c.issueNumber = :issueNumber
+            AND c.coverDate = :coverDate
+          """)
   long getDuplicateGroupComicCount(
       @Param("publisher") String publisher,
       @Param("series") String series,

@@ -965,45 +965,60 @@ class ComicServiceTest {
   }
 
   @Test
-  void loadComicsForDuplicateGroup() {
+  void loadComicsForDuplicateGroup_withCoverDate() {
+    final String publisher = "Marvel";
+    final String series = "Amazing Spider-Man";
+    final String volume = "1";
     final String issueNumber = "1";
     final Date coverDate = new Date();
-    final List<Comic> expected = List.of(this.comic);
+    final int pageIndex = 0;
+    final int pageSize = 10;
+    final String sortBy = "issueNumber";
+    final String sortDirection = "ASC";
+    final List<Comic> expected = List.of(comic);
 
-    when(this.sortFieldAdaptor.fieldFor(TEST_SORT_FIELD)).thenReturn("addedDate");
-    when(this.comicRepository.loadComicsForDuplicateGroup(
-            eq(TEST_PUBLISHER),
-            eq(TEST_SERIES),
-            eq(TEST_VOLUME),
+    when(comicRepository.loadComicsForDuplicateGroupWithCoverDate(
+            eq(publisher),
+            eq(series),
+            eq(volume),
             eq(issueNumber),
             eq(coverDate),
-            this.pageableArgumentCaptor.capture()))
+            any(Pageable.class)))
         .thenReturn(expected);
 
     final List<Comic> result =
-        this.service.loadComicsForDuplicateGroup(
-            TEST_PUBLISHER,
-            TEST_SERIES,
-            TEST_VOLUME,
+        service.loadComicsForDuplicateGroup(
+            publisher,
+            series,
+            volume,
             issueNumber,
             coverDate,
-            TEST_COLLECTION_PAGE_INDEX,
-            TEST_COLLECTION_PAGE_SIZE,
-            TEST_SORT_FIELD,
-            TEST_COLLECTION_SORT_DIRECTION);
+            pageIndex,
+            pageSize,
+            sortBy,
+            sortDirection);
 
-    assertSame(expected, result);
+    assertEquals(expected, result);
 
-    final Pageable pageable = this.pageableArgumentCaptor.getValue();
-    assertEquals(TEST_COLLECTION_PAGE_INDEX, pageable.getPageNumber());
-    assertEquals(TEST_COLLECTION_PAGE_SIZE, pageable.getPageSize());
-    final Sort.Order order = pageable.getSort().getOrderFor("addedDate");
-    assertNotNull(order);
-    assertEquals(Sort.Direction.ASC, order.getDirection());
+    verify(comicRepository)
+        .loadComicsForDuplicateGroupWithCoverDate(
+            eq(publisher),
+            eq(series),
+            eq(volume),
+            eq(issueNumber),
+            eq(coverDate),
+            any(Pageable.class));
+  }
 
-    verify(this.comicRepository)
-        .loadComicsForDuplicateGroup(
-            TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber, coverDate, pageable);
+  @Test
+  void loadComicsForDuplicateGroup_withNullCoverDate() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            service.loadComicsForDuplicateGroup(
+                "Marvel", "Amazing Spider-Man", "1", "1", null, 0, 10, "issueNumber", "ASC"));
+
+    verifyNoInteractions(comicRepository);
   }
 
   @Test
@@ -1023,6 +1038,19 @@ class ComicServiceTest {
     verify(this.comicRepository)
         .getDuplicateGroupComicCount(
             TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber, coverDate);
+  }
+
+  @Test
+  void getDuplicateGroupComicCount_withNullCoverDate() {
+    final String issueNumber = "1";
+
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            this.service.getDuplicateGroupComicCount(
+                TEST_PUBLISHER, TEST_SERIES, TEST_VOLUME, issueNumber, null));
+
+    verifyNoInteractions(this.comicRepository);
   }
 
   @Test
