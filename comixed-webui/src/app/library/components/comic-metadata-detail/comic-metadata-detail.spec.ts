@@ -33,7 +33,8 @@ import {
 import { provideTranslateService } from '@ngx-translate/core';
 import {
   initialMetadataSourceListState,
-  METADATA_SOURCE_LIST_FEATURE_KEY
+  METADATA_SOURCE_LIST_FEATURE_KEY,
+  metadataSourceListAdapter
 } from '@app/metadata/reducers/metadata-source-list.reducer';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 import { beforeEach, Mock } from 'vitest';
@@ -69,10 +70,13 @@ describe('ComicMetadataDetail', () => {
     [USER_FEATURE_KEY]: { ...initialUserState, current: USER_ADMIN },
     [SINGLE_COMIC_SCRAPING_FEATURE_KEY]: initialSingleComicScrapingState,
     [SCRAPE_FILENAME_FEATURE_KEY]: initialScrapeFilenameState,
-    [METADATA_SOURCE_LIST_FEATURE_KEY]: {
-      ...initialMetadataSourceListState,
-      selected: TEST_METADATA_SOURCE
-    }
+    [METADATA_SOURCE_LIST_FEATURE_KEY]: metadataSourceListAdapter.setAll(
+      [TEST_METADATA_SOURCE],
+      {
+        ...initialMetadataSourceListState,
+        selected: TEST_METADATA_SOURCE
+      }
+    )
   };
 
   let component: ComicMetadataDetail;
@@ -314,6 +318,9 @@ describe('ComicMetadataDetail', () => {
     let dispatchSpy: Mock;
 
     beforeEach(() => {
+      component.scrapingForm.controls['metadataSource'].setValue(
+        TEST_METADATA_SOURCE.metadataSourceId
+      );
       component.scrapingForm.controls['publisher'].setValue(null);
       component.scrapingForm.controls['volume'].setValue(null);
       fixture.detectChanges();
