@@ -22,7 +22,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import lombok.NonNull;
 import lombok.extern.log4j.Log4j2;
 import org.comixedproject.adaptors.comicbooks.FilenameScraperAdaptor;
@@ -185,15 +188,29 @@ public class FilenameScrapingRuleService {
               rule = new FilenameScrapingRule(name, content, rules.size() + 1);
               rules.add(rule);
             }
-            if (StringUtils.hasLength(row.get(2)))
+            if (StringUtils.hasLength(row.get(2))) {
               rule.setSeriesPosition(Integer.valueOf(row.get(2)));
-            if (StringUtils.hasLength(row.get(3)))
+            } else {
+              rule.setSeriesPosition(null);
+            }
+            if (StringUtils.hasLength(row.get(3))) {
               rule.setVolumePosition(Integer.valueOf(row.get(3)));
-            if (StringUtils.hasLength(row.get(4)))
+            } else rule.setVolumePosition(null);
+            if (StringUtils.hasLength(row.get(4))) {
               rule.setIssueNumberPosition(Integer.valueOf(row.get(4)));
-            if (StringUtils.hasLength(row.get(5)))
+            } else {
+              rule.setIssueNumberPosition(null);
+            }
+            if (StringUtils.hasLength(row.get(5))) {
               rule.setCoverDatePosition(Integer.valueOf(row.get(5)));
-            rule.setDateFormat(row.get(6));
+            } else {
+              rule.setCoverDatePosition(null);
+            }
+            if (StringUtils.hasLength(row.get(6))) {
+              rule.setDateFormat(row.get(6));
+            } else {
+              rule.setDateFormat(null);
+            }
           }
         });
     return this.doSaveRules(rules);

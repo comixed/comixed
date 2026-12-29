@@ -67,9 +67,11 @@ export class FilenameScrapingRulesPage implements OnInit {
   readonly titleService = inject(TitleService);
   readonly confirmationService = inject(ConfirmationService);
   readonly store = inject(Store);
+
   readonly filenameScrapingRuleListBusy = this.store.selectSignal(
     selectFilenameScrapingRuleListBusy
   );
+
   readonly filenameScrapingRuleListFirst = signal(0);
   readonly filenameScrapingRuleListRows = signal(10);
 
@@ -85,15 +87,15 @@ export class FilenameScrapingRulesPage implements OnInit {
       .subscribe({
         next: entries =>
           this.filenameScrapingRuleListEntries.set(
-            entries.map((entry, index) => {
-              return { ...entry, priority: index };
-            })
+            entries.map(entry => ({ ...entry }))
           )
       });
+
     this.logger.debug('Subscribing to language change events');
     this.translateService.onLangChange
       .pipe(takeUntilDestroyed())
       .subscribe({ next: () => this.doLoadTranslations() });
+
     this.doLoadTranslations();
   }
 
@@ -126,12 +128,21 @@ export class FilenameScrapingRulesPage implements OnInit {
     });
   }
 
-  onUpdateRule(priority: number, changes: Partial<FilenameScrapingRule>): void {
+  onUpdateRule(
+    filenameScrapingRuleId: number,
+    changes: Partial<FilenameScrapingRule>
+  ): void {
     this.filenameScrapingRuleListEntries.update(rules =>
       rules.map(rule =>
-        rule.priority === priority ? { ...rule, ...changes } : rule
+        rule.filenameScrapingRuleId === filenameScrapingRuleId
+          ? { ...rule, ...changes }
+          : rule
       )
     );
+  }
+
+  rowTrackBy(index: number, rule: FilenameScrapingRule): number {
+    return rule.filenameScrapingRuleId;
   }
 
   onRemoveRule(filenameScrapingRuleId: number): void {
@@ -173,17 +184,18 @@ export class FilenameScrapingRulesPage implements OnInit {
     });
   }
 
-  private doLoadRules() {
+  private doLoadRules(): void {
     this.logger.info('Loading filename scraping rules');
     this.store.dispatch(FilenameScrapingRuleListActions.loadFilenameRules());
   }
 
-  private doLoadTranslations() {
+  private doLoadTranslations(): void {
     this.titleService.setTitle(
       this.translateService.instant(
         'filename-scraping-rule-list-page.page-title'
       )
     );
+
     this.trail.set([
       {
         label: this.translateService.instant('settings.trail-title')

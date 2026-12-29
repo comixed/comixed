@@ -40,7 +40,8 @@
 
   <p-table
     [value]="filenameScrapingRuleListEntries()"
-    dataKey="id"
+    dataKey="filenameScrapingRuleId"
+    [rowTrackBy]="rowTrackBy"
     [paginator]="true"
     paginatorPosition="both"
     stripedRows
