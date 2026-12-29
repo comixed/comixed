@@ -136,7 +136,7 @@ export class ComicMetadataDetail implements OnInit {
   constructor() {
     this.logger.trace('Creating scraping form');
     this.scrapingForm = this.formBuilder.group({
-      metadataSource: new FormControl<number | null>(null, {
+      metadataSource: new FormControl<MetadataSource | null>(null, {
         validators: [Validators.required]
       }),
       referenceId: new FormControl<string | null>(null),
@@ -225,6 +225,20 @@ export class ComicMetadataDetail implements OnInit {
           }
         }
       });
+    this.logger.trace('Subscribing to preferred metadata source');
+    this.store
+      .select(selectMetadataSourceListEntries)
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: entries => {
+          const preferred = entries.find(entry => entry.preferred);
+          if (preferred !== undefined) {
+            this.scrapingForm.controls['metadataSource'].setValue(
+              preferred.metadataSourceId
+            );
+          }
+        }
+      });
   }
 
   @Input() set comic(comic: Comic) {
@@ -270,12 +284,6 @@ export class ComicMetadataDetail implements OnInit {
     return !!(control && control.invalid && (control.dirty || control.touched));
   }
 
-  onSelectMetadataSource(source: MetadataSource | null) {
-    this.store.dispatch(
-      MetadataSourceListActions.setSelected({ selected: source })
-    );
-  }
-
   onScrapeByReferenceId(referenceId: string) {
     this.logger.info('Initiating scraping a comic by reference id');
     this.store.dispatch(
@@ -308,7 +316,14 @@ export class ComicMetadataDetail implements OnInit {
   }
 
   protected onLoadVolumes(): void {
-    const metadataSource = this.metadataSource()!;
+    const metadataSourceId = this.scrapingForm.controls['metadataSource'].value;
+    const metadataSource = this.metadataSourceList().find(
+      entry => entry.metadataSourceId === metadataSourceId
+    );
+    if (metadataSource === undefined) {
+      this.logger.error('No metadata source selected!');
+      return;
+    }
     const publisher = this.scrapingForm.controls['publisher'].value || '';
     const series = this.scrapingForm.controls['series'].value;
     const volume = this.scrapingForm.controls['volume'].value || '';
