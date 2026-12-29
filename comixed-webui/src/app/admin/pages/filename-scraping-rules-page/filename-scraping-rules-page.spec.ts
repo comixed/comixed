@@ -197,4 +197,41 @@ describe('FilenameScrapingRulesPage', () => {
       );
     });
   });
+
+  it('should update a rule and save the changed values', () => {
+    const dispatchSpy = vi.spyOn(store, 'dispatch');
+    const confirmSpy = vi.spyOn(component.confirmationService, 'confirm');
+    component.onSaveRules();
+    expect(confirmSpy).toHaveBeenCalled();
+    const confirmation = confirmSpy.mock.calls[0][0];
+    confirmation.accept?.();
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      FilenameScrapingRuleListActions.saveFilenameRules({
+        rules: [
+          {
+            filenameScrapingRuleId: 7000,
+            name: 'The first rule',
+            rule: 'The rule text',
+            seriesPosition: 1,
+            volumePosition: 2,
+            issueNumberPosition: 3,
+            coverDatePosition: 4,
+            dateFormat: 'YYYYmmdd',
+            priority: 0
+          },
+          {
+            filenameScrapingRuleId: 7001,
+            name: 'The second rule',
+            rule: 'The rule text',
+            seriesPosition: 4,
+            volumePosition: 3,
+            issueNumberPosition: 2,
+            coverDatePosition: null,
+            dateFormat: null,
+            priority: 1
+          }
+        ]
+      })
+    );
+  });
 });
