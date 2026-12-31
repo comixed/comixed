@@ -5,11 +5,15 @@
 
   <p-table
     [value]="seriesComicListEntries()"
-    [lazy]="true"
+    [lazy]="false"
     dataKey="issueId"
     [paginator]="true"
     stripedRows
-    [rows]="10"
+    (onSort)="onSort($event)"
+    [first]="seriesComicListFirst()"
+    [rows]="seriesComicListRows()"
+    [sortField]="sortField()"
+    [sortOrder]="sortOrder"
     [totalRecords]="seriesComicListEntries().length"
     [loading]="seriesComicListBusy()"
   >
@@ -17,7 +21,7 @@
       <tr>
         <th pSortableColumn="issueNumber">
           {{ "series-comic-list-page.label.issue-number" | translate }}
-          <p-sortIcon field="issue-number" />
+          <p-sortIcon field="issueNumber" />
         </th>
         <th pSortableColumn="title">
           {{ "series-comic-list-page.label.title" | translate }}
@@ -25,15 +29,15 @@
         </th>
         <th pSortableColumn="coverDate">
           {{ "series-comic-list-page.label.cover-date" | translate }}
-          <p-sortIcon field="cover-date" />
+          <p-sortIcon field="coverDate" />
         </th>
         <th pSortableColumn="storeDate">
           {{ "series-comic-list-page.label.store-date" | translate }}
-          <p-sortIcon field="store-date" />
+          <p-sortIcon field="storeDate" />
         </th>
         <th pSortableColumn="inLibrary">
           {{ "series-comic-list-page.label.in-library" | translate }}
-          <p-sortIcon field="in-library" />
+          <p-sortIcon field="inLibrary" />
         </th>
       </tr>
     </ng-template>
