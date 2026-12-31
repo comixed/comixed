@@ -422,16 +422,16 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
 
   @Query(
       """
-                    SELECT c FROM Comic c WHERE
-                    (:searchText IS NOT NULL AND (
-                        LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
-                        LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
-                        LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
-                        LOWER(COALESCE(c.notes, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
-                        LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
+              SELECT c FROM Comic c WHERE
+                    (NULLIF(TRIM(:searchText), '') IS NOT NULL AND (
+                        LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(TRIM(:searchText)), '%') OR
+                        LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(TRIM(:searchText)), '%') OR
+                        LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(TRIM(:searchText)), '%') OR
+                        LOWER(COALESCE(c.notes, '')) LIKE CONCAT('%', LOWER(TRIM(:searchText)), '%') OR
+                        LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(TRIM(:searchText)), '%')
                     ))
                     OR
-                    (:searchText IS NULL AND
+                    (NULLIF(TRIM(:searchText), '') IS NULL AND
                         (:coverYear IS NULL OR c.yearPublished = :coverYear) AND
                         (:coverMonth IS NULL OR c.monthPublished = :coverMonth) AND
                         (:archiveType IS NULL OR c.archiveType = :archiveType) AND
@@ -463,7 +463,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
   @Query(
       """
             SELECT COUNT(c) FROM Comic c WHERE
-            (:searchText IS NOT NULL AND (
+            (NULLIF(TRIM(:searchText), '') IS NOT NULL AND (
                 LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
                 LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
                 LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
@@ -471,7 +471,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
                 LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
             ))
             OR
-            (:searchText IS NULL AND
+            (NULLIF(TRIM(:searchText), '') IS NULL AND
                 (:coverYear IS NULL OR c.yearPublished = :coverYear) AND
                 (:coverMonth IS NULL OR c.monthPublished = :coverMonth) AND
                 (:archiveType IS NULL OR c.archiveType = :archiveType) AND
@@ -502,7 +502,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
   @Query(
       """
       SELECT DISTINCT c.yearPublished FROM Comic c WHERE
-      (:searchText IS NOT NULL AND (
+      (NULLIF(TRIM(:searchText), '') IS NOT NULL AND (
           LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
           LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
           LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
@@ -510,7 +510,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
           LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
       ))
       OR
-      (:searchText IS NULL AND
+      (NULLIF(TRIM(:searchText), '') IS NULL AND
           (:archiveType IS NULL OR c.archiveType = :archiveType) AND
           (:comicType IS NULL OR c.comicType = :comicType) AND
           (:comicState IS NULL OR c.state = :comicState) AND
@@ -537,7 +537,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
   @Query(
       """
       SELECT DISTINCT c.monthPublished FROM Comic c WHERE
-      (:searchText IS NOT NULL AND (
+      (NULLIF(TRIM(:searchText), '') IS NOT NULL AND (
           LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
           LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
           LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
@@ -545,7 +545,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
           LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
       ))
       OR
-      (:searchText IS NULL AND
+      (NULLIF(TRIM(:searchText), '') IS NULL AND
           (:archiveType IS NULL OR c.archiveType = :archiveType) AND
           (:comicType IS NULL OR c.comicType = :comicType) AND
           (:comicState IS NULL OR c.state = :comicState) AND
@@ -572,7 +572,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
   @Query(
       """
           SELECT c.comicId FROM Comic c WHERE
-          (:searchText IS NOT NULL AND (
+          (NULLIF(TRIM(:searchText), '') IS NOT NULL AND (
               LOWER(COALESCE(c.publisher, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
               LOWER(COALESCE(c.series, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
               LOWER(COALESCE(c.title, '')) LIKE CONCAT('%', LOWER(:searchText), '%') OR
@@ -580,7 +580,7 @@ public interface ComicRepository extends JpaRepository<Comic, Long> {
               LOWER(COALESCE(c.description, '')) LIKE CONCAT('%', LOWER(:searchText), '%')
           ))
           OR
-          (:searchText IS NULL AND
+          (NULLIF(TRIM(:searchText), '') IS NULL AND
               (:coverYear IS NULL OR c.yearPublished = :coverYear) AND
               (:coverMonth IS NULL OR c.monthPublished = :coverMonth) AND
               (:archiveType IS NULL OR c.archiveType = :archiveType) AND
