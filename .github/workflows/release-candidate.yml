@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   release-candidate:
+    if: vars.ENABLE_RELEASE_CANDIDATES == 'true'
     name: Build Release Candidate
     runs-on: ubuntu-latest
 
