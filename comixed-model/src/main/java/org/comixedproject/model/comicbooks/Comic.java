@@ -82,13 +82,6 @@ public class Comic implements StatefulItem<ComicState>, PublicationDetail {
   private ComicMetadataSource metadata;
 
   @Formula(
-      "(SELECT COUNT(*) FROM comic_pages_v4 p WHERE p.comic_id = comic_id AND p.file_hash IN (SELECT d.file_hash FROM comic_pages_v4 d GROUP BY d.file_hash HAVING COUNT(*) > 1))")
-  @JsonProperty("duplicatePageCount")
-  @JsonView({View.ComicListView.class})
-  @Getter
-  private int duplicatePageCount;
-
-  @Formula(
       value =
           "(SELECT COUNT(*) FROM comic_pages_v4 p WHERE p.comic_id = comic_id AND p.file_hash in (SELECT b.hash_value FROM blocked_hashes_v4 b))")
   @JsonProperty("blockedPageCount")
@@ -104,7 +97,7 @@ public class Comic implements StatefulItem<ComicState>, PublicationDetail {
   @Setter
   private Boolean unscraped;
 
-  @Column(name = "filename", nullable = false, unique = true, length = 1024)
+  @Column(name = "filename", nullable = false, unique = true, length = 768)
   @JsonProperty("filename")
   @JsonView({View.ComicListView.class, View.DeletedPageListView.class})
   @Getter
@@ -260,7 +253,7 @@ public class Comic implements StatefulItem<ComicState>, PublicationDetail {
   @Setter
   private String sortName;
 
-  @Column(name = "title", length = 128)
+  @Column(name = "title", length = 255)
   @JsonProperty("title")
   @JsonView({View.ComicListView.class})
   @Getter

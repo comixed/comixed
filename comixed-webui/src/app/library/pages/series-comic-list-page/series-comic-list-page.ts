@@ -25,13 +25,20 @@ import { Card } from '@openng/optimus-ui/card';
 import { TableModule } from '@openng/optimus-ui/table';
 import { DatePipe } from '@angular/common';
 import { Breadcrumb } from '@openng/optimus-ui/breadcrumb';
-import { MenuItem } from '@openng/optimus-ui/api';
+import { MenuItem, SortEvent } from '@openng/optimus-ui/api';
 import { Store } from '@ngrx/store';
 import {
   selectSeriesComicListBusy,
   selectSeriesComicListEntries
 } from '@app/library/selectors/series-comic-list.selectors';
 import { SeriesComicListActions } from '@app/library/actions/series-comic-list.actions';
+import {
+  QUERY_PARAM_SORT_DIRECTION,
+  QUERY_PARAM_SORT_FIELD
+} from '@app/library/library-constants';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { QueryParameterService } from '@app/layout/services/query-parameter.service';
+import { sortDirectionFrom } from '@app/library/library-functions';
 
 @Component({
   imports: [Card, TranslatePipe, TableModule, DatePipe, Breadcrumb, RouterLink],
@@ -41,6 +48,7 @@ import { SeriesComicListActions } from '@app/library/actions/series-comic-list.a
 })
 export class SeriesComicListPage {
   readonly logger = inject(LoggerService);
+  readonly queryParameterService = inject(QueryParameterService);
   readonly store = inject(Store);
   readonly seriesComicListBusy = this.store.selectSignal(
     selectSeriesComicListBusy
@@ -48,6 +56,11 @@ export class SeriesComicListPage {
   readonly seriesComicListEntries = this.store.selectSignal(
     selectSeriesComicListEntries
   );
+  readonly sortField = signal('cover-date');
+  readonly sortDirection = signal('');
+  readonly seriesComicListFirst = signal(0);
+  readonly seriesComicListRows = signal(10);
+
   readonly translateService = inject(TranslateService);
   readonly titleService = inject(TitleService);
   readonly activatedRoute = inject(ActivatedRoute);
@@ -75,12 +88,37 @@ export class SeriesComicListPage {
         );
       }
     });
+    this.queryParameterService.activatedRoute.queryParams
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: params => {
+          this.sortField.set(params[QUERY_PARAM_SORT_FIELD] || '');
+          this.sortDirection.set(params[QUERY_PARAM_SORT_DIRECTION] || '');
+        }
+      });
     this.translateService.onLangChange.subscribe({
       next: () => {
         this.doLoadTranslations();
       }
     });
     this.doLoadTranslations();
+  }
+
+  get sortOrder(): number {
+    return sortDirectionFrom(this.sortDirection());
+  }
+
+  onSort(event: SortEvent): void {
+    this.queryParameterService.updateQueryParam([
+      {
+        name: QUERY_PARAM_SORT_FIELD,
+        value: !Array.isArray(event.field) ? (event.field as string) : null
+      },
+      {
+        name: QUERY_PARAM_SORT_DIRECTION,
+        value: event.order === -1 ? 'desc' : event.order === 1 ? 'asc' : null
+      }
+    ]);
   }
 
   private doLoadTranslations() {
